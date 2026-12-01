@@ -3,7 +3,7 @@
 ## Notes: A quest tracker filtered to where you are: active quests, turn-ins, nearby quests, training and dungeons.
 ## IconTexture: Interface\AddOns\Hereabouts\media\Logo
 ## Author: You
-## Version: 2.2.1
+## Version: 2.2.2
 ## X-Curse-Project-ID: 1811757
 ## SavedVariables: HereaboutsDB
 ## SavedVariablesPerCharacter: HereaboutsCharDB
@@ -22,5 +22,6 @@ QuestItems.lua
 Tracker.lua
 Integrations.lua
 Suite.lua
+Changes.lua
 Options.lua
 Replace.lua

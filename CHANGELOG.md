@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.2
+
+- We've added a Changelogs tab to the settings window (the note icon at the end of the icon row): the latest changes to each of our addons you have installed.
+
 ## 2.2.1
 
 - Fixed: in WoW: Forever's new dungeons (Krol'dok Stronghold...), "quests in your zone" listed

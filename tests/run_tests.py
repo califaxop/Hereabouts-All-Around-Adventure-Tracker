@@ -650,6 +650,25 @@ def _():
     """
 
 
+@test("changelogs (2.2.2): the last tab opens one window with each addon's latest 2 versions, in our words")
+def _():
+    """
+    local REG = _G.CalifaxOPAddons
+    assert(REG.changes["Hereabouts"] and REG.changes["Hereabouts"][1][1] == "2.2.2", "registered")
+    -- another addon's, with 3 versions: only 2 show
+    NS.Suite.Register({ key = "Other", name = "Other Addon", tagline = "", icon = 1, order = 9, window = function() end })
+    NS.Suite.Changes("Other", { { "3", { "We've added C." } }, { "2", { "We've added B." } }, { "1", { "We've added A." } } })
+    local w = NS.Suite.ChangelogWindow()
+    local all, setText = {}, MOCK.methods.SetText
+    MOCK.methods.SetText = function(f, t) all[#all + 1] = t; setText(f, t) end   -- (what it writes)
+    w:Show(); w.Fill()
+    MOCK.methods.SetText = setText
+    local text = table.concat(all, " | ")
+    assert(text:find("Hereabouts", 1, true) and text:find("Version 2.2.2", 1, true) and text:find("Version 2.2.1", 1, true), text)
+    assert(text:find("We've added C.", 1, true) and text:find("We've added B.", 1, true) and not text:find("We've added A.", 1, true), "two versions: " .. text)
+    for _, e in ipairs(REG.changes["Hereabouts"]) do for _, l in ipairs(e[2]) do assert(l:find("^We've "), l) end end
+    """
+
 @test("zone (2.2.1): in a dungeon with no map of its own the game's map is the continent: its quests aren't all 'here'")
 def _():
     """
