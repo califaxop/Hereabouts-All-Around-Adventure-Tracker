@@ -69,10 +69,20 @@ end
 -- Is an active quest in the zone you're in? Its quest log zone header matches, or the map
 -- shows it on your current map (quests filed under another header with objectives here).
 local zoneName, onMap
+-- (2.2.1) The game's map for where you are, unless it's bigger than a zone: in a dungeon with no
+-- map of its own (WoW: Forever's new ones) the game can answer with the continent, and "the quests on
+-- this map" was then every quest on the continent, all counted as here
+local function ZoneOrSmaller(mapID)
+  local info = mapID and C_Map.GetMapInfo and Safe(C_Map.GetMapInfo, mapID)
+  local zoneType = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
+  if type(info) == "table" and type(info.mapType) == "number" and info.mapType < zoneType then return nil end
+  return mapID
+end
+ns.ZoneOrSmaller = ZoneOrSmaller
 local function RefreshZone()
   zoneName = GetRealZoneText and GetRealZoneText() or nil
   onMap = {}
-  local mapID = C_Map and C_Map.GetBestMapForUnit and Safe(C_Map.GetBestMapForUnit, "player")
+  local mapID = ZoneOrSmaller(C_Map and C_Map.GetBestMapForUnit and Safe(C_Map.GetBestMapForUnit, "player"))
   local list = mapID and C_QuestLog.GetQuestsOnMap and Safe(C_QuestLog.GetQuestsOnMap, mapID)
   if type(list) == "table" then
     for _, q in ipairs(list) do if q.questID then onMap[q.questID] = true end end
@@ -136,7 +146,7 @@ local function InZone(q)
       ev.instance = { here = true, why = "quest log heading matches this dungeon (" .. q.zone .. ")" }
     end
   end
-  local here = ns.Questie.CurrentZoneMap()
+  local here = ZoneOrSmaller(ns.Questie.CurrentZoneMap())
   if gz then
     local info = C_Map.GetMapInfo and C_Map.GetMapInfo(gz)
     ev.game = { here = here ~= nil and gz == here, where = info and info.name or ("map " .. gz) }

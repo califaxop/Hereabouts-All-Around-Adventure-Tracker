@@ -1497,8 +1497,12 @@ SlashCmdList.XPPLANNER = function(msg)
     ns.Questie.Diagnose(ns.Print)
   elseif cmd == "zone" then
     -- why each active quest counts as in your zone or not (for "only quests in my current zone")
-    ns.Print(format("version %s, your zone: %s (map %s)", tostring(C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ns.name, "Version") or "?"),
-      GetRealZoneText() or "?", tostring(ns.Questie.CurrentZoneMap())))
+    local raw = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local rawInfo = raw and C_Map.GetMapInfo and C_Map.GetMapInfo(raw)
+    ns.Print(format("version %s, your zone: %s (map %s; the game's map for you: %s, %s, type %s%s)",
+      tostring(C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ns.name, "Version") or "?"),
+      GetRealZoneText() or "?", tostring(ns.Questie.CurrentZoneMap()), tostring(raw), tostring(rawInfo and rawInfo.name),
+      tostring(rawInfo and rawInfo.mapType), ns.ZoneOrSmaller(raw) and "" or ": bigger than a zone, not used"))
     -- each: here / elsewhere / can't tell (still listed), why, and which source decided (LOCATION_SOURCES.md)
     for _, q in ipairs(ns.LogQuests()) do
       local inZone, why, source = ns.QuestInZone(q)

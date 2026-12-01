@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.1
+
+- Fixed: in WoW: Forever's new dungeons (Krol'dok Stronghold...), "quests in your zone" listed
+  quests from all over the continent. Those dungeons have no map of their own, so the game answers
+  "where are you" with the whole continent, and every quest on it counted as here. A continent (or
+  the world) is no longer taken for your zone: the dungeon's own quests (filed under its name in your
+  quest log) are listed, the rest counted as elsewhere. `/hab zone` shows the map the game gives.
+
 ## 2.2.0
 
 - WoW: Forever's own dungeons are suggested too: Hall of Thanes, Ruins of Lordaeron, Excavation

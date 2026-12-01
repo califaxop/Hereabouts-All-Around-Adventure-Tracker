@@ -43,6 +43,12 @@ The rule, in order:
 
 `/hab zone` prints each quest's answer, why, and the source's confidence.
 
+(2.2.1) The game's map for you (`C_Map.GetBestMapForUnit`) counts only when it's a zone or smaller:
+in a dungeon with no map of its own (Forever's new ones; none in its UiMap table) the game can answer
+with the continent, and `GetQuestsOnMap` then lists the continent's quests. A bigger map is ignored
+(inferred from the in-game report: Krol'dok Stronghold listed Stranglethorn's quests; `/hab zone`
+shows the map the game gives, to confirm).
+
 ## Quests to turn in
 
 `Questie.TurnInZone`: the turn-in NPC's or object's spawns (Database); else the game's map

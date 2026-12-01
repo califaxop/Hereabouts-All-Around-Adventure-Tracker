@@ -650,6 +650,27 @@ def _():
     """
 
 
+@test("zone (2.2.1): in a dungeon with no map of its own the game's map is the continent: its quests aren't all 'here'")
+def _():
+    """
+    local q = { questID = 501, title = "Whiskey Slim's Lost Grog", level = 50, zone = "Stranglethorn Vale", objectives = {} }
+    -- the game answers with Eastern Kingdoms (a continent: map type 2), and every quest is on that map
+    local was1, was2, was3, was4 = C_Map.GetBestMapForUnit, C_Map.GetMapInfo, IsInInstance, GetRealZoneText
+    C_Map.GetBestMapForUnit = function() return 1415 end
+    C_Map.GetMapInfo = function(id) if id == 1415 then return { name = "Eastern Kingdoms", mapType = 2 } end return { name = "?", mapType = 3 } end
+    C_QuestLog.GetQuestsOnMap = function() return { { questID = 501 } } end
+    IsInInstance = function() return true end
+    GetRealZoneText = function() return "Krol'dok Stronghold" end
+    local here, why = NS.QuestInZone(q)
+    assert(here == false, "was 'on the game's map of this zone': " .. tostring(here) .. " " .. tostring(why))
+    assert(NS.ZoneOrSmaller(1415) == nil and NS.ZoneOrSmaller(1429) == 1429)
+    -- the dungeon's own quests still are (the quest log files them under its name)
+    local dq = { questID = 502, title = "Into the Stronghold", level = 40, zone = "Krol'dok Stronghold", objectives = {} }
+    assert(NS.QuestInZone(dq) == true)
+    C_Map.GetBestMapForUnit, C_Map.GetMapInfo, IsInInstance, GetRealZoneText = was1, was2, was3, was4
+    C_QuestLog.GetQuestsOnMap = nil
+    """
+
 @test("dungeons (2.2.0): Forever's own, with the zones and ranges the game shows; in your zone when you're there")
 def _():
     """
