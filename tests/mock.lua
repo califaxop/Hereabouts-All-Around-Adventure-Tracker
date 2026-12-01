@@ -49,7 +49,8 @@ MOCK.methods = {
   GetFrameStrata = function() return "MEDIUM" end, GetFrameLevel = function() return 5 end,
   GetVerticalScroll = function() return 0 end,
   GetLeft = function(s) return s._left end, GetTop = function(s) return s._top end,
-  GetBottom = function(s) return s._top and (s._top - 16) end,
+  GetBottom = function(s) return s._top and (s._top - (s._h or 16)) end,
+  GetRight = function(s) return s._left and (s._left + (s._w or 250)) end,
   GetFont = function() return "Fonts\\FRIZQT__.TTF", 12, "" end,
   SetDesaturated = function(s, v) s._desat = v end,
 }
@@ -65,6 +66,15 @@ UIParent = obj("UIParent"); GameTooltip = obj("GameTooltip"); WorldFrame = obj("
 for _, n in ipairs({ "GameFontNormal", "GameFontHighlight", "GameFontHighlightSmall", "GameFontNormalSmall",
   "ObjectiveTrackerFont12", "ObjectiveTrackerLineFont", "ObjectiveTrackerHeaderFont", "NumberFontNormalSmall",
   "GameFontNormalLarge", "GameFontDisable", "GameFontDisableSmall" }) do obj(n) end
+
+-- Edit Mode's callbacks, the cursor, Shift (EditMode.lua)
+EventRegistry = { cb = {} }
+function EventRegistry:RegisterCallback(e, fn) self.cb[e] = fn end
+function EventRegistry:TriggerEvent(e, ...) if self.cb[e] then self.cb[e](...) end end
+GetCursorPosition = function() return MOCK.cx or 0, MOCK.cy or 0 end
+IsShiftKeyDown = function() return MOCK.shift end
+UIParent.GetWidth = function() return 1366 end
+UIParent.GetHeight = function() return 768 end
 
 -- player -------------------------------------------------------------------------------------
 UnitLevel = function() return MOCK.level end

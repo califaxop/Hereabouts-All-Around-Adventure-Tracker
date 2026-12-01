@@ -403,15 +403,12 @@ local function GetHeader()
       if ns.UsingFlare() then self.toggle:SetTextColor(FLARE_BOX[1], FLARE_BOX[2], FLARE_BOX[3]) end
     end)
     h:RegisterForDrag("LeftButton")
+    -- dragged like Edit Mode's box: snapping, guide lines, attached to what it snaps to (EditMode.lua)
     h:SetScript("OnDragStart", function()
-      if ns.db.locked then return end -- locked: no accidental moves
-      frame:StartMoving()
+      if ns.db.locked and not (ns.EditMode and ns.EditMode.active) then return end -- locked: no accidental moves
+      ns.EditMode.BeginDrag()
     end)
-    h:SetScript("OnDragStop", function()
-      frame:StopMovingOrSizing()
-      ns.LockTopLeft()
-      ns.Refresh() -- the quest item buttons follow (they're placed by screen position)
-    end)
+    h:SetScript("OnDragStop", function() ns.EditMode.EndDrag() end)
     headers[used.h] = h
   end
   local flare = ns.UsingFlare()
@@ -1137,7 +1134,7 @@ function ns.Render(s)
   content:SetHeight(y + VIEW_T)
   maxScroll = math.max(0, y - viewH)
   ScrollTo(scroll:GetVerticalScroll()) -- keep your place, clamped to the new size
-  if ns.db.pos and ns.db.pos[1] ~= "TOPLEFT" then ns.LockTopLeft() end
+  if ns.db.pos and ns.db.pos[1] ~= "TOPLEFT" and not ns.db.pos.v then ns.LockTopLeft() end
   frame:SetShown(shownSomething and not ns.db.hidden)
   -- quest item buttons, each left of its quest's [level] (placed now the list is laid out)
   ns.lastItems = items
@@ -1172,7 +1169,20 @@ function ns.PlaceFrame()
   local p = ns.db.pos
   if p then
     local s = frame:GetScale()
-    if p[1] == "TOPLEFT" then frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", p[3] / s, p[4] / s)
+    if p.v then
+      -- 2.3.0: placed in Edit Mode or by dragging: attached to what it snapped to (p.rel, a frame's
+      -- global name; the screen when nil), offsets in screen units. If that frame is gone (another
+      -- addon replaced it), the last spot on screen it had.
+      local rel = p.rel and _G[p.rel]
+      local ok = false
+      if p.rel == nil or (type(rel) == "table" and rel.GetLeft) then
+        ok = pcall(frame.SetPoint, frame, p[1], rel or UIParent, p[2], p[3] / s, p[4] / s)
+      end
+      if not ok and p.abs then
+        frame:ClearAllPoints()
+        frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", p.abs[1] / s, p.abs[2] / s)
+      end
+    elseif p[1] == "TOPLEFT" then frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", p[3] / s, p[4] / s)
     else frame:SetPoint(p[1], UIParent, p[2], p[3], p[4]) end
   else
     local tracker = _G.ObjectiveTrackerFrame or _G.QuestWatchFrame or _G.WatchFrame

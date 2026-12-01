@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.0
+
+- We've added Hereabouts to Edit Mode: open Edit Mode and drag the Hereabouts box to move the list,
+  or click it for its scale, snapping and Reset position.
+- We've added snapping: while you drag it (in Edit Mode, or by a heading when unlocked), the list
+  lines up with the minimap, the middle and edges of your screen, Blizzard's frames, and Edit Mode's
+  grid while it shows. Gold guide lines show what it's lining up with. Hold Shift to place it freely.
+- Put it against the minimap (or another frame) and it stays attached: it moves with the minimap
+  when you move that in Edit Mode. Settings, Tracker: Snap to frames, Snap to Edit Mode's grid.
+
 ## 2.2.2
 
 - We've added a Changelogs tab to the settings window (the note icon at the end of the icon row): the latest changes to each of our addons you have installed.

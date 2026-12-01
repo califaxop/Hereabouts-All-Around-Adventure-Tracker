@@ -326,7 +326,10 @@ end
 local function PageTracker(p)
   local R = Rows(p)
   R:Section("Position")
-  R:Check("Lock in place", Setting("locked"), "Unlock to drag the list by a section heading.")
+  R:Note("Move it in Edit Mode (Esc, then Edit Mode): drag the Hereabouts box, click it for its options.")
+  R:Check("Lock in place", Setting("locked"), "Unlock to also drag the list by a section heading outside Edit Mode.")
+  R:Check("Snap to frames", Setting("snapFrames"), "While dragging, catch on the minimap, the screen's edges and middle, and Blizzard's frames. Hold Shift to place it freely.")
+  R:Check("Snap to Edit Mode's grid", Setting("snapGrid"), "While Edit Mode's grid shows, catch on its lines.")
   R:Check("Replace the quest tracker", Setting("replaceTracker", function() ns.ApplyReplace() end),
     "Hide the game's quest tracker (or FlareUI's / EllesmereUI's) and take its place.")
   R:Check("Hide the list", Setting("hidden"))

@@ -2,6 +2,11 @@
 -- first, in players' words ("We've fixed...", "We've added..."). Updated with each release.
 local _, ns = ...
 ns.Suite.Changes("Hereabouts", {
+  { "2.3.0", {
+    "We've added Hereabouts to Edit Mode: open Edit Mode and drag the Hereabouts box to move the list, or click it for its scale, snapping and Reset.",
+    "We've added snapping: while you drag it, the list lines up with the minimap, the middle and edges of your screen, Blizzard's frames, and Edit Mode's grid when it shows. Hold Shift to place it freely.",
+    "We've made the list stay attached to what you put it against: under the minimap, it moves with the minimap when you move that.",
+  } },
   { "2.2.2", {
     "We've added a Changelogs tab to the settings window (the note icon at the end of the icon row): the latest changes to each of our addons you have installed.",
   } },

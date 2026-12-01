@@ -23,7 +23,9 @@ ns.DEFAULTS = {
   showCityPrices = true, -- training: base cost plus each city's price with your reputation
   showNextLevel = true, -- also list spells coming at your next level (dimmed)
   collapsed   = false,
-  locked      = true,   -- can't be dragged until unlocked
+  locked      = true,   -- can't be dragged until unlocked (Edit Mode moves it either way)
+  snapFrames  = true,   -- dragging snaps to the minimap, the screen and Blizzard's frames (EditMode.lua)
+  snapGrid    = true,   -- and to Edit Mode's grid while it shows
   replaceTracker = false, -- hide Blizzard's quest tracker and take its place
   scale       = 1.0,
   bgAlpha     = 0.5,    -- backdrop opacity behind the list (0 = none)

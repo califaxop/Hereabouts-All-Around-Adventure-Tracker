@@ -12,10 +12,12 @@ from lupa.lua51 import LuaRuntime
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FILES = [l.strip() for l in open(os.path.join(ROOT, 'Hereabouts.toc')) if l.strip().endswith('.lua') and not l.startswith('#')]
+VERSION = [l.split(':', 1)[1].strip() for l in open(os.path.join(ROOT, 'Hereabouts.toc')) if l.startswith('## Version:')][0]
 
 
 def load(saved=None, start=True):
     L = LuaRuntime()
+    L.globals().TOC_VERSION = VERSION
     L.execute(open(os.path.join(HERE, 'mock.lua')).read())
     if saved:
         L.execute(saved)
@@ -650,11 +652,12 @@ def _():
     """
 
 
-@test("changelogs (2.2.2): the last tab opens one window with each addon's latest 2 versions, in our words")
+@test("changelogs: the last tab opens one window with each addon's latest 2 versions, in our words")
 def _():
     """
     local REG = _G.CalifaxOPAddons
-    assert(REG.changes["Hereabouts"] and REG.changes["Hereabouts"][1][1] == "2.2.2", "registered")
+    local mine = REG.changes["Hereabouts"]
+    assert(mine and mine[1][1] == TOC_VERSION, "registered, this version first")
     -- another addon's, with 3 versions: only 2 show
     NS.Suite.Register({ key = "Other", name = "Other Addon", tagline = "", icon = 1, order = 9, window = function() end })
     NS.Suite.Changes("Other", { { "3", { "We've added C." } }, { "2", { "We've added B." } }, { "1", { "We've added A." } } })
@@ -664,7 +667,7 @@ def _():
     w:Show(); w.Fill()
     MOCK.methods.SetText = setText
     local text = table.concat(all, " | ")
-    assert(text:find("Hereabouts", 1, true) and text:find("Version 2.2.2", 1, true) and text:find("Version 2.2.1", 1, true), text)
+    assert(text:find("Hereabouts", 1, true) and text:find("Version " .. mine[1][1], 1, true) and text:find("Version " .. mine[2][1], 1, true), text)
     assert(text:find("We've added C.", 1, true) and text:find("We've added B.", 1, true) and not text:find("We've added A.", 1, true), "two versions: " .. text)
     for _, e in ipairs(REG.changes["Hereabouts"]) do for _, l in ipairs(e[2]) do assert(l:find("^We've "), l) end end
     """
@@ -966,6 +969,91 @@ def _():
     assert(tab, "a Stormbar tab")
     tab._scripts.OnClick(tab)
     assert(other._shown and not w._shown, "switched")
+    """
+
+
+# ---------------------------------------------------------------------------------------------
+# Edit Mode and snapping (2.3.0)
+# ---------------------------------------------------------------------------------------------
+@test("snapping: under the minimap, right edges lined up; saved attached to the minimap")
+def _():
+    """
+    local E = NS.EditMode
+    local targets = { { nil, 0, 0, 1366, 768 }, { "Minimap", 1150, 560, 1350, 760 } }
+    local l, t, cx, cy = E.Solve(1104, 556, 240, 300, targets, nil)
+    assert(l == 1110 and t == 560, l .. " " .. t)
+    assert(cx.target[1] == "Minimap" and cx.ours == "RIGHT" and cx.theirs == "RIGHT")
+    assert(cy.target[1] == "Minimap" and cy.ours == "TOP" and cy.theirs == "BOTTOM")
+    local p = E.Anchor(l, t, 240, 300, cx, cy)
+    assert(p[1] == "TOPRIGHT" and p[2] == "BOTTOMRIGHT" and p.rel == "Minimap" and p[3] == 0 and p[4] == 0, p[1] .. " " .. p[2])
+    assert(p.abs[1] == 1110 and p.abs[2] == 560, "its spot on screen kept too")
+    """
+
+
+@test("snapping: the screen's middle; out of reach stays put; the grid where nothing else catches")
+def _():
+    """
+    local E = NS.EditMode
+    local screen = { { nil, 0, 0, 1366, 768 } }
+    local l, t, cx = E.Solve(565, 500, 240, 200, screen, nil)  -- middle 685, the screen's 683
+    assert(l == 563 and cx.theirs == "CENTER" and cx.ours == "CENTER", l)
+    local p = E.Anchor(l, t, 240, 200, cx, nil)
+    assert(p.rel == nil and p[1] == "TOP" and p[3] == 0, "centred on the screen: " .. p[1] .. " " .. p[3])
+    local l2, t2, ax, ay = E.Solve(300, 400, 240, 200, screen, nil)
+    assert(l2 == 300 and t2 == 400 and ax == nil and ay == nil, "nothing near: no change")
+    -- grid 40, centred on the screen (683, 384): lines at 643, 603... and 424, 464...
+    local l3, t3, gx, gy = E.Solve(606, 461, 100, 50, {}, 40)
+    assert(l3 == 603 and t3 == 464 and gx.grid and gy.grid, l3 .. " " .. t3)
+    """
+
+
+@test("Edit Mode: its box shows; dragging it snaps under the minimap and attaches; Shift places freely; closing hides it")
+def _():
+    """
+    Minimap = MOCK.obj("Minimap"); Minimap._left, Minimap._top, Minimap._w, Minimap._h = 1150, 760, 200, 200
+    local f = NS.TrackerFrame
+    f._left, f._top, f._w, f._h = 1100, 556, 250, 20
+    EventRegistry:TriggerEvent("EditMode.Enter")
+    local box = HereaboutsEditBox
+    assert(box and box._shown and NS.EditMode.active, "the box shows")
+    -- press, move 6 to the right, release
+    MOCK.cx, MOCK.cy = 1110, 550
+    box._scripts.OnMouseDown(box, "LeftButton")
+    assert(HereaboutsEditPanel and HereaboutsEditPanel._shown, "selected: its panel opens")
+    MOCK.cx = 1116
+    NS.EditMode._step()
+    box._scripts.OnMouseUp(box)
+    local p = NS.db.pos
+    assert(p and p.v == 2 and p.rel == "Minimap" and p[1] == "TOPRIGHT" and p[2] == "BOTTOMRIGHT", "attached to the minimap")
+    local pt = f._points
+    assert(pt[1] == "TOPRIGHT" and pt[2] == Minimap and pt[3] == "BOTTOMRIGHT", "placed against it")
+    -- Shift: free, on the screen
+    MOCK.shift = true
+    box._scripts.OnMouseDown(box, "LeftButton"); MOCK.cx = 1120; NS.EditMode._step(); box._scripts.OnMouseUp(box)
+    assert(NS.db.pos.rel == nil and NS.db.pos[1] == "TOPLEFT", "placed freely")
+    MOCK.shift = false
+    EventRegistry:TriggerEvent("EditMode.Exit")
+    assert(not box._shown and not HereaboutsEditPanel._shown and not NS.EditMode.active, "closed")
+    """
+
+
+@test("placing: attached to a frame that's gone falls back to its last spot; the old saved position still works")
+def _():
+    """
+    local f = NS.TrackerFrame
+    NS.db.pos = { "TOPLEFT", "BOTTOMLEFT", 0, -10, rel = "NoSuchFrame", v = 2, abs = { 200, 600 } }
+    NS.PlaceFrame()
+    assert(f._points[1] == "TOPLEFT" and f._points[2] == UIParent and f._points[3] == "BOTTOMLEFT" and f._points[5] == 600, "its last spot")
+    NS.db.pos = { "TOPLEFT", "TOPLEFT", 40, -120 }
+    NS.PlaceFrame()
+    assert(f._points[1] == "TOPLEFT" and f._points[3] == "TOPLEFT" and f._points[4] == 40 and f._points[5] == -120, "as before 2.3.0")
+    """
+
+
+@test("defaults (2.3.0): locked in place, snapping to frames and to the grid on")
+def _():
+    """
+    assert(NS.db.locked == true and NS.db.snapFrames == true and NS.db.snapGrid == true, "defaults")
     """
 
 if __name__ == '__main__':
