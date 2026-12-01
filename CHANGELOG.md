@@ -12,6 +12,9 @@
   grid while it shows. Gold guide lines show what it's lining up with. Hold Shift to place it freely.
 - Put it against the minimap (or another frame) and it stays attached: it moves with the minimap
   when you move that in Edit Mode. Lined up with a frame across the screen, it stays put instead. Settings, Tracker: Snap to frames, Snap to Edit Mode's grid.
+- We've made the size sliders move 1 at a time (scale and background opacity: 1%), and added a
+  box beside every slider (Settings and Edit Mode's panel) where you can type any value; press
+  Enter to use it.
 
 ## 2.2.2
 

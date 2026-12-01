@@ -1150,6 +1150,32 @@ def _():
     assert(p.rel == nil, "but placed on the screen")
     """
 
+@test("sliders: steps of 1 (1% for scale), and any value can be typed in the box beside each (kept between its ends)")
+def _():
+    """
+    EventRegistry:TriggerEvent("EditMode.Enter")
+    NS.EditMode.Select(true)
+    local p = HereaboutsEditPanel
+    local w = p.width
+    assert(w.box, "a box beside the slider")
+    w.box:SetText("251")
+    w.box._scripts.OnEnterPressed(w.box)
+    assert(NS.db.width == 251, "typed 251: " .. tostring(NS.db.width))
+    assert(w.box:GetText() == "251", "the box shows it: " .. tostring(w.box:GetText()))
+    w.box:SetText("9999"); w.box._scripts.OnEnterPressed(w.box)
+    assert(NS.db.width == 400, "kept to the slider's end")
+    w.box:SetText("abc"); w.box._scripts.OnEnterPressed(w.box)
+    assert(NS.db.width == 400, "not a number: unchanged")
+    assert(w.Typed("236 px") == 236 and w.Typed("236.4") == 236, "steps of 1")
+    local sc = p.scale
+    assert(math.abs(sc.Typed("87%") - 0.87) < 1e-9, "scale in percent, steps of 1%")
+    sc.box:SetText("87"); sc.box._scripts.OnEnterPressed(sc.box)
+    assert(math.abs(NS.db.scale - 0.87) < 1e-9 and sc.box:GetText() == "87", tostring(sc.box:GetText()))
+    NS.db.width, NS.db.scale = 235, 1
+    EventRegistry:TriggerEvent("EditMode.Exit")
+    """
+
+
 if __name__ == '__main__':
     print(f"\n{count - len(failures)}/{count} passed")
     sys.exit(1 if failures else 0)

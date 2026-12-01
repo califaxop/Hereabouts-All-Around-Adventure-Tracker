@@ -234,18 +234,51 @@ local function BSlider(parent, minV, maxV, step, opt, fmt, width) -- (also Edit 
   s:SetWidth(width or 250)
   local refreshing = false
   local function snap(v) return math.floor(v / step + 0.5) * step end
-  s:Init(get() or minV, minV, maxV, math.max(1, math.floor((maxV - minV) / step + 0.5)), { [M.Label.Right] = function(v) return fmt(snap(v)) end })
+  -- the value, in a box right of the slider: shown in the slider's own units (a percent slider in
+  -- percent), and any value can be typed there (Enter; kept between the slider's ends, to its step)
+  local sample = tostring(fmt(maxV))
+  local mul = sample:find("%%$") and 100 or 1
+  local dec, st = 0, step * mul
+  while st < 1 - 1e-9 and dec < 3 do st = st * 10; dec = dec + 1 end
+  local function show(v) return format("%." .. dec .. "f", (v or minV) * mul) end
+  s:Init(get() or minV, minV, maxV, math.max(1, math.floor((maxV - minV) / step + 0.5)), {})
+  local box = CreateFrame("EditBox", nil, s, "InputBoxTemplate") -- (the game's text box)
+  box:SetSize(44, 20); box:SetPoint("LEFT", s, "RIGHT", 12, 0)
+  box:SetAutoFocus(false); box:SetMaxLetters(7); box:SetJustifyH("CENTER")
+  box:SetFontObject("GameFontHighlightSmall")
+  s.box = box
+  local unit = sample:match("[%d%.]+%s*(%S*)$") or ""
+  if unit ~= "" then
+    local u = s:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    u:SetPoint("LEFT", box, "RIGHT", 3, 0); u:SetText(unit)
+  end
+  local function typed(text)
+    local n = tonumber((tostring(text or ""):gsub("[^%d%.%-]", "")))
+    if not n then return nil end
+    return math.min(maxV, math.max(minV, snap(n / mul)))
+  end
+  s.Typed = typed
+  box:SetScript("OnEnterPressed", function(self)
+    local v = typed(self:GetText())
+    if v and get() ~= v then set(v); Changed() end
+    self:ClearFocus(); s.Refresh()
+  end)
+  box:SetScript("OnEscapePressed", function(self) self:ClearFocus(); self:SetText(show(get())) end)
+  box:SetScript("OnEditFocusLost", function(self) self:SetText(show(get())) end)
   s:RegisterCallback(M.Event.OnValueChanged, function(_, v)
     v = snap(v)
+    if not box:HasFocus() then box:SetText(show(v)) end
     if refreshing or get() == v then return end
     set(v); Changed()
   end, s)
   s.Refresh = function()
     refreshing = true
       s:SetValue(get()); s:FormatValue(get())
+      box:SetText(show(get()))
     refreshing = false
   end
-  s.SetActive = function(on) s:SetEnabled(on) end
+  s.SetActive = function(on) s:SetEnabled(on); box:SetEnabled(on); box:SetAlpha(on and 1 or 0.5) end
+  box:SetText(show(get()))
   return s
 end
 
@@ -348,10 +381,10 @@ local function PageTracker(p)
     "The quest tracker's own heading art for each section (without FlareUI).")
   local rc = classic.Refresh
   classic.Refresh = function() rc(); classic.SetActive(not ns.UsingFlare()) end
-  R:Slider("Scale", 0.6, 1.5, 0.05, Setting("scale", function() ns.PlaceFrame() end), pct)
-  R:Slider("Background opacity", 0, 1, 0.05, Setting("bgAlpha", function() ns.ApplyBackdrop() end), pct)
-  R:Slider("Width", 180, 400, 5, Setting("width", function() ns.Refresh() end), function(v) return v .. " px" end, "How wide the list is.")
-  R:Slider("Max height", 120, 900, 10, Setting("maxHeight"), function(v) return v .. " px" end, "Taller than this, the list scrolls.")
+  R:Slider("Scale", 0.6, 1.5, 0.01, Setting("scale", function() ns.PlaceFrame() end), pct)
+  R:Slider("Background opacity", 0, 1, 0.01, Setting("bgAlpha", function() ns.ApplyBackdrop() end), pct)
+  R:Slider("Width", 180, 400, 1, Setting("width", function() ns.Refresh() end), function(v) return v .. " px" end, "How wide the list is.")
+  R:Slider("Max height", 120, 900, 1, Setting("maxHeight"), function(v) return v .. " px" end, "Taller than this, the list scrolls.")
 
   -- which sections show in dungeons and in combat (ticked = shown)
   R:Section("Show in dungeons and in combat")

@@ -7,6 +7,7 @@ ns.Suite.Changes("Hereabouts", {
     "We've added a Width setting (Settings, Look, and Edit Mode's panel).",
     "We've added snapping: while you drag it, the list lines up with the minimap, the middle and edges of your screen, Blizzard's frames, and Edit Mode's grid when it shows. Hold Shift to place it freely.",
     "We've made the list stay attached to what you put it against: under the minimap, it moves with the minimap when you move that.",
+    "We've made the size sliders move 1 at a time (scale and opacity: 1%), and added a box beside each slider where you can type any value.",
   } },
   { "2.2.2", {
     "We've added a Changelogs tab to the settings window (the note icon at the end of the icon row): the latest changes to each of our addons you have installed.",

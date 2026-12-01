@@ -387,7 +387,7 @@ end
 -- sliders and checkboxes, the buttons stacked at the bottom)
 local function MakePanel()
   local p = CreateFrame("Frame", "HereaboutsEditPanel", UIParent, "BackdropTemplate")
-  p:SetSize(330, 318)
+  p:SetSize(350, 318)
   p:SetFrameStrata("DIALOG"); p:SetToplevel(true)
   p:EnableMouse(true); p:SetMovable(true); p:SetClampedToScreen(true)
   p:RegisterForDrag("LeftButton")
@@ -411,7 +411,7 @@ local function MakePanel()
   -- Scale: the settings' slider with arrows (Blizzard's MinimalSliderWithSteppersTemplate)
   local sll = p:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   sll:SetPoint("TOPLEFT", 20, -70); sll:SetText("Scale")
-  p.scale = ns.BSlider(p, 0.6, 1.5, 0.05, { function() return ns.db.scale or 1 end, function(v)
+  p.scale = ns.BSlider(p, 0.6, 1.5, 0.01, { function() return ns.db.scale or 1 end, function(v)
     ns.db.scale = v
     ns.PlaceFrame(); ns.Refresh()
     if Edit.box then Edit.box:Sync() end
@@ -425,12 +425,12 @@ local function MakePanel()
       ns.db[key] = v
       ns.Refresh()
       -- (the box follows once the list has redrawn: OnSizeChanged)
-    end }, function(v) return v .. "" end, 170)
+    end }, function(v) return v .. " px" end, 170)
     sl:SetPoint("TOPLEFT", 100, y + 6)
     return sl
   end
-  p.width = Size(-100, "Width", "width", 180, 400, 5, 235)
-  p.height = Size(-130, "Max height", "maxHeight", 120, 900, 10, 400)
+  p.width = Size(-100, "Width", "width", 180, 400, 1, 235)
+  p.height = Size(-130, "Max height", "maxHeight", 120, 900, 1, 400)
   -- snapping
   local function Check(y, label, key)
     local c = CreateFrame("CheckButton", nil, p, "UICheckButtonTemplate")
