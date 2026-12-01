@@ -49,6 +49,26 @@ function Edit.Rect(f)
   return l * k, b * k, r * k, t * k
 end
 
+-- What you see of the list: its border (or its backdrop without one), the list, and the session
+-- bars under it. Edit Mode's box covers this, and snapping lines up its edges, not the list's.
+function Edit.Bounds()
+  local L, B, R, T = Edit.Rect(ns.TrackerFrame)
+  if not L then return end
+  local function add(f)
+    if not (type(f) == "table" and f.IsShown and f:IsShown()) then return end
+    local l, b, r, t = Edit.Rect(f)
+    if not l then return end
+    L, B, R, T = math.min(L, l), math.min(B, b), math.max(R, r), math.max(T, t)
+  end
+  if ns.TrackerBox and ns.TrackerBox:IsShown() then add(ns.TrackerBox) else add(ns.TrackerInner) end
+  for i = 1, 10 do
+    local bar = _G["XPPlannerSessionBar" .. i]
+    if not bar then break end
+    add(bar)
+  end
+  return L, B, R, T
+end
+
 -- the lines of a rectangle on each axis, keyed by the anchor-point word they stand for
 local function Lines(l, b, r, t)
   return { LEFT = l, CENTER = (l + r) / 2, RIGHT = r }, { BOTTOM = b, CENTER = (b + t) / 2, TOP = t }
@@ -119,7 +139,10 @@ end
 -- Where to save it: attached to what it caught (the vertical catch first: "under the minimap"), else
 -- to the screen. The list always hangs from its top (it grows downward); horizontally from the line
 -- that caught, so it stays aligned when its width changes. Returns a position for db.pos.
-function Edit.Anchor(l, t, w, h, cx, cy)
+-- (d: the list frame's lines minus the seen box's: { LEFT=, CENTER=, RIGHT=, TOP= }, so the saved
+-- point is the frame's own)
+function Edit.Anchor(l, t, w, h, cx, cy, d)
+  d = d or { LEFT = 0, CENTER = 0, RIGHT = 0, TOP = 0 }
   local tg = (cy and cy.target) or (cx and cx.target) or { nil, 0, 0, UIParent:GetWidth(), UIParent:GetHeight() }
   local tx, ty = Lines(tg[2], tg[3], tg[4], tg[5])
   local ox, oy = Lines(l, t - h, l + w, t)
@@ -139,7 +162,8 @@ function Edit.Anchor(l, t, w, h, cx, cy)
     return (v == "CENTER" and "" or v) .. (hz == "CENTER" and "" or hz) end
   local point = "TOP" .. (ourH == "CENTER" and "" or ourH)
   local relPoint = word(theirV, theirH)
-  return { point, relPoint, ox[ourH] - tx[theirH], t - ty[theirV], rel = tg[1], v = 2, abs = { l, t } }
+  return { point, relPoint, ox[ourH] + d[ourH] - tx[theirH], t + d.TOP - ty[theirV], rel = tg[1], v = 2,
+    abs = { l + d.LEFT, t + d.TOP } }
 end
 
 ---------------------------------------------------------------------------
@@ -164,15 +188,10 @@ local drag -- { dx, dy, l, t, w, h, cx, cy } while dragging
 local driver = CreateFrame("Frame")
 driver:Hide()
 local function Cursor() local x, y = GetCursorPosition(); local u = U(); return x / u, y / u end
-local function Size()
-  local f = ns.TrackerFrame
-  local s = f:GetEffectiveScale() / U()
-  return math.max(f:GetWidth() * s, 1), math.max(f:GetHeight() * s, 1), s
-end
 local function Step()
   local f = ns.TrackerFrame
   local x, y = Cursor()
-  local w, h, s = Size()
+  local w, h, s = drag.w0, drag.h0, f:GetEffectiveScale() / U()
   local l, t = x - drag.dx, y - drag.dy
   local cx, cy
   if not (IsShiftKeyDown and IsShiftKeyDown()) then
@@ -183,7 +202,7 @@ local function Step()
   end
   drag.l, drag.t, drag.w, drag.h, drag.cx, drag.cy = l, t, w, h, cx, cy
   f:ClearAllPoints()
-  f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l / s, t / s)
+  f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", (l + drag.d.LEFT) / s, (t + drag.d.TOP) / s)
   Guide(guides.x, cx, true); Guide(guides.y, cy, false)
   guides:Show()
   if Edit.box then Edit.box:Sync() end
@@ -192,11 +211,12 @@ driver:SetScript("OnUpdate", function() if drag then Try(Step) end end)
 Edit._step = function() if drag then Step() end end -- (the offline tests' frame tick)
 
 function Edit.BeginDrag()
-  local f = ns.TrackerFrame
-  local l, _, _, t = Edit.Rect(f)
-  if not l then return end
+  local fl, fb, fr, ft = Edit.Rect(ns.TrackerFrame)
+  local l, b, r, t = Edit.Bounds()
+  if not (fl and l) then return end
   local x, y = Cursor()
-  drag = { dx = x - l, dy = y - t }
+  drag = { dx = x - l, dy = y - t, w0 = r - l, h0 = t - b,
+    d = { LEFT = fl - l, RIGHT = fr - r, CENTER = (fl + fr) / 2 - (l + r) / 2, TOP = ft - t } }
   driver:Show()
 end
 
@@ -206,7 +226,7 @@ function Edit.EndDrag()
   local d = drag
   drag = nil
   if not d.l then return end -- (a click, not a drag)
-  ns.db.pos = Edit.Anchor(d.l, d.t, d.w, d.h, d.cx, d.cy)
+  ns.db.pos = Edit.Anchor(d.l, d.t, d.w, d.h, d.cx, d.cy, d.d)
   ns.PlaceFrame()
   ns.Refresh() -- the quest item buttons follow (they're placed by screen position)
   if Edit.box then Edit.box:Sync() end
@@ -231,7 +251,7 @@ function Edit.Nudge(dx, dy)
   if not (p and p.v) then
     local l, b, r, t = Edit.Rect(ns.TrackerFrame)
     if not l then return end
-    p = Edit.Anchor(l, t, r - l, t - b, nil, nil)
+    p = Edit.Anchor(l, t, r - l, t - b, nil, nil)  -- (the frame's own lines: where it is now, on the screen)
   end
   p[3], p[4] = p[3] + dx, p[4] + dy
   if p.abs then p.abs[1], p.abs[2] = p.abs[1] + dx, p.abs[2] + dy end
@@ -309,8 +329,7 @@ local function MakeBox()
   end
   -- covers the list (at least a usable size, even when the list is empty or hidden)
   function b:Sync()
-    local f = ns.TrackerFrame
-    local l, bt, r, t = Edit.Rect(f)
+    local l, bt, r, t = Edit.Bounds()
     if not l then return end
     self:ClearAllPoints()
     self:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l, t)
@@ -443,6 +462,12 @@ if type(EventRegistry) == "table" and type(EventRegistry.RegisterCallback) == "f
   pcall(EventRegistry.RegisterCallback, EventRegistry, "EditMode.Exit", function() Try(Edit.Exit) end, Edit)
   Edit.hooked = true
 end
+-- the box follows the list when it grows or shrinks while Edit Mode is open
+local function Resync() if Edit.active and Edit.box and not drag then Edit.box:Sync() end end
+for _, f in ipairs({ ns.TrackerFrame, ns.TrackerBox }) do
+  if f and f.HookScript then f:HookScript("OnSizeChanged", Resync) end
+end
+
 -- selecting one of Blizzard's frames, or clicking off, deselects ours (a hook runs after Edit
 -- Mode's own code and changes nothing of it)
 local emf = _G.EditModeManagerFrame

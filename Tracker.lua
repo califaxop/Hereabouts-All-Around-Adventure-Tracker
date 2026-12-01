@@ -153,6 +153,7 @@ local center = Piece(MID[1], MID[2], MID[1], MID[2]); center:SetAllPoints(inner)
 -- dark background filling it right up to the border, so nothing bleeds past the edge.
 local boxed = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 ns.TrackerBox = boxed -- the session bar hangs under it
+ns.TrackerInner = inner -- the backdrop's solid area (Edit Mode's box covers it when there's no border)
 boxed:SetFrameLevel(frame:GetFrameLevel() - 1)
 boxed:SetPoint("TOPLEFT", inner, "TOPLEFT", -1, 1)
 boxed:SetPoint("BOTTOMRIGHT", inner, "BOTTOMRIGHT", 1, -1)

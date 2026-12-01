@@ -1087,6 +1087,33 @@ def _():
     assert(text:find("callbacks: listening", 1, true) and text:find("templates: selection false", 1, true), text)
     """
 
+
+@test("Edit Mode: the box covers what you see (border and session bars), and that's what lines up flush with the minimap")
+def _():
+    """
+    Minimap = MOCK.obj("Minimap"); Minimap._left, Minimap._top, Minimap._w, Minimap._h = 1150, 760, 200, 200
+    local f = NS.TrackerFrame
+    f._left, f._top, f._w, f._h = 1100, 556, 250, 20
+    local box = NS.TrackerBox                       -- the border: 18 out on the left, 7 up, 6 right, 4 down
+    box._shown = true; box._left, box._top, box._w, box._h = 1082, 563, 274, 31
+    local bar = _G.XPPlannerSessionBar1 or MOCK.obj("XPPlannerSessionBar1")
+    bar._shown = true; bar._left, bar._top, bar._w, bar._h = 1082, 529, 274, 22
+    local l, b, r, t = NS.EditMode.Bounds()
+    assert(l == 1082 and t == 563 and r == 1356 and b == 507, "seen: " .. l .. " " .. b .. " " .. r .. " " .. t)
+    EventRegistry:TriggerEvent("EditMode.Enter")
+    local eb = HereaboutsEditBox
+    MOCK.cx, MOCK.cy = 1100, 550
+    eb._scripts.OnMouseDown(eb, "LeftButton")
+    NS.EditMode._step()                             -- not moved: the border's right is 6 past the minimap's, its top 3 above its bottom
+    eb._scripts.OnMouseUp(eb)
+    local p = NS.db.pos
+    assert(p.rel == "Minimap" and p[1] == "TOPRIGHT" and p[2] == "BOTTOMRIGHT", "under the minimap, right edges lined up")
+    assert(p[3] == -6 and p[4] == -7, "the frame sits inside its border, so the border is flush: " .. p[3] .. " " .. p[4])
+    assert(p.abs[1] == 1094 and p.abs[2] == 553, "the frame's own spot as the fallback")
+    EventRegistry:TriggerEvent("EditMode.Exit")
+    bar._shown = false
+    """
+
 if __name__ == '__main__':
     print(f"\n{count - len(failures)}/{count} passed")
     sys.exit(1 if failures else 0)
