@@ -71,6 +71,16 @@ exactly.
 
 ## Dungeons and training
 
+Forever's own dungeons (2.2.0, `Dungeons.lua`): its game tables (wago.tools, product `wowf`, build
+1.60.1.71139). Names: LFGDungeons (type 0, IDs 3267-3275). Level: their ContentTuning (one level
+each, MinLevelSquish = MaxLevelSquish), taken as the minimum; the top is that + 8, capped at 60
+(assumed: the width of the Classic ranges here). Zone: AreaTable, an outdoor area of the same name
+and the zone it's in (Ruins of Lordaeron < Tirisfal Glades, Excavation Site: Wetlands < Wetlands,
+Krol'dok Stronghold < Riverglades, Blackmaw Hold < Azshara, The Shaper's Terrace < Un'Goro Crater).
+Hall of Thanes, City of Dalaran, The Drowned City and Alcaz Prison have none there (nor in UiMap,
+and their Map rows have no entrance): zone unknown, never treated as "this zone". The Classic
+dungeons keep their Classic ranges (Forever's single levels are lower: Shadowfang Keep 18 vs 22-30).
+
 | Data | Source | Confidence |
 |---|---|---|
 | Dungeon entrances and level ranges | Dungeons.lua | Static (Classic ranges) |

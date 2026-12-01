@@ -1118,10 +1118,10 @@ function ns.Render(s)
     local dElse = ns.db.dungeonZoneOnly and (s.dungeonsElsewhere or 0) or 0
     if not SectionHidden("dungeons") and (#s.dungeons > 0 or dElse > 0) and Section("Dungeons", #s.dungeons, "dungeons", "dungeonZoneOnly") then
       for _, d in ipairs(s.dungeons) do
-        local sub = { { text = format("Levels %d-%d", d.min, d.max) }, { text = d.zone } }
+        local sub = { { text = format("Levels %d-%d", d.min, d.max) }, { text = d.zone or "zone not known yet" } }
         if (d.quests or 0) > 0 then sub[#sub + 1] = { text = format("%d of your quests", d.quests), color = { 0.4, 0.8, 1 } } end
         AddEntry(d.name, nil, sub, function()
-          ns.Print(d.name .. ": " .. d.zone .. format(" (levels %d-%d)", d.min, d.max))
+          ns.Print(d.name .. ": " .. (d.zone or "zone not known yet") .. format(" (levels %d-%d)", d.min, d.max))
         end)
       end
     end

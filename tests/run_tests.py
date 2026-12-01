@@ -650,6 +650,26 @@ def _():
     """
 
 
+@test("dungeons (2.2.0): Forever's own, from its game tables; one with no known zone shows outside 'this zone only', said so")
+def _():
+    """
+    local by = {}
+    for _, d in ipairs(NS.DUNGEONS) do by[d.name] = d end
+    for _, n in ipairs({ "Hall of Thanes", "Ruins of Lordaeron", "Excavation Site: Wetlands", "City of Dalaran", "The Drowned City",
+      "Krol'dok Stronghold", "Alcaz Prison", "Blackmaw Hold", "The Shaper's Terrace" }) do assert(by[n] and by[n].forever, n) end
+    assert(by["The Drowned City"].min == 35 and by["The Drowned City"].max == 43 and by["The Drowned City"].zone == nil)
+    assert(by["Krol'dok Stronghold"].zone == "Riverglades" and by["The Shaper's Terrace"].max == 60)
+    MOCK.level = 36
+    NS.db.sortByLevel = false; NS.db.maxDungeons = 10
+    NS.db.dungeonZoneOnly = false
+    local names = {}
+    for _, d in ipairs(NS.BuildSuggestions({}).dungeons) do names[d.name] = d end
+    assert(names["The Drowned City"], "all zones: shown")
+    NS.db.dungeonZoneOnly = true
+    for _, d in ipairs(NS.BuildSuggestions({}).dungeons) do assert(d.name ~= "The Drowned City", "zone unknown: never 'in this zone'") end
+    """
+
+
 # ---------------------------------------------------------------------------------------------
 # Milestone 6: modules, layouts, presets
 # ---------------------------------------------------------------------------------------------
