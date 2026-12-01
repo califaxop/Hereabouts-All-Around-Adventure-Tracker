@@ -46,8 +46,8 @@ The rule, in order:
 (2.2.1) The game's map for you (`C_Map.GetBestMapForUnit`) counts only when it's a zone or smaller:
 in a dungeon with no map of its own (Forever's new ones; none in its UiMap table) the game can answer
 with the continent, and `GetQuestsOnMap` then lists the continent's quests. A bigger map is ignored
-(inferred from the in-game report: Krol'dok Stronghold listed Stranglethorn's quests; `/hab zone`
-shows the map the game gives, to confirm).
+(seen in game: Krol'dok Stronghold listed the continent's quests before 2.2.1, only its own two
+with it; `/hab zone` shows the map the game gives).
 
 ## Quests to turn in
 
