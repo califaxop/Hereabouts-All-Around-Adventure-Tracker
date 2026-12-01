@@ -398,7 +398,7 @@ function ns.BuildSuggestions(logQuests)
     for _, q in ipairs(quests) do if q.zone then headers[q.zone] = (headers[q.zone] or 0) + 1 end end
     for _, dg in ipairs(ns.DUNGEONS) do
       if me >= dg.min and me <= dg.max then -- from its minimum level to the top of its range
-        local inZone = dg.zone ~= nil and (dg.zone == hereZone or dg.zone == here)
+        local inZone = dg.zone == hereZone or dg.zone == here
         if inZone or not db.dungeonZoneOnly then
           -- (a copy: Dungeons.lua's list is data and stays as it is)
           d[#d + 1] = { name = dg.name, zone = dg.zone, min = dg.min, max = dg.max, quests = ns.DungeonQuests(dg.name, headers) }

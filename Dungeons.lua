@@ -1,11 +1,12 @@
 -- Suggested level ranges for dungeons (classic ranges; Forever may tune these).
 -- Forever's own dungeons (2.2.0): from its game tables (wago.tools, product wowf, build 1.60.1.71139):
 -- the name from LFGDungeons, the level from its ContentTuning (one level per dungeon: the minimum),
--- the zone from AreaTable (an outdoor area of the same name, and the zone it's in). Forever gives no
--- top level: shown up to 8 above it, the width of the Classic ranges here (assumed). zone = nil: not
--- in the game's tables (shown only with "dungeons in this zone only" off).
+-- the zone from AreaTable (an outdoor area of the same name, and the zone it's in). The game's own
+-- map shows each one's range as that level to 7 above (seen in game for Hall of Thanes 13-20, City of
+-- Dalaran 28-35, The Drowned City 35-42, Alcaz Prison 48-55, and their zones); the others' top is
+-- taken the same way (inferred from those four).
 local _, ns = ...
-local function forever(name, zone, level) return { name = name, zone = zone, min = level, max = math.min(60, level + 8), forever = true } end
+local function forever(name, zone, level) return { name = name, zone = zone, min = level, max = math.min(60, level + 7), forever = true } end
 
 ns.DUNGEONS = {
   { name = "Ragefire Chasm",          zone = "Orgrimmar",            min = 13, max = 18 },
@@ -32,13 +33,13 @@ ns.DUNGEONS = {
   { name = "Stratholme",              zone = "Eastern Plaguelands",  min = 58, max = 60 },
   { name = "Upper Blackrock Spire",   zone = "Burning Steppes",      min = 58, max = 60 },
   -- WoW: Forever's own
-  forever("Hall of Thanes",            nil,                13),
+  forever("Hall of Thanes",            "Ironforge",        13),   -- (by The Commons: Dun Morogh, inside Ironforge)
   forever("Ruins of Lordaeron",        "Tirisfal Glades",  15),
   forever("Excavation Site: Wetlands", "Wetlands",         26),
-  forever("City of Dalaran",           nil,                28),
-  forever("The Drowned City",          nil,                35),
+  forever("City of Dalaran",           "Alterac Mountains", 28),
+  forever("The Drowned City",          "Stranglethorn Vale", 35),   -- (the Vile Reef)
   forever("Krol'dok Stronghold",       "Riverglades",      40),
-  forever("Alcaz Prison",              nil,                48),
+  forever("Alcaz Prison",              "Dustwallow Marsh", 48),   -- (Alcaz Island)
   forever("Blackmaw Hold",             "Azshara",          55),
   forever("The Shaper's Terrace",      "Un'Goro Crater",   60),
 }

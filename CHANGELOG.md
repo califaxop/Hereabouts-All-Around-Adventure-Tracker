@@ -4,10 +4,8 @@
 
 - WoW: Forever's own dungeons are suggested too: Hall of Thanes, Ruins of Lordaeron, Excavation
   Site: Wetlands, City of Dalaran, The Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw
-  Hold and The Shaper's Terrace. Their names, levels and (where the game has them) zones come from
-  Forever's own game tables. Forever gives each one level: it's suggested from that level to 8
-  above. Four have no zone in the game's tables yet: they show as "zone not known yet", and only
-  when "dungeons in this zone only" is off.
+  Hold and The Shaper's Terrace, with their zones and level ranges as the game's map shows them
+  (from Forever's own game tables, and checked in game).
 
 ## 2.1.0
 
