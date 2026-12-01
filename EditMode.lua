@@ -143,7 +143,18 @@ end
 -- point is the frame's own)
 function Edit.Anchor(l, t, w, h, cx, cy, d)
   d = d or { LEFT = 0, CENTER = 0, RIGHT = 0, TOP = 0 }
-  local tg = (cy and cy.target) or (cx and cx.target) or { nil, 0, 0, UIParent:GetWidth(), UIParent:GetHeight() }
+  -- attached only to a frame it sits next to (within NEAR on the other axis): lined up with one
+  -- across the screen, it's placed on the screen, so moving that frame doesn't drag the list along
+  local NEAR = 30
+  local function near(c, vertical)
+    local tg = c and c.target
+    if not (tg and tg[1]) then return tg end -- (the screen: always)
+    local gap
+    if vertical then gap = math.max(0, tg[2] - (l + w), l - tg[4])  -- caught top/bottom: side by side?
+    else gap = math.max(0, tg[3] - t, (t - h) - tg[5]) end          -- caught left/right: one above the other?
+    return gap <= NEAR and tg or nil
+  end
+  local tg = near(cy, true) or near(cx, false) or { nil, 0, 0, UIParent:GetWidth(), UIParent:GetHeight() }
   local tx, ty = Lines(tg[2], tg[3], tg[4], tg[5])
   local ox, oy = Lines(l, t - h, l + w, t)
   -- our horizontal point: the line that caught on this target, else our left
@@ -246,7 +257,7 @@ end
 ---------------------------------------------------------------------------
 -- Nudging (arrow keys while selected, like Edit Mode's own frames): 1 unit, 10 with Shift
 ---------------------------------------------------------------------------
-function Edit.Nudge(dx, dy)
+function Edit.Nudge(dx, dy, quick)
   local p = ns.db.pos
   if not (p and p.v) then
     local l, b, r, t = Edit.Rect(ns.TrackerFrame)
@@ -257,18 +268,40 @@ function Edit.Nudge(dx, dy)
   if p.abs then p.abs[1], p.abs[2] = p.abs[1] + dx, p.abs[2] + dy end
   ns.db.pos = p
   ns.PlaceFrame()
-  ns.Refresh()
+  if not quick then ns.Refresh() end -- (while a key is held: once, when it's let go)
   if Edit.box then Edit.box:Sync() end
-  if Edit.panel and Edit.panel:IsShown() then Edit.panel:Refresh() end
+  if Edit.panel and Edit.panel:IsShown() and not quick then Edit.panel:Refresh() end
 end
 local ARROWS = { UP = { 0, 1 }, DOWN = { 0, -1 }, LEFT = { -1, 0 }, RIGHT = { 1, 0 } }
+-- held down, it keeps moving: after a short pause, about 30 steps a second, until it's let go
+local HOLD, EVERY = 0.35, 0.03
+local held = CreateFrame("Frame")
+held:Hide()
+held:SetScript("OnUpdate", function(self, dt)
+  self.wait = self.wait - dt
+  if self.wait > 0 then return end
+  self.wait = EVERY
+  local d = ARROWS[self.key]
+  if not d then self:Hide(); return end
+  local n = (IsShiftKeyDown and IsShiftKeyDown()) and 10 or 1
+  Try(Edit.Nudge, d[1] * n, d[2] * n, true)
+end)
+function Edit.StopKey(key)
+  if not held:IsShown() or (key and key ~= held.key) then return end
+  held:Hide()
+  held.key = nil
+  Edit.Nudge(0, 0) -- (the quest item buttons follow, the panel catches up)
+end
 function Edit.OnKey(frame, key)
   local d = ARROWS[key]
   if frame.SetPropagateKeyboardInput then pcall(frame.SetPropagateKeyboardInput, frame, not d) end
   if not d then return end
   local n = (IsShiftKeyDown and IsShiftKeyDown()) and 10 or 1
-  Edit.Nudge(d[1] * n, d[2] * n)
+  Edit.Nudge(d[1] * n, d[2] * n, true)
+  held.key, held.wait = key, HOLD
+  held:Show()
 end
+Edit._held = held -- (the offline tests' frame tick)
 
 ---------------------------------------------------------------------------
 -- Edit Mode: the box and the panel, in Edit Mode's own look
@@ -345,6 +378,7 @@ local function MakeBox()
   b:SetScript("OnMouseUp", function() Edit.EndDrag() end)
   b:SetScript("OnHide", function() Edit.EndDrag() end)
   b:SetScript("OnKeyDown", function(self, key) Try(Edit.OnKey, self, key) end)
+  b:SetScript("OnKeyUp", function(_, key) Try(Edit.StopKey, key) end)
   b:Hide()
   return b
 end
@@ -353,7 +387,7 @@ end
 -- sliders and checkboxes, the buttons stacked at the bottom)
 local function MakePanel()
   local p = CreateFrame("Frame", "HereaboutsEditPanel", UIParent, "BackdropTemplate")
-  p:SetSize(300, 250)
+  p:SetSize(330, 318)
   p:SetFrameStrata("DIALOG"); p:SetToplevel(true)
   p:EnableMouse(true); p:SetMovable(true); p:SetClampedToScreen(true)
   p:RegisterForDrag("LeftButton")
@@ -373,7 +407,7 @@ local function MakePanel()
   close:SetPoint("TOPRIGHT", -2, -2)
   close:SetScript("OnClick", function() Edit.Select(false) end)
   p.where = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-  p.where:SetPoint("TOP", 0, -40); p.where:SetWidth(270)
+  p.where:SetPoint("TOP", 0, -40); p.where:SetWidth(300)
   -- Scale: the settings' slider with arrows (Blizzard's MinimalSliderWithSteppersTemplate)
   local sll = p:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   sll:SetPoint("TOPLEFT", 20, -70); sll:SetText("Scale")
@@ -381,8 +415,22 @@ local function MakePanel()
     ns.db.scale = v
     ns.PlaceFrame(); ns.Refresh()
     if Edit.box then Edit.box:Sync() end
-  end }, function(v) return format("%d%%", v * 100 + 0.5) end, 180)
-  p.scale:SetPoint("LEFT", sll, "RIGHT", 18, 0)
+  end }, function(v) return format("%d%%", v * 100 + 0.5) end, 170)
+  p.scale:SetPoint("TOPLEFT", 100, -64)
+  -- Width and the height it grows to (more than that scrolls)
+  local function Size(y, label, key, lo, hi, step, def)
+    local t = p:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    t:SetPoint("TOPLEFT", 20, y); t:SetText(label)
+    local sl = ns.BSlider(p, lo, hi, step, { function() return ns.db[key] or def end, function(v)
+      ns.db[key] = v
+      ns.Refresh()
+      -- (the box follows once the list has redrawn: OnSizeChanged)
+    end }, function(v) return v .. "" end, 170)
+    sl:SetPoint("TOPLEFT", 100, y + 6)
+    return sl
+  end
+  p.width = Size(-100, "Width", "width", 180, 400, 5, 235)
+  p.height = Size(-130, "Max height", "maxHeight", 120, 900, 10, 400)
   -- snapping
   local function Check(y, label, key)
     local c = CreateFrame("CheckButton", nil, p, "UICheckButtonTemplate")
@@ -392,11 +440,11 @@ local function MakePanel()
     c:SetScript("OnClick", function(self) ns.db[key] = self:GetChecked() and true or false end)
     return c
   end
-  p.snapFrames = Check(-98, "Snap to the minimap and other frames", "snapFrames")
-  p.snapGrid = Check(-124, "Snap to the grid", "snapGrid")
+  p.snapFrames = Check(-162, "Snap to the minimap and other frames", "snapFrames")
+  p.snapGrid = Check(-188, "Snap to the grid", "snapGrid")
   local hint = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  hint:SetPoint("TOPLEFT", 22, -156); hint:SetWidth(260); hint:SetJustifyH("LEFT")
-  hint:SetText("Arrow keys move it a little (Shift: more). Hold Shift while dragging to place it freely.")
+  hint:SetPoint("TOPLEFT", 22, -220); hint:SetWidth(290); hint:SetJustifyH("LEFT")
+  hint:SetText("Arrow keys move it (hold to keep going; Shift: faster). Hold Shift while dragging to place it freely. Max height: taller lists scroll.")
   local function Btn(y, text, fn)
     local b = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
     b:SetSize(240, 24); b:SetPoint("BOTTOM", 0, y); b:SetText(text)
@@ -412,7 +460,7 @@ local function MakePanel()
   Btn(16, "All Hereabouts Settings", function() if ns.OpenOptions then ns.OpenOptions() end end)
   function p:Refresh()
     self.where:SetText(Edit.Describe())
-    if self.scale.Refresh then self.scale.Refresh() end
+    for _, sl in ipairs({ self.scale, self.width, self.height }) do if sl.Refresh then sl.Refresh() end end
     self.snapFrames:SetChecked(ns.db.snapFrames ~= false)
     self.snapGrid:SetChecked(ns.db.snapGrid ~= false)
   end
@@ -422,6 +470,7 @@ end
 
 function Edit.Select(on)
   if not Edit.box then return end
+  if not on then Edit.StopKey() end
   Edit.box.selected = on and true or false
   Edit.box:Paint()
   -- arrow keys while selected (other keys go on to the game: Escape still closes Edit Mode)

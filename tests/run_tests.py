@@ -1114,6 +1114,42 @@ def _():
     bar._shown = false
     """
 
+
+@test("Edit Mode: holding an arrow key keeps moving it (after a short pause) until it's let go; the panel has width and max height")
+def _():
+    """
+    NS.db.pos = { "TOPLEFT", "BOTTOMLEFT", 100, 600, v = 2, abs = { 100, 600 } }
+    EventRegistry:TriggerEvent("EditMode.Enter")
+    local box = HereaboutsEditBox
+    NS.EditMode.Select(true)
+    box._scripts.OnKeyDown(box, "LEFT")
+    assert(NS.db.pos[3] == 99, "one step at once")
+    local held = NS.EditMode._held
+    held._scripts.OnUpdate(held, 0.2)
+    assert(NS.db.pos[3] == 99, "a short pause first")
+    held._scripts.OnUpdate(held, 0.2)                       -- past the pause: a step
+    for _ = 1, 3 do held._scripts.OnUpdate(held, 0.03) end  -- then about 30 a second
+    assert(NS.db.pos[3] == 95, "kept going: " .. NS.db.pos[3])
+    box._scripts.OnKeyUp(box, "LEFT")
+    assert(not held._shown, "let go: stops")
+    held._scripts.OnUpdate(held, 1)
+    local p = HereaboutsEditPanel
+    assert(p.width and p.height and NS.db.width == 235 and NS.db.maxHeight == 400, "width and max height in the panel")
+    EventRegistry:TriggerEvent("EditMode.Exit")
+    """
+
+
+@test("snapping: lined up with a frame across the screen, it's placed on the screen, not attached to that frame")
+def _():
+    """
+    local E = NS.EditMode
+    local targets = { { nil, 0, 0, 1366, 768 }, { "PlayerFrame", 20, 640, 250, 720 } }
+    local l, t, cx, cy = E.Solve(1100, 716, 240, 300, targets, nil)  -- its top 4 below the unit frame's top, far away
+    assert(t == 720 and cy.target[1] == "PlayerFrame", "lined up with it")
+    local p = E.Anchor(l, t, 240, 300, cx, cy)
+    assert(p.rel == nil, "but placed on the screen")
+    """
+
 if __name__ == '__main__':
     print(f"\n{count - len(failures)}/{count} passed")
     sys.exit(1 if failures else 0)

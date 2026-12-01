@@ -32,6 +32,7 @@ ns.DEFAULTS = {
   showBorder  = true,   -- tooltip-style border; off = soft faded edges instead
   classicHeaders = false, -- section headings: the quest tracker's header art (the earlier look) instead of the clean line
   maxHeight   = 400,    -- px; taller content scrolls
+  width       = 235,    -- the list's width (2.3.0: Settings, Look, and Edit Mode's panel)
   showActive  = true,   -- "Active Quests" section
   activeZoneOnly = false, -- Active Quests: only quests in the zone you're in (focused quest always shown)
   animations = true,     -- soft animations: a progressed objective flashes, the combat mark fades in and out

@@ -350,6 +350,7 @@ local function PageTracker(p)
   classic.Refresh = function() rc(); classic.SetActive(not ns.UsingFlare()) end
   R:Slider("Scale", 0.6, 1.5, 0.05, Setting("scale", function() ns.PlaceFrame() end), pct)
   R:Slider("Background opacity", 0, 1, 0.05, Setting("bgAlpha", function() ns.ApplyBackdrop() end), pct)
+  R:Slider("Width", 180, 400, 5, Setting("width", function() ns.Refresh() end), function(v) return v .. " px" end, "How wide the list is.")
   R:Slider("Max height", 120, 900, 10, Setting("maxHeight"), function(v) return v .. " px" end, "Taller than this, the list scrolls.")
 
   -- which sections show in dungeons and in combat (ticked = shown)

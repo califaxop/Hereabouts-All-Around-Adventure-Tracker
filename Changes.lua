@@ -3,7 +3,8 @@
 local _, ns = ...
 ns.Suite.Changes("Hereabouts", {
   { "2.3.0", {
-    "We've added Hereabouts to Edit Mode, in Edit Mode's own look: drag its box to move the list, or click it for its scale, snapping and Reset. Once selected, the arrow keys move it a little (Shift: more).",
+    "We've added Hereabouts to Edit Mode, in Edit Mode's own look: drag its box to move the list, or click it for its scale, width, height, snapping and Reset. Once selected, the arrow keys move it (hold one to keep going; Shift: faster).",
+    "We've added a Width setting (Settings, Look, and Edit Mode's panel).",
     "We've added snapping: while you drag it, the list lines up with the minimap, the middle and edges of your screen, Blizzard's frames, and Edit Mode's grid when it shows. Hold Shift to place it freely.",
     "We've made the list stay attached to what you put it against: under the minimap, it moves with the minimap when you move that.",
   } },

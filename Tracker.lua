@@ -2,7 +2,7 @@
 -- "- objective" lines, using the tracker's own fonts where the client has them.
 local _, ns = ...
 
-local WIDTH = 235
+local WIDTH = 235 -- the list's width: the setting (db.width), read at each redraw (ns.Render)
 
 -- the first of these font objects that exists and is a readable size: another addon can shrink the
 -- game's tracker fonts (EllesmereUI's quest tracker sets them to 1 px to hide the game's tracker)
@@ -412,6 +412,7 @@ local function GetHeader()
     h:SetScript("OnDragStop", function() ns.EditMode.EndDrag() end)
     headers[used.h] = h
   end
+  h:SetWidth(WIDTH)
   local flare = ns.UsingFlare()
   local clean = not flare and not ns.db.classicHeaders
   h.bg:SetShown(not flare and not clean)
@@ -962,6 +963,8 @@ local function Section(name, count, key, zoneKey)
 end
 
 function ns.Render(s)
+  WIDTH = math.max(160, math.min(500, ns.db.width or 235))
+  frame:SetWidth(WIDTH); content:SetWidth(WIDTH + VIEW_L)
   ResetPools()
   y = 0
   shownSomething = false
