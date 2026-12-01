@@ -227,7 +227,7 @@ local function BCheck(parent, opt)
   return b
 end
 
-local function BSlider(parent, minV, maxV, step, opt, fmt, width)
+local function BSlider(parent, minV, maxV, step, opt, fmt, width) -- (also Edit Mode's panel: ns.BSlider)
   local get, set = opt[1], opt[2]
   local M = MinimalSliderWithSteppersMixin
   local s = CreateFrame("Frame", nil, parent, "MinimalSliderWithSteppersTemplate")
@@ -248,6 +248,8 @@ local function BSlider(parent, minV, maxV, step, opt, fmt, width)
   s.SetActive = function(on) s:SetEnabled(on) end
   return s
 end
+
+ns.BSlider = BSlider
 
 ---------------------------------------------------------------------------
 -- A page's rows: section headings, then a gold label on the left and a control on the right

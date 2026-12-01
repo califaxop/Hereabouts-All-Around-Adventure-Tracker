@@ -26,11 +26,15 @@ end
 local MIN_W, MIN_H = 180, 60
 
 -- what the list can snap to (global frame names). Missing or hidden ones are skipped.
+-- (not your buffs and debuffs: they grow and shrink as auras come and go, and the list would jump)
 Edit.TARGETS = { "Minimap", "MinimapCluster", "ObjectiveTrackerFrame", "PlayerFrame", "TargetFrame", "FocusFrame",
   "PartyFrame", "MainActionBar", "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarRight", "MultiBarLeft",
-  "BuffFrame", "DebuffFrame", "ChatFrame1", "BagsBar", "MicroMenuContainer", "PlayerCastingBarFrame" }
+  "ChatFrame1", "BagsBar", "MicroMenuContainer" }
 Edit.TARGET_NAMES = { Minimap = "the minimap", MinimapCluster = "the minimap", ObjectiveTrackerFrame = "the quest tracker",
-  PlayerFrame = "your frame", TargetFrame = "the target frame", ChatFrame1 = "the chat" }
+  PlayerFrame = "your unit frame", TargetFrame = "the target frame", FocusFrame = "the focus frame", PartyFrame = "the party frames",
+  MainActionBar = "the main action bar", MultiBarBottomLeft = "action bar 2", MultiBarBottomRight = "action bar 3",
+  MultiBarRight = "action bar 4", MultiBarLeft = "action bar 5", ChatFrame1 = "the chat", BagsBar = "the bags",
+  MicroMenuContainer = "the menu" }
 
 ---------------------------------------------------------------------------
 -- Geometry (all in UIParent units)
@@ -214,32 +218,94 @@ function Edit.Describe()
   local p = ns.db.pos
   if not p then return "In its default spot." end
   if not p.rel then return "Placed on the screen." end
-  return "Attached to " .. (Edit.TARGET_NAMES[p.rel] or p.rel) .. "."
+  local name = Edit.TARGET_NAMES[p.rel]
+  if not name then return "Placed on the screen." end -- (an older target, e.g. your debuffs: it says where it is)
+  return "Attached to " .. name .. "."
 end
 
 ---------------------------------------------------------------------------
--- Edit Mode: the box and the panel
+-- Nudging (arrow keys while selected, like Edit Mode's own frames): 1 unit, 10 with Shift
 ---------------------------------------------------------------------------
+function Edit.Nudge(dx, dy)
+  local p = ns.db.pos
+  if not (p and p.v) then
+    local l, b, r, t = Edit.Rect(ns.TrackerFrame)
+    if not l then return end
+    p = Edit.Anchor(l, t, r - l, t - b, nil, nil)
+  end
+  p[3], p[4] = p[3] + dx, p[4] + dy
+  if p.abs then p.abs[1], p.abs[2] = p.abs[1] + dx, p.abs[2] + dy end
+  ns.db.pos = p
+  ns.PlaceFrame()
+  ns.Refresh()
+  if Edit.box then Edit.box:Sync() end
+  if Edit.panel and Edit.panel:IsShown() then Edit.panel:Refresh() end
+end
+local ARROWS = { UP = { 0, 1 }, DOWN = { 0, -1 }, LEFT = { -1, 0 }, RIGHT = { 1, 0 } }
+function Edit.OnKey(frame, key)
+  local d = ARROWS[key]
+  if frame.SetPropagateKeyboardInput then pcall(frame.SetPropagateKeyboardInput, frame, not d) end
+  if not d then return end
+  local n = (IsShiftKeyDown and IsShiftKeyDown()) and 10 or 1
+  Edit.Nudge(d[1] * n, d[2] * n)
+end
+
+---------------------------------------------------------------------------
+-- Edit Mode: the box and the panel, in Edit Mode's own look
+---------------------------------------------------------------------------
+-- Blizzard's templates, when this client has them (checked, never assumed); otherwise a close
+-- imitation. Using a template only styles our own frame; Blizzard's frames are never touched.
+local function HasTemplate(name)
+  if not (C_XMLUtil and C_XMLUtil.GetTemplateInfo) then return false end
+  local ok, info = pcall(C_XMLUtil.GetTemplateInfo, name)
+  return ok and info ~= nil
+end
+Edit.look = {}
+
+local SCRIPTS = { "OnShow", "OnHide", "OnUpdate", "OnEnter", "OnLeave", "OnMouseDown", "OnMouseUp", "OnDragStart", "OnDragStop", "OnKeyDown" }
 local function MakeBox()
   local b = CreateFrame("Frame", "HereaboutsEditBox", UIParent)
   b:SetFrameStrata("DIALOG")
   b:EnableMouse(true)
-  b.fill = b:CreateTexture(nil, "BACKGROUND"); b.fill:SetAllPoints()
-  b.edges = {}
-  for i, pts in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
-    local e = b:CreateTexture(nil, "BORDER")
-    e:SetPoint(pts[1]); e:SetPoint(pts[2])
-    if i <= 2 then e:SetHeight(2) else e:SetWidth(2) end
-    b.edges[i] = e
+  -- Blizzard's selection box (the blue highlight, yellow when selected, the name on it)
+  if HasTemplate("EditModeSystemSelectionTemplate") then
+    local ok, sel = pcall(CreateFrame, "Frame", nil, b, "EditModeSystemSelectionTemplate")
+    if ok and sel then
+      for _, sc in ipairs(SCRIPTS) do pcall(sel.SetScript, sel, sc, nil) end  -- ours handle the mouse
+      sel:SetAllPoints(b)
+      sel:EnableMouse(false)
+      if sel.SetLabelText then pcall(sel.SetLabelText, sel, "Hereabouts")
+      elseif sel.Label and sel.Label.SetText then sel.Label:SetText("Hereabouts") end
+      if pcall(sel.ShowHighlighted, sel) then b.blizz = sel; Edit.look.box = "Edit Mode's own" end
+      if not b.blizz then sel:Hide() end
+    end
   end
-  b.label = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-  b.label:SetPoint("CENTER"); b.label:SetText("Hereabouts")
+  if not b.blizz then
+    -- the imitation: Edit Mode's light blue box, gold when selected; the name only when pointed at
+    Edit.look.box = "imitation"
+    b.fill = b:CreateTexture(nil, "BACKGROUND"); b.fill:SetAllPoints()
+    b.edges = {}
+    for i, pts in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
+      local e = b:CreateTexture(nil, "BORDER")
+      e:SetPoint(pts[1]); e:SetPoint(pts[2])
+      if i <= 2 then e:SetHeight(1) else e:SetWidth(1) end
+      b.edges[i] = e
+    end
+    b.label = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+    b.label:SetPoint("CENTER"); b.label:SetText("Hereabouts")
+    b.label:SetShadowOffset(1, -1)
+  end
   function b:Paint()
     local sel, hover = self.selected, self:IsMouseOver()
-    local r, g, bl = 0.25, 0.6, 1
-    if sel then r, g, bl = 1, 0.82, 0.1 end
-    self.fill:SetColorTexture(r, g, bl, hover and 0.32 or 0.2)
-    for _, e in ipairs(self.edges) do e:SetColorTexture(r, g, bl, 0.9) end
+    if self.blizz then
+      pcall(sel and self.blizz.ShowSelected or self.blizz.ShowHighlighted, self.blizz)
+      return
+    end
+    local r, g, bl = 0.45, 0.78, 1
+    if sel then r, g, bl = 1, 0.82, 0.25 end
+    self.fill:SetColorTexture(r, g, bl, sel and 0.12 or (hover and 0.24 or 0.16))
+    for _, e in ipairs(self.edges) do e:SetColorTexture(r, g, bl, 0.95) end
+    self.label:SetShown(sel or hover)
   end
   -- covers the list (at least a usable size, even when the list is empty or hidden)
   function b:Sync()
@@ -259,79 +325,75 @@ local function MakeBox()
   end)
   b:SetScript("OnMouseUp", function() Edit.EndDrag() end)
   b:SetScript("OnHide", function() Edit.EndDrag() end)
+  b:SetScript("OnKeyDown", function(self, key) Try(Edit.OnKey, self, key) end)
   b:Hide()
   return b
 end
 
+-- the panel: Edit Mode's settings dialog (its translucent dialog border, white title, the settings'
+-- sliders and checkboxes, the buttons stacked at the bottom)
 local function MakePanel()
   local p = CreateFrame("Frame", "HereaboutsEditPanel", UIParent, "BackdropTemplate")
-  p:SetSize(270, 196)
+  p:SetSize(300, 250)
   p:SetFrameStrata("DIALOG"); p:SetToplevel(true)
   p:EnableMouse(true); p:SetMovable(true); p:SetClampedToScreen(true)
   p:RegisterForDrag("LeftButton")
   p:SetScript("OnDragStart", p.StartMoving); p:SetScript("OnDragStop", p.StopMovingOrSizing)
-  if p.SetBackdrop then
-    p:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-      edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-    p:SetBackdropColor(0.06, 0.06, 0.07, 0.95)
+  if HasTemplate("DialogBorderTranslucentTemplate") then
+    local ok, border = pcall(CreateFrame, "Frame", nil, p, "DialogBorderTranslucentTemplate")
+    if ok and border then border:SetAllPoints(); border:SetFrameLevel(p:GetFrameLevel()); p.border = border; Edit.look.panel = "Edit Mode's dialog border" end
   end
-  local title = p:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-  title:SetPoint("TOPLEFT", 12, -10); title:SetText("Hereabouts")
+  if not p.border and p.SetBackdrop then
+    Edit.look.panel = "imitation"
+    p:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark", edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+      tile = true, tileSize = 32, edgeSize = 24, insets = { left = 6, right = 6, top = 6, bottom = 6 } })
+  end
+  local title = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+  title:SetPoint("TOP", 0, -16); title:SetText("Hereabouts")
   local close = CreateFrame("Button", nil, p, "UIPanelCloseButton")
-  close:SetPoint("TOPRIGHT", 0, 0)
+  close:SetPoint("TOPRIGHT", -2, -2)
   close:SetScript("OnClick", function() Edit.Select(false) end)
-  p.where = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  p.where:SetPoint("TOPLEFT", 12, -32); p.where:SetWidth(246); p.where:SetJustifyH("LEFT")
-  -- scale
-  local sl = CreateFrame("Slider", nil, p, "OptionsSliderTemplate")
-  sl:SetPoint("TOPLEFT", 16, -64); sl:SetWidth(170)
-  sl:SetMinMaxValues(0.6, 1.5); sl:SetValueStep(0.05)
-  if sl.SetObeyStepOnDrag then sl:SetObeyStepOnDrag(true) end
-  p.scaleText = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  p.scaleText:SetPoint("LEFT", sl, "RIGHT", 10, 0)
-  local sll = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-  sll:SetPoint("BOTTOMLEFT", sl, "TOPLEFT", 0, 2); sll:SetText("Scale")
-  sl:SetScript("OnValueChanged", function(_, v, user)
-    v = math.floor(v * 20 + 0.5) / 20
-    p.scaleText:SetText(format("%d%%", v * 100 + 0.5))
-    if not user or ns.db.scale == v then return end
-    -- keep the list's attachment: scale it about where it hangs
+  p.where = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  p.where:SetPoint("TOP", 0, -40); p.where:SetWidth(270)
+  -- Scale: the settings' slider with arrows (Blizzard's MinimalSliderWithSteppersTemplate)
+  local sll = p:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  sll:SetPoint("TOPLEFT", 20, -70); sll:SetText("Scale")
+  p.scale = ns.BSlider(p, 0.6, 1.5, 0.05, { function() return ns.db.scale or 1 end, function(v)
     ns.db.scale = v
-    ns.PlaceFrame()
-    ns.Refresh()
+    ns.PlaceFrame(); ns.Refresh()
     if Edit.box then Edit.box:Sync() end
-  end)
-  p.scale = sl
+  end }, function(v) return format("%d%%", v * 100 + 0.5) end, 180)
+  p.scale:SetPoint("LEFT", sll, "RIGHT", 18, 0)
   -- snapping
-  local function Check(y, label, key, tip)
+  local function Check(y, label, key)
     local c = CreateFrame("CheckButton", nil, p, "UICheckButtonTemplate")
-    c:SetSize(24, 24); c:SetPoint("TOPLEFT", 10, y)
-    local t = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    t:SetPoint("LEFT", c, "RIGHT", 2, 0); t:SetText(label)
+    c:SetSize(26, 26); c:SetPoint("TOPLEFT", 16, y)
+    local t = p:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    t:SetPoint("LEFT", c, "RIGHT", 4, 0); t:SetText(label)
     c:SetScript("OnClick", function(self) ns.db[key] = self:GetChecked() and true or false end)
-    c.key = key
     return c
   end
-  p.snapFrames = Check(-92, "Snap to the minimap, the screen and other frames", "snapFrames")
-  p.snapGrid = Check(-116, "Snap to Edit Mode's grid while it shows", "snapGrid")
+  p.snapFrames = Check(-98, "Snap to the minimap and other frames", "snapFrames")
+  p.snapGrid = Check(-124, "Snap to the grid", "snapGrid")
   local hint = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  hint:SetPoint("TOPLEFT", 14, -144); hint:SetWidth(246); hint:SetJustifyH("LEFT")
-  hint:SetText("Hold Shift while dragging to place it freely.")
-  local reset = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
-  reset:SetSize(120, 22); reset:SetPoint("BOTTOMLEFT", 12, 10); reset:SetText("Reset position")
-  reset:SetScript("OnClick", function()
+  hint:SetPoint("TOPLEFT", 22, -156); hint:SetWidth(260); hint:SetJustifyH("LEFT")
+  hint:SetText("Arrow keys move it a little (Shift: more). Hold Shift while dragging to place it freely.")
+  local function Btn(y, text, fn)
+    local b = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+    b:SetSize(240, 24); b:SetPoint("BOTTOM", 0, y); b:SetText(text)
+    b:SetScript("OnClick", fn)
+    return b
+  end
+  Btn(44, "Reset To Default Position", function()
     ns.db.pos = nil
     ns.PlaceFrame(); ns.Refresh()
     if Edit.box then Edit.box:Sync() end
     p:Refresh()
   end)
-  local more = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
-  more:SetSize(120, 22); more:SetPoint("BOTTOMRIGHT", -12, 10); more:SetText("All settings")
-  more:SetScript("OnClick", function() if ns.OpenOptions then ns.OpenOptions() end end)
+  Btn(16, "All Hereabouts Settings", function() if ns.OpenOptions then ns.OpenOptions() end end)
   function p:Refresh()
     self.where:SetText(Edit.Describe())
-    self.scale:SetValue(ns.db.scale or 1)
-    self.scaleText:SetText(format("%d%%", (ns.db.scale or 1) * 100 + 0.5))
+    if self.scale.Refresh then self.scale.Refresh() end
     self.snapFrames:SetChecked(ns.db.snapFrames ~= false)
     self.snapGrid:SetChecked(ns.db.snapGrid ~= false)
   end
@@ -343,11 +405,15 @@ function Edit.Select(on)
   if not Edit.box then return end
   Edit.box.selected = on and true or false
   Edit.box:Paint()
+  -- arrow keys while selected (other keys go on to the game: Escape still closes Edit Mode)
+  if Edit.box.EnableKeyboard then pcall(Edit.box.EnableKeyboard, Edit.box, on and true or false) end
   if on then
     Edit.panel = Edit.panel or MakePanel()
     if not Edit.panel:IsShown() then
       Edit.panel:ClearAllPoints()
-      Edit.panel:SetPoint("TOPRIGHT", Edit.box, "TOPLEFT", -12, 0)
+      local l = Edit.Rect(Edit.box)
+      if l and l > 330 then Edit.panel:SetPoint("TOPRIGHT", Edit.box, "TOPLEFT", -12, 0)
+      else Edit.panel:SetPoint("TOPLEFT", Edit.box, "TOPRIGHT", 12, 0) end
     end
     Edit.panel:Refresh()
     Edit.panel:Show()
@@ -368,8 +434,7 @@ end
 function Edit.Exit()
   Edit.active = false
   Edit.EndDrag()
-  if Edit.box then Edit.box:Hide() end
-  Edit.Select(false)
+  if Edit.box then Edit.Select(false); Edit.box:Hide() end
 end
 
 -- Edit Mode opening and closing (EventRegistry: Forever's own TargetFrame.lua listens the same way)
@@ -377,4 +442,27 @@ if type(EventRegistry) == "table" and type(EventRegistry.RegisterCallback) == "f
   pcall(EventRegistry.RegisterCallback, EventRegistry, "EditMode.Enter", function() Try(Edit.Enter) end, Edit)
   pcall(EventRegistry.RegisterCallback, EventRegistry, "EditMode.Exit", function() Try(Edit.Exit) end, Edit)
   Edit.hooked = true
+end
+-- selecting one of Blizzard's frames, or clicking off, deselects ours (a hook runs after Edit
+-- Mode's own code and changes nothing of it)
+local emf = _G.EditModeManagerFrame
+for _, m in ipairs({ "SelectSystem", "ClearSelectedSystem" }) do
+  if type(emf) == "table" and type(emf[m]) == "function" then
+    hooksecurefunc(emf, m, function() if Edit.box and Edit.box.selected then Try(Edit.Select, false) end end)
+    Edit.look[m] = true
+  end
+end
+
+-- /hab editmode: what this client offers (for checking in game)
+function Edit.Report()
+  local L = {}
+  L[#L + 1] = "Edit Mode callbacks: " .. (Edit.hooked and "listening" or "EventRegistry missing")
+  L[#L + 1] = "box: " .. tostring(Edit.look.box or "not made yet (open Edit Mode)") .. ", panel: " .. tostring(Edit.look.panel or "not made yet (click the box)")
+  L[#L + 1] = "templates: selection " .. tostring(HasTemplate("EditModeSystemSelectionTemplate")) .. ", dialog border "
+    .. tostring(HasTemplate("DialogBorderTranslucentTemplate"))
+  local g = Edit.Grid()
+  L[#L + 1] = "grid: " .. (g and ("spacing " .. g) or "not showing (or its spacing can't be read)")
+  L[#L + 1] = "deselect on Blizzard's selection: " .. tostring(Edit.look.SelectSystem and true or false)
+  L[#L + 1] = "position: " .. Edit.Describe()
+  return L
 end

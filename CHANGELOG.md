@@ -2,8 +2,9 @@
 
 ## 2.3.0
 
-- We've added Hereabouts to Edit Mode: open Edit Mode and drag the Hereabouts box to move the list,
-  or click it for its scale, snapping and Reset position.
+- We've added Hereabouts to Edit Mode, in Edit Mode's own look: drag its box to move the list, or
+  click it for its scale, snapping and Reset position. Once selected, the arrow keys move it 1 at a
+  time (Shift: 10). `/hab editmode` shows what your client offers.
 - We've added snapping: while you drag it (in Edit Mode, or by a heading when unlocked), the list
   lines up with the minimap, the middle and edges of your screen, Blizzard's frames, and Edit Mode's
   grid while it shows. Gold guide lines show what it's lining up with. Hold Shift to place it freely.

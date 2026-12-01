@@ -1478,6 +1478,9 @@ SlashCmdList.XPPLANNER = function(msg)
     db.hidden = (cmd == "hide") or (cmd == "toggle" and not db.hidden)
   elseif cmd == "reset" then
     db.pos = nil; ns.PlaceFrame(); ns.Print("moved back under the quest tracker.")
+  elseif cmd == "editmode" then
+    for _, l in ipairs(ns.EditMode.Report()) do ns.Print(l) end
+    return
   elseif cmd == "quests" and tonumber(arg) then
     db.maxQuests = math.max(1, math.min(20, tonumber(arg)))
   elseif cmd == "dungeons" then

@@ -1056,6 +1056,37 @@ def _():
     assert(NS.db.locked == true and NS.db.snapFrames == true and NS.db.snapGrid == true, "defaults")
     """
 
+
+@test("Edit Mode: arrow keys nudge the selected list (Shift: 10), keeping what it's attached to; other keys pass on")
+def _():
+    """
+    Minimap = MOCK.obj("Minimap"); Minimap._left, Minimap._top, Minimap._w, Minimap._h = 1150, 760, 200, 200
+    NS.db.pos = { "TOPRIGHT", "BOTTOMRIGHT", 0, 0, rel = "Minimap", v = 2, abs = { 1100, 560 } }
+    EventRegistry:TriggerEvent("EditMode.Enter")
+    local box = HereaboutsEditBox
+    NS.EditMode.Select(true)
+    local passed
+    box.SetPropagateKeyboardInput = function(_, v) passed = v end
+    box._scripts.OnKeyDown(box, "LEFT")
+    assert(NS.db.pos[3] == -1 and NS.db.pos[4] == 0 and NS.db.pos.rel == "Minimap" and passed == false, "1 left, still on the minimap")
+    MOCK.shift = true; box._scripts.OnKeyDown(box, "UP"); MOCK.shift = false
+    assert(NS.db.pos[4] == 10, "Shift: 10 up")
+    box._scripts.OnKeyDown(box, "ESCAPE")
+    assert(passed == true and NS.db.pos[3] == -1, "Escape goes on to the game")
+    EventRegistry:TriggerEvent("EditMode.Exit")
+    """
+
+
+@test("snapping: never to your buffs or debuffs (they change size); /hab editmode reports what the client offers")
+def _():
+    """
+    for _, n in ipairs(NS.EditMode.TARGETS) do assert(n ~= "BuffFrame" and n ~= "DebuffFrame", n) end
+    NS.db.pos = { "TOPLEFT", "BOTTOMLEFT", 0, 0, rel = "DebuffFrame", v = 2, abs = { 10, 10 } }
+    assert(NS.EditMode.Describe() == "Placed on the screen.", "an old attachment isn't shown by its raw name")
+    local text = table.concat(NS.EditMode.Report(), " | ")
+    assert(text:find("callbacks: listening", 1, true) and text:find("templates: selection false", 1, true), text)
+    """
+
 if __name__ == '__main__':
     print(f"\n{count - len(failures)}/{count} passed")
     sys.exit(1 if failures else 0)
