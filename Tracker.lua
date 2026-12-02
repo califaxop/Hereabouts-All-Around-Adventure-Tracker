@@ -167,9 +167,9 @@ boxed:SetBackdrop({
 ---------------------------------------------------------------------------
 -- Attached under Siobi Minimap (2.3.0, Settings, Tracker: "Attach under Siobi Minimap", on by
 -- default with it): the list sits flush under the minimap at its width, in the minimap's own border
--- (the game's Game Menu border, Blizzard's Dialog nine-slice), as one frame: the minimap's bottom
--- line is the divider, the list has no top line, and the sides run straight through. Dragging it
--- away in Edit Mode detaches it.
+-- (the game's Game Menu border, Blizzard's Dialog nine-slice, corners and all), its top line laid
+-- exactly over the minimap's bottom line: one shared line, the corner pieces meeting in the game's
+-- own joint. Dragging it away in Edit Mode detaches it.
 ---------------------------------------------------------------------------
 function ns.AttachTarget()
   if ns.db.attachMinimap == false or not (ns.SiobiLoaded and ns.SiobiLoaded()) or not ns.OwnLook() then return nil end
@@ -217,10 +217,7 @@ local function AttachBorder(show, api, r)
       n:ClearAllPoints()
       n:SetPoint("TOPLEFT", boxed, "TOPLEFT", -o, o)
       n:SetPoint("BOTTOMRIGHT", boxed, "BOTTOMRIGHT", o, -o)
-      -- no top line or top corners (the minimap's bottom line is the divider); the sides run up
-      n.TopEdge:Hide(); n.TopLeftCorner:Hide(); n.TopRightCorner:Hide()
-      n.LeftEdge:ClearAllPoints(); n.LeftEdge:SetPoint("TOPLEFT", n, "TOPLEFT"); n.LeftEdge:SetPoint("BOTTOMLEFT", n.BottomLeftCorner, "TOPLEFT")
-      n.RightEdge:ClearAllPoints(); n.RightEdge:SetPoint("TOPRIGHT", n, "TOPRIGHT"); n.RightEdge:SetPoint("BOTTOMRIGHT", n.BottomRightCorner, "TOPRIGHT")
+      -- the whole layout, corners and all (its top line lies over the minimap's bottom line)
       n:Show()
       return
     end
@@ -1328,11 +1325,10 @@ function ns.PlaceFrame()
   end
   ns.attached = sf ~= nil
   if sf then
-    -- the box's left on the minimap's left; its top on the minimap's bottom (the Game Menu border:
-    -- the minimap's bottom line is the divider) or on its bottom line (the drawn one: sharing it)
+    -- the box's left on the minimap's left, its top line laid over the minimap's bottom line
     local r = AttachRatio(sf)
     local b = SiobiBorder(api)
-    local overlap = (b and b.kind == "drawn") and (b.line or 0) * r or 0
+    local overlap = (b and b.line or 0) * r
     frame:SetPoint("TOPLEFT", sf, "BOTTOMLEFT", BOX_L, overlap - BOX_T)
   elseif p then
     local s = frame:GetScale()
