@@ -561,6 +561,7 @@ local function GetHeader()
   -- (the Hereabouts bar shows a button instead of a heading: a reused header gets its heading back)
   h.text:ClearAllPoints(); h.text:SetPoint("LEFT", 4, 0); h.text:Show()
   if h.habBtn then h.habBtn:Hide() end
+  if h.round then for _, b in ipairs(h.round) do b:Hide() end end
   local flare = ns.UsingFlare()
   local clean = not flare and not ns.db.classicHeaders
   h.bg:SetShown(not flare and not clean)
@@ -1095,15 +1096,62 @@ function ns.SiobiBar() return ns.db.siobiBar ~= false and ns.SiobiLoaded() and n
 function ns.Collapsed() return ns.SiobiBar() and ns.db.collapsed and true or false end
 function ns.HeaderCount() return used.h end
 
+-- our addons (each one's settings tab: CalifaxOPAddons, Suite.lua), in the tabs' order, the
+-- Changelogs last: the bar's small round buttons
+local function SuiteEntries()
+  local reg = _G.CalifaxOPAddons
+  local list = {}
+  if type(reg) ~= "table" then return list end
+  for _, e in ipairs(reg) do if type(e) == "table" and e.icon and e.window then list[#list + 1] = e end end
+  table.sort(list, function(a, b) return (a.order or 99) < (b.order or 99) end)
+  if type(reg.changes) == "table" and next(reg.changes) and ns.Suite and ns.Suite.ChangelogWindow then
+    list[#list + 1] = { key = "*changelogs", name = "Changelogs", tagline = "What's new in our addons.",
+      icon = "Interface\\Icons\\INV_Misc_Note_01", window = ns.Suite.ChangelogWindow }
+  end
+  return list
+end
+
+local function RoundButton(parent)
+  local b = CreateFrame("Button", nil, parent)
+  -- the player frame's small circle (behind its level): a dark disc in a bronze ring
+  b.ring = b:CreateTexture(nil, "BACKGROUND")
+  b.ring:SetAllPoints()
+  if not pcall(b.ring.SetAtlas, b.ring, "UI-HUD-UnitFrame-SmallCircle") then
+    b.ring:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+  end
+  b.icon = b:CreateTexture(nil, "ARTWORK")
+  b.icon:SetPoint("CENTER")
+  local mask = b:CreateMaskTexture()
+  mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+  mask:SetAllPoints(b.icon)
+  b.icon:AddMaskTexture(mask)
+  b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
+  b:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+    GameTooltip:SetText(self.entry.name, 1, 1, 1)
+    if self.entry.tagline then GameTooltip:AddLine(self.entry.tagline, nil, nil, nil, true) end
+    GameTooltip:AddLine("Click for its settings.", 0.6, 0.6, 0.6)
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  b:SetScript("OnClick", function(self)
+    local ok, w = pcall(self.entry.window)
+    if not (ok and w) then return end
+    if w:IsShown() then w:Hide() else w:Show() end
+  end)
+  return b
+end
+
+local BTN_W, ROUND, ROUND_GAP = 84, 20, 3
 local function TopBar()
   local h = GetHeader()
   local collapsed = ns.db.collapsed and true or false
-  -- the row is just a "Hereabouts" button, centred: the game's red button, like Zone / All
+  -- the row: a "Hereabouts" button on the left (the game's red button, like Zone / All), then our
+  -- addons' settings as small round buttons in the room after it
   h.text:Hide(); h.line:Hide(); h.plus:Hide(); h.plusHi:Hide(); h.toggle:Hide()
   for _, b in ipairs({ h.zone, h.zoneBtn, h.euiBtn }) do if b then b:Hide() end end
   if not h.habBtn then
     local b = CreateFrame("Button", nil, h, "UIPanelButtonTemplate")
-    b:SetSize(96, 20); b:SetPoint("CENTER", 0, 0)
     b:SetNormalFontObject("GameFontNormalSmall"); b:SetHighlightFontObject("GameFontHighlightSmall")
     b:SetText("Hereabouts")
     b:SetScript("OnEnter", function(self)
@@ -1115,6 +1163,8 @@ local function TopBar()
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     h.habBtn = b
   end
+  h.habBtn:SetSize(BTN_W, 20)
+  h.habBtn:ClearAllPoints(); h.habBtn:SetPoint("LEFT", 2, 0)
   local function Toggle()
     ns.db.collapsed = not collapsed
     if GameTooltip:IsOwned(h.habBtn) then GameTooltip:Hide() end
@@ -1123,6 +1173,23 @@ local function TopBar()
   h.habBtn:SetScript("OnClick", Toggle)
   h.habBtn:Show()
   h:SetScript("OnClick", Toggle)
+  -- our addons' settings, right of the button, filling the room to the row's right end
+  h.round = h.round or {}
+  local list = SuiteEntries()
+  local room = WIDTH - 2 - BTN_W - 8
+  local size = #list > 0 and math.min(ROUND, (room - (#list - 1) * ROUND_GAP) / #list) or ROUND
+  for i, e in ipairs(list) do
+    local b = h.round[i] or RoundButton(h)
+    h.round[i] = b
+    b.entry = e
+    b:SetSize(size, size)
+    b.icon:SetSize(size * 0.72, size * 0.72)
+    b.icon:SetTexture(e.icon)
+    b:ClearAllPoints()
+    b:SetPoint("RIGHT", h, "RIGHT", -2 - (#list - i) * (size + ROUND_GAP), 0)
+    b:Show()
+  end
+  for i = #list + 1, #h.round do h.round[i]:Hide() end
   Place(h, 0, 4)
   shownSomething = true
   ns.topBar = h

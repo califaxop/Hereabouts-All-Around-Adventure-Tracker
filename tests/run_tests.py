@@ -1190,10 +1190,19 @@ def _():
     NS.Refresh(); MOCK.RunTimers()
     local bar = NS.topBar
     assert(bar and bar.habBtn and bar.habBtn._text == "Hereabouts" and bar.habBtn._shown and not bar.text._shown and NS.HeaderCount() == plain + 1, "a Hereabouts button")
+    -- our addons' settings as small round buttons after it (each addon's tab; Changelogs last)
+    local names = {}
+    for _, b in ipairs(bar.round) do if b._shown then names[#names + 1] = b.entry.name end end
+    assert(#names >= 1 and names[1] == "Hereabouts" and names[#names] == "Changelogs", table.concat(names, ", "))
+    local opened
+    local w = MOCK.obj(); w._shown = false
+    bar.round[1].entry = { name = "X", window = function() opened = true; return w end }
+    bar.round[1]._scripts.OnClick(bar.round[1])
+    assert(opened and w._shown, "a click opens that addon's settings")
     -- collapse: just the bar (its Hereabouts button), no sections, no session bars
     bar.habBtn._scripts.OnClick(bar.habBtn); MOCK.RunTimers()
     assert(NS.db.collapsed == true and NS.Collapsed())
-    assert(NS.HeaderCount() == 1 and NS.topBar.habBtn._shown and NS.topBar.habBtn._points[1] == "CENTER", "just the button, centred")
+    assert(NS.HeaderCount() == 1 and NS.topBar.habBtn._shown and NS.topBar.habBtn._points[1] == "LEFT", "just the bar, its button on the left")
     for _, b in ipairs(NS.Session.bars) do assert(not b._shown, "session bars folded too") end
     assert(XPPlannerFrame._shown, "the bar still shows")
     -- expand again
