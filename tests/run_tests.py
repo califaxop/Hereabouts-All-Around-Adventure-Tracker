@@ -1237,13 +1237,13 @@ def _():
     NS.db.attachMinimap = true; NS.PlaceFrame()
     assert(NS.attached and joined == true and XPPlannerFrame._points[2] == sf)
     -- Siobi Minimap with the Game Menu's border (API 2): the same Dialog nine-slice, no top line or top
-    -- studs (four in all), the sides running up; the box's top on the minimap's bottom (its line the divider)
+    -- studs (four in all), the sides running up; the box's top at the map's bottom edge (flush, no line)
     NineSliceUtil = { ApplyLayoutByName = function(c, name)
       c._layout = name
       for _, k in ipairs({ "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner", "TopEdge", "BottomEdge", "LeftEdge", "RightEdge" }) do c[k] = MOCK.obj() end
     end }
     SiobiMinimap.API = 2
-    SiobiMinimap.GetBorder = function() return { kind = "dialog", layout = "Dialog", outset = 12, line = 8.5 } end
+    SiobiMinimap.GetBorder = function() return { kind = "dialog", layout = "Dialog", outset = 12, line = 8.5, inset = 7.5 } end
     rawset(XPPlannerFrame, "GetEffectiveScale", nil)
     NS.PlaceFrame()
     local n = HereaboutsAttachedBorder
@@ -1251,7 +1251,7 @@ def _():
     assert(not n.TopEdge._shown and not n.TopLeftCorner._shown and not n.TopRightCorner._shown, "no top line, no top studs")
     assert(n.BottomLeftCorner._shown ~= false, "its bottom studs kept")
     p = XPPlannerFrame._points
-    assert(p[2] == sf and p[4] == 21 and p[5] == -10, "the box's top on the minimap's bottom: " .. tostring(p[5]))
+    assert(p[2] == sf and p[4] == 21 and p[5] == 7.5 - 10, "the box's top at the map's bottom edge: " .. tostring(p[5]))
     -- FlareUI or EllesmereUI styling the list (they bring their own minimaps): neither the bar nor attaching
     local flare = NS.UsingFlare
     NS.UsingFlare = function() return true end
