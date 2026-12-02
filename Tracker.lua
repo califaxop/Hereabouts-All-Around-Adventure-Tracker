@@ -167,7 +167,7 @@ boxed:SetBackdrop({
 ---------------------------------------------------------------------------
 -- Attached under Siobi Minimap (2.3.0, Settings, Tracker: "Attach under Siobi Minimap", on by
 -- default with it): the list sits flush under the minimap at its width, in the minimap's own border
--- (the game's Game Menu border, Blizzard's Dialog nine-slice) as one frame: four studs in all (the
+-- (the game's player-frame border, made by Siobi Minimap) as one frame: four corners in all (the
 -- minimap's top two, the list's bottom two), no line between them (the list starts right at the
 -- map's bottom edge), the sides running straight through. While attached the list moves with the minimap (move the minimap in
 -- Edit Mode); untick the setting to place it on its own.
@@ -196,13 +196,35 @@ local function SiobiBorder(api)
   if not b.kind then b.kind = "drawn" end   -- (API 1)
   return b
 end
-local attachPieces, attachNine
+local attachPieces, attachNine, attachHolder, attachShared
 local function AttachBorder(show, api, r)
   if not show then
     if attachPieces then for _, t in pairs(attachPieces) do t:Hide() end end
     if attachNine then attachNine:Hide() end
+    if attachHolder then attachHolder:Hide() end
     return
   end
+  -- Siobi Minimap's own border (API 3: the player frame's), made on our box in its units, its top
+  -- open (the minimap above is the top; four corners in all)
+  if type(api.NewBorder) == "function" then
+    if attachPieces then for _, t in pairs(attachPieces) do t:Hide() end end
+    if attachNine then attachNine:Hide() end
+    if not attachHolder then
+      attachHolder = CreateFrame("Frame", "HereaboutsAttachedBorder", boxed)
+      local ok, o = pcall(api.NewBorder, attachHolder)
+      attachShared = ok and o or nil
+    end
+    if attachShared then
+      attachHolder:SetScale(r)
+      attachHolder:ClearAllPoints()
+      attachHolder:SetPoint("TOPLEFT", boxed, "TOPLEFT", 0, 0)
+      attachHolder:SetPoint("BOTTOMRIGHT", boxed, "BOTTOMRIGHT", 0, 0)
+      pcall(attachShared.Layout, attachShared, true, false)
+      attachHolder:Show()
+      return
+    end
+  end
+  if attachHolder then attachHolder:Hide() end
   local b = SiobiBorder(api)
   if b and b.kind == "dialog" and NineSliceUtil and NineSliceUtil.ApplyLayoutByName then
     if attachPieces then for _, t in pairs(attachPieces) do t:Hide() end end
@@ -340,7 +362,7 @@ function ns.ApplyBackdrop()
     -- attached: the minimap's own border (the Game Menu's) round the menu's dark background, no fade
     local r = AttachRatio(sf)
     boxed:SetBackdrop({ bgFile = DIALOG_BG, tile = true, tileSize = 32,
-      insets = { left = 2, right = 2, top = 2, bottom = 2 } })
+      insets = { left = 1, right = 1, top = 0, bottom = 1 } })
     for _, t in ipairs(pieces) do t:Hide() end
     boxed:SetBackdropColor(1, 1, 1, a)
     AttachBorder(true, api, r)
@@ -536,6 +558,7 @@ local function GetHeader()
     headers[used.h] = h
   end
   h:SetWidth(WIDTH)
+  h.text:ClearAllPoints(); h.text:SetPoint("LEFT", 4, 0)   -- (the Hereabouts bar centres its own)
   local flare = ns.UsingFlare()
   local clean = not flare and not ns.db.classicHeaders
   h.bg:SetShown(not flare and not clean)
@@ -1070,10 +1093,12 @@ function ns.SiobiBar() return ns.db.siobiBar ~= false and ns.SiobiLoaded() and n
 function ns.Collapsed() return ns.SiobiBar() and ns.db.collapsed and true or false end
 function ns.HeaderCount() return used.h end
 
-local function TopBar(questCount)
+local function TopBar()
   local h = GetHeader()
   local collapsed = ns.db.collapsed and true or false
-  h.text:SetText(collapsed and format("Hereabouts  |cffb0b0b0(%d %s)|r", questCount, questCount == 1 and "quest" or "quests") or "Hereabouts")
+  h.text:SetText("Hereabouts")
+  h.text:ClearAllPoints(); h.text:SetPoint("CENTER", 0, 0)   -- centred (other headings: on the left)
+  h.line:Hide()                                              -- (its line fades from the left)
   for _, b in ipairs({ h.zone, h.zoneBtn, h.euiBtn }) do if b then b:Hide() end end
   h.toggle:SetText(collapsed and "+" or "-")
   h.plus:SetTexture("Interface\\Buttons\\UI-" .. (collapsed and "Plus" or "Minus") .. "Button-Up")
@@ -1137,7 +1162,7 @@ function ns.Render(s)
   if ns.Session then ns.Session.Paint() end
   local bar = ns.SiobiBar()
   ns.topBar = nil
-  if bar then TopBar(#(s.quests or {})) end
+  if bar then TopBar() end
 
   -- each section is a module (1.12.0): drawn in the order of the settings (Layout)
   local DRAW = {}

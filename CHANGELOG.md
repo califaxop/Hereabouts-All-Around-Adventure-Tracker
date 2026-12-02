@@ -15,11 +15,11 @@
 - We've made the size sliders move 1 at a time (scale and background opacity: 1%), and added a
   box beside every slider (Settings and Edit Mode's panel) where you can type any value; press
   Enter to use it.
-- We've added a Hereabouts bar on top of the list when Siobi Minimap is installed: its - folds the
+- We've added a Hereabouts bar (its title centred) on top of the list when Siobi Minimap is installed: its - folds the
   whole list (and the session bars) into that bar, a slim strip under the minimap; + opens it again.
   Settings, Tracker: Collapsible bar with Siobi Minimap (on by default).
 - We've made the list attach under Siobi Minimap when it's installed: flush under the minimap, at its
-  width, in its border (the game's Game Menu border), as one frame: four corner studs, the list
+  width, in its border (the player frame's bronze border), as one frame: four corner studs, the list
   starting right at the map's bottom edge, the session bars as rows inside the same frame. It moves with the minimap (move the minimap in Edit Mode).
   Settings, Tracker: Attach under Siobi Minimap (on by default; untick to place the list on its
   own). The bar and attaching work only between our own addons: not while FlareUI

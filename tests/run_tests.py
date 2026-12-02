@@ -1190,10 +1190,11 @@ def _():
     NS.Refresh(); MOCK.RunTimers()
     local bar = NS.topBar
     assert(bar and bar.text._text == "Hereabouts" and NS.HeaderCount() == plain + 1, tostring(bar and bar.text._text))
-    -- collapse: just the bar (with the quest count), no sections, no session bars
+    -- collapse: just the bar ("Hereabouts", centred), no sections, no session bars
     bar._scripts.OnClick(bar); MOCK.RunTimers()
     assert(NS.db.collapsed == true and NS.Collapsed())
-    assert(NS.HeaderCount() == 1 and NS.topBar.text._text:find("Hereabouts", 1, true) and NS.topBar.text._text:find("(2 quests)", 1, true), NS.topBar.text._text)
+    assert(NS.HeaderCount() == 1 and NS.topBar.text._text == "Hereabouts", NS.topBar.text._text)
+    assert(NS.topBar.text._points[1] == "CENTER", "centred")
     for _, b in ipairs(NS.Session.bars) do assert(not b._shown, "session bars folded too") end
     assert(XPPlannerFrame._shown, "the bar still shows")
     -- expand again
@@ -1257,6 +1258,16 @@ def _():
     assert(n.BottomLeftCorner._shown ~= false, "its bottom studs kept")
     p = XPPlannerFrame._points
     assert(p[2] == sf and p[4] == 21 and p[5] == 7.5 - 10, "the box's top at the map's bottom edge: " .. tostring(p[5]))
+    -- Siobi Minimap's own border on the list (API 3: the player frame's), its top open, in the minimap's units
+    local made
+    SiobiMinimap.API = 3
+    SiobiMinimap.NewBorder = function(parent) made = { parent = parent, Layout = function(self, t, b) self.top, self.bottom = t, b end }; return made end
+    SiobiMinimap.GetBorder = function() return { kind = "unitframe", line = 3.5, inset = 3, size = 6 } end
+    NS.PlaceFrame()
+    assert(made and made.parent == HereaboutsAttachedBorder and made.top == true and made.bottom == false, "the minimap's border, top open")
+    p = XPPlannerFrame._points
+    assert(p[2] == sf and p[5] == 3 - 10, "the box's top at the map's bottom edge: " .. tostring(p[5]))
+    SiobiMinimap.NewBorder = nil
     -- FlareUI or EllesmereUI styling the list (they bring their own minimaps): neither the bar nor attaching
     local flare = NS.UsingFlare
     NS.UsingFlare = function() return true end
