@@ -1189,17 +1189,17 @@ def _():
     C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
     NS.Refresh(); MOCK.RunTimers()
     local bar = NS.topBar
-    assert(bar and bar.text._text == "Hereabouts" and NS.HeaderCount() == plain + 1, tostring(bar and bar.text._text))
-    -- collapse: just the bar ("Hereabouts", centred), no sections, no session bars
-    bar._scripts.OnClick(bar); MOCK.RunTimers()
+    assert(bar and bar.habBtn and bar.habBtn._text == "Hereabouts" and bar.habBtn._shown and not bar.text._shown and NS.HeaderCount() == plain + 1, "a Hereabouts button")
+    -- collapse: just the bar (its Hereabouts button), no sections, no session bars
+    bar.habBtn._scripts.OnClick(bar.habBtn); MOCK.RunTimers()
     assert(NS.db.collapsed == true and NS.Collapsed())
-    assert(NS.HeaderCount() == 1 and NS.topBar.text._text == "Hereabouts", NS.topBar.text._text)
-    assert(NS.topBar.text._points[1] == "CENTER", "centred")
+    assert(NS.HeaderCount() == 1 and NS.topBar.habBtn._shown and NS.topBar.habBtn._points[1] == "CENTER", "just the button, centred")
     for _, b in ipairs(NS.Session.bars) do assert(not b._shown, "session bars folded too") end
     assert(XPPlannerFrame._shown, "the bar still shows")
     -- expand again
-    NS.topBar._scripts.OnClick(NS.topBar); MOCK.RunTimers()
+    NS.topBar.habBtn._scripts.OnClick(NS.topBar.habBtn); MOCK.RunTimers()
     assert(NS.db.collapsed == false and NS.HeaderCount() == plain + 1)
+    assert(NS.topBar.habBtn._shown)
     -- the setting off: no bar, and a saved collapse doesn't hide the list
     NS.db.collapsed = true; NS.db.siobiBar = false
     NS.Refresh(); MOCK.RunTimers()

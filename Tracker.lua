@@ -558,7 +558,9 @@ local function GetHeader()
     headers[used.h] = h
   end
   h:SetWidth(WIDTH)
-  h.text:ClearAllPoints(); h.text:SetPoint("LEFT", 4, 0)   -- (the Hereabouts bar centres its own)
+  -- (the Hereabouts bar shows a button instead of a heading: a reused header gets its heading back)
+  h.text:ClearAllPoints(); h.text:SetPoint("LEFT", 4, 0); h.text:Show()
+  if h.habBtn then h.habBtn:Hide() end
   local flare = ns.UsingFlare()
   local clean = not flare and not ns.db.classicHeaders
   h.bg:SetShown(not flare and not clean)
@@ -1096,17 +1098,31 @@ function ns.HeaderCount() return used.h end
 local function TopBar()
   local h = GetHeader()
   local collapsed = ns.db.collapsed and true or false
-  h.text:SetText("Hereabouts")
-  h.text:ClearAllPoints(); h.text:SetPoint("CENTER", 0, 0)   -- centred (other headings: on the left)
-  h.line:Hide()                                              -- (its line fades from the left)
+  -- the row is just a "Hereabouts" button, centred: the game's red button, like Zone / All
+  h.text:Hide(); h.line:Hide(); h.plus:Hide(); h.plusHi:Hide(); h.toggle:Hide()
   for _, b in ipairs({ h.zone, h.zoneBtn, h.euiBtn }) do if b then b:Hide() end end
-  h.toggle:SetText(collapsed and "+" or "-")
-  h.plus:SetTexture("Interface\\Buttons\\UI-" .. (collapsed and "Plus" or "Minus") .. "Button-Up")
-  h.plusHi:SetTexture("Interface\\Buttons\\UI-PlusButton-Hilight")
-  h:SetScript("OnClick", function()
+  if not h.habBtn then
+    local b = CreateFrame("Button", nil, h, "UIPanelButtonTemplate")
+    b:SetSize(96, 20); b:SetPoint("CENTER", 0, 0)
+    b:SetNormalFontObject("GameFontNormalSmall"); b:SetHighlightFontObject("GameFontHighlightSmall")
+    b:SetText("Hereabouts")
+    b:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+      GameTooltip:SetText("Hereabouts", 1, 1, 1)
+      GameTooltip:AddLine(ns.db.collapsed and "Click to open the list." or "Click to fold the list into this bar.", 0.8, 0.8, 0.8)
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    h.habBtn = b
+  end
+  local function Toggle()
     ns.db.collapsed = not collapsed
+    if GameTooltip:IsOwned(h.habBtn) then GameTooltip:Hide() end
     ns.Refresh("redraw")
-  end)
+  end
+  h.habBtn:SetScript("OnClick", Toggle)
+  h.habBtn:Show()
+  h:SetScript("OnClick", Toggle)
   Place(h, 0, 4)
   shownSomething = true
   ns.topBar = h
