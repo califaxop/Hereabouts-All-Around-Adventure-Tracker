@@ -1233,6 +1233,12 @@ def _():
     -- the setting back on: attached again
     NS.db.attachMinimap = true; NS.PlaceFrame()
     assert(NS.attached and joined == true and XPPlannerFrame._points[2] == sf)
+    -- FlareUI or EllesmereUI styling the list (they bring their own minimaps): neither the bar nor attaching
+    local flare = NS.UsingFlare
+    NS.UsingFlare = function() return true end
+    NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
+    assert(not NS.attached and joined == false and not NS.SiobiBar() and NS.topBar == nil, "only with our own look")
+    NS.UsingFlare = flare
     -- without Siobi Minimap's API (an older version): placed as before
     SiobiMinimap = nil; NS.PlaceFrame()
     assert(not NS.attached)

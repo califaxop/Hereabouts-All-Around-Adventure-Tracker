@@ -21,7 +21,8 @@
 - We've made the list attach under Siobi Minimap when it's installed: flush under the minimap, at its
   width, drawn in its border, the two sharing one line (square where they meet), so they read as
   one. Drag or nudge it away in Edit Mode to detach it. Settings, Tracker: Attach under Siobi
-  Minimap (on by default).
+  Minimap (on by default). The bar and attaching work only between our own addons: not while FlareUI
+  or EllesmereUI style the list (they bring their own minimaps).
 
 ## 2.2.2
 

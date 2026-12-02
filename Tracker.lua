@@ -171,7 +171,7 @@ boxed:SetBackdrop({
 -- corners), so they read as one. Dragging it away in Edit Mode detaches it.
 ---------------------------------------------------------------------------
 function ns.AttachTarget()
-  if ns.db.attachMinimap == false or not (ns.SiobiLoaded and ns.SiobiLoaded()) then return nil end
+  if ns.db.attachMinimap == false or not (ns.SiobiLoaded and ns.SiobiLoaded()) or not ns.OwnLook() then return nil end
   local api = _G.SiobiMinimap
   if type(api) ~= "table" or type(api.GetFrame) ~= "function" or type(api.Border) ~= "table" then return nil end
   local f = api.GetFrame()
@@ -1012,7 +1012,10 @@ function ns.SiobiLoaded()
   local ok, v = pcall(f or function() return false end, "SiobiMinimap")
   return ok and v and true or false
 end
-function ns.SiobiBar() return ns.db.siobiBar ~= false and ns.SiobiLoaded() end
+-- only between our own addons: FlareUI and EllesmereUI bring their own minimaps, so neither the bar
+-- nor attaching applies while one of them is styling the list
+function ns.OwnLook() return not ns.UsingFlare() and not ns.UsingEUI() end
+function ns.SiobiBar() return ns.db.siobiBar ~= false and ns.SiobiLoaded() and ns.OwnLook() end
 function ns.Collapsed() return ns.SiobiBar() and ns.db.collapsed and true or false end
 function ns.HeaderCount() return used.h end
 
