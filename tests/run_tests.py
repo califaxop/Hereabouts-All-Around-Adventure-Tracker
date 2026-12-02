@@ -1195,7 +1195,9 @@ def _():
       GetBorder = function() return { kind = "unitframe", line = 3.5, inset = 3, size = 6 } end }
     NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
     local bar = NS.topBar
-    assert(bar and bar.habBtn and bar.habBtn._text == "Hereabouts" and bar.habBtn._shown and not bar.text._shown and NS.HeaderCount() == plain + 1, "a Hereabouts button")
+    assert(bar and bar.habBtn and bar.habBtn._text == "Hereabouts" and bar.habBtn._shown and NS.HeaderCount() == plain, "a Hereabouts button")
+    -- pinned: a row on the list itself (not in its scrolling part), the scrolling part below it
+    assert(bar == HereaboutsBar and bar._parent == XPPlannerFrame and bar._shown, "pinned on the list")
     -- our addons' settings as small round buttons after it (each addon's tab; not the Changelogs)
     local names = {}
     for _, b in ipairs(bar.round) do if b._shown then names[#names + 1] = b.entry.name end end
@@ -1212,17 +1214,17 @@ def _():
     -- collapse: just the bar (its Hereabouts button), no sections, no session bars
     bar.habBtn._scripts.OnClick(bar.habBtn); MOCK.RunTimers()
     assert(NS.db.collapsed == true and NS.Collapsed())
-    assert(NS.HeaderCount() == 1 and NS.topBar.habBtn._shown and NS.topBar.habBtn._points[1] == "LEFT", "just the bar, its button on the left")
+    assert(NS.HeaderCount() == 0 and NS.topBar.habBtn._shown and NS.topBar.habBtn._points[1] == "LEFT", "just the bar, its button on the left")
     for _, b in ipairs(NS.Session.bars) do assert(not b._shown, "session bars folded too") end
     assert(XPPlannerFrame._shown, "the bar still shows")
     -- expand again
     NS.topBar.habBtn._scripts.OnClick(NS.topBar.habBtn); MOCK.RunTimers()
-    assert(NS.db.collapsed == false and NS.HeaderCount() == plain + 1)
+    assert(NS.db.collapsed == false and NS.HeaderCount() == plain)
     assert(NS.topBar.habBtn._shown)
     -- the setting off: no bar, and a saved collapse doesn't hide the list
     NS.db.collapsed = true; NS.db.siobiBar = false
     NS.Refresh(); MOCK.RunTimers()
-    assert(NS.topBar == nil and NS.HeaderCount() == plain and not NS.Collapsed(), "off: the plain list")
+    assert(NS.topBar == nil and NS.HeaderCount() == plain and not NS.Collapsed() and not HereaboutsBar._shown, "off: the plain list")
     -- the bar on, but the list not attached (Attach under Siobi Minimap unticked): the normal list
     NS.db.siobiBar = true; NS.db.attachMinimap = false
     NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()

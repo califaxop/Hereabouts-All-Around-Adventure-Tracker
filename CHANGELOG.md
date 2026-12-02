@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.1
+
+- We've pinned the Hereabouts bar (attached under Siobi Minimap) to the top of the list: its
+  buttons stay put while the quests scroll under it.
+
 ## 2.3.0
 
 - We've added Hereabouts to Edit Mode, in Edit Mode's own look: drag its box to move the list, or

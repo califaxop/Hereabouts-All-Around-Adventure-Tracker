@@ -1142,13 +1142,25 @@ end
 -- the row reaches 14 into the list's left padding (headings' art reaches 15); the round buttons
 -- 24 across (less only if many), the Hereabouts button filling the rest (at least 90)
 local BAR_L, BTN_H, BTN_MIN, ROUND, ROUND_GAP, BAR_GAP = 14, 22, 90, 24, 4, 8
+-- The bar's row is pinned at the list's top (2.3.1): a frame on the list itself, not in its scrolling
+-- part, which starts below it; so the buttons stay put while the quests scroll under them.
+local PIN_H, PIN_GAP = 25, 4
+local pin
+local function Pin()
+  if pin then return pin end
+  pin = CreateFrame("Button", "HereaboutsBar", frame)
+  pin:SetHeight(PIN_H)
+  pin:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+  pin:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
+  pin:SetFrameLevel(frame:GetFrameLevel() + 10)
+  return pin
+end
+
 local function TopBar()
-  local h = GetHeader()
+  local h = Pin()
   local collapsed = ns.db.collapsed and true or false
   -- the row: a "Hereabouts" button on the left (the game's red button, like Zone / All), then our
   -- addons' settings as small round buttons in the room after it
-  h.text:Hide(); h.line:Hide(); h.plus:Hide(); h.plusHi:Hide(); h.toggle:Hide()
-  for _, b in ipairs({ h.zone, h.zoneBtn, h.euiBtn }) do if b then b:Hide() end end
   if not h.habBtn then
     local b = CreateFrame("Button", nil, h, "UIPanelButtonTemplate")
     b:SetNormalFontObject("GameFontNormalSmall"); b:SetHighlightFontObject("GameFontHighlightSmall")
@@ -1195,7 +1207,7 @@ local function TopBar()
     b:Show()
   end
   for i = #list + 1, #h.round do h.round[i]:Hide() end
-  Place(h, 0, 4)
+  h:Show()
   shownSomething = true
   ns.topBar = h
   return h
@@ -1250,7 +1262,9 @@ function ns.Render(s)
   if ns.Session then ns.Session.Paint() end
   local bar = ns.SiobiBar()
   ns.topBar = nil
-  if bar then TopBar() end
+  local barH = 0
+  if bar then TopBar(); barH = PIN_H + PIN_GAP elseif pin then pin:Hide() end
+  scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", -VIEW_L, VIEW_T - barH)   -- (the list scrolls below the bar)
 
   -- each section is a module (1.12.0): drawn in the order of the settings (Layout)
   local DRAW = {}
@@ -1412,9 +1426,11 @@ function ns.Render(s)
     for _, key in ipairs(ns.SectionOrder()) do DRAW[key]() end
   end
 
-  -- Size: grow with the content up to the max height, then scroll.
-  local viewH = math.min(y, ns.db.maxHeight or 400)
-  frame:SetHeight(math.max(viewH, 1))
+  -- Size: grow with the content up to the max height, then scroll (the pinned bar's row on top of it;
+  -- folded: just that row)
+  local viewH = math.min(y, (ns.db.maxHeight or 400) - barH)
+  if bar and ns.db.collapsed then viewH = 0; barH = PIN_H + 4 end
+  frame:SetHeight(math.max(viewH + barH, 1))
   content:SetHeight(y + VIEW_T)
   maxScroll = math.max(0, y - viewH)
   ScrollTo(scroll:GetVerticalScroll()) -- keep your place, clamped to the new size
