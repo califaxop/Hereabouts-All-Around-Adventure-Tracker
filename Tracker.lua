@@ -1096,18 +1096,14 @@ function ns.SiobiBar() return ns.db.siobiBar ~= false and ns.SiobiLoaded() and n
 function ns.Collapsed() return ns.SiobiBar() and ns.db.collapsed and true or false end
 function ns.HeaderCount() return used.h end
 
--- our addons (each one's settings tab: CalifaxOPAddons, Suite.lua), in the tabs' order, the
--- Changelogs last: the bar's small round buttons
+-- our addons (each one's settings tab: CalifaxOPAddons, Suite.lua), in the tabs' order: the bar's
+-- small round buttons (not the Changelogs tab)
 local function SuiteEntries()
   local reg = _G.CalifaxOPAddons
   local list = {}
   if type(reg) ~= "table" then return list end
   for _, e in ipairs(reg) do if type(e) == "table" and e.icon and e.window then list[#list + 1] = e end end
   table.sort(list, function(a, b) return (a.order or 99) < (b.order or 99) end)
-  if type(reg.changes) == "table" and next(reg.changes) and ns.Suite and ns.Suite.ChangelogWindow then
-    list[#list + 1] = { key = "*changelogs", name = "Changelogs", tagline = "What's new in our addons.",
-      icon = "Interface\\Icons\\INV_Misc_Note_01", window = ns.Suite.ChangelogWindow }
-  end
   return list
 end
 
@@ -1142,7 +1138,7 @@ local function RoundButton(parent)
   return b
 end
 
-local BTN_W, ROUND, ROUND_GAP = 84, 20, 3
+local BTN_W, BTN_H, ROUND, ROUND_GAP = 100, 22, 20, 3
 local function TopBar()
   local h = GetHeader()
   local collapsed = ns.db.collapsed and true or false
@@ -1163,7 +1159,7 @@ local function TopBar()
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     h.habBtn = b
   end
-  h.habBtn:SetSize(BTN_W, 20)
+  h.habBtn:SetSize(BTN_W, BTN_H)
   h.habBtn:ClearAllPoints(); h.habBtn:SetPoint("LEFT", 2, 0)
   local function Toggle()
     ns.db.collapsed = not collapsed

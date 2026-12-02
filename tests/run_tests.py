@@ -1190,10 +1190,10 @@ def _():
     NS.Refresh(); MOCK.RunTimers()
     local bar = NS.topBar
     assert(bar and bar.habBtn and bar.habBtn._text == "Hereabouts" and bar.habBtn._shown and not bar.text._shown and NS.HeaderCount() == plain + 1, "a Hereabouts button")
-    -- our addons' settings as small round buttons after it (each addon's tab; Changelogs last)
+    -- our addons' settings as small round buttons after it (each addon's tab; not the Changelogs)
     local names = {}
     for _, b in ipairs(bar.round) do if b._shown then names[#names + 1] = b.entry.name end end
-    assert(#names >= 1 and names[1] == "Hereabouts" and names[#names] == "Changelogs", table.concat(names, ", "))
+    assert(#names >= 1 and names[1] == "Hereabouts" and not table.concat(names, ","):find("Changelogs"), table.concat(names, ", "))
     local opened
     local w = MOCK.obj(); w._shown = false
     bar.round[1].entry = { name = "X", window = function() opened = true; return w end }
