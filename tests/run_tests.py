@@ -240,6 +240,22 @@ def _():
     assert(not b._shown, "hidden once combat ends")
     """
 
+@test("item buttons: only beside quest rows wholly inside the list's visible part (never over the pinned bar or the minimap)")
+def _():
+    """
+    local QI = NS.QuestItems
+    local function Row(top) local r = MOCK.obj(); r._left, r._top, r._h = 100, top, 16; return r end
+    local view = NS.TrackerView
+    NS.TrackerView = function() return 480, 100 end      -- the visible part: 480 down to 100
+    QI.Update({ { itemID = 11, title = "A", questID = 1, row = Row(700) },   -- scrolled far up (by the minimap)
+                { itemID = 22, title = "B", questID = 2, row = Row(486) },   -- half under the bar
+                { itemID = 33, title = "C", questID = 3, row = Row(470) } }) -- wholly in view
+    local shown = {}
+    for _, b in pairs(QI.buttons) do if b._shown then shown[#shown + 1] = b.questID end end
+    assert(#shown == 1 and shown[1] == 3, "only C: " .. table.concat(shown, ","))
+    NS.TrackerView = view
+    """
+
 # ---------------------------------------------------------------------------------------------
 # Diagnostics
 # ---------------------------------------------------------------------------------------------

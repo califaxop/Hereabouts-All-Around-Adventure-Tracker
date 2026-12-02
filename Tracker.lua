@@ -445,6 +445,19 @@ scroll:SetScript("OnMouseWheel", function(self, delta)
   ScrollTo(self:GetVerticalScroll() - delta * 40)
   if ns.QuestItems and ns.lastItems then ns.QuestItems.Update(ns.lastItems) end -- (the buttons follow their rows)
 end)
+-- the quest item buttons follow their rows on any scroll, and once more on the next frame (the rows'
+-- places on screen can settle a frame after the scroll); one check per frame however much it scrolls
+local itemsDue = false
+local function ItemsNextFrame()
+  if itemsDue then return end
+  itemsDue = true
+  local function run()
+    itemsDue = false
+    if ns.QuestItems and ns.lastItems then ns.QuestItems.Update(ns.lastItems) end
+  end
+  if C_Timer and C_Timer.After then C_Timer.After(0, run) else run() end
+end
+scroll:SetScript("OnVerticalScroll", function() ItemsNextFrame() end)
 
 ---------------------------------------------------------------------------
 -- Pools
@@ -1444,6 +1457,11 @@ end
 -- where the list's visible area is on screen (for the item buttons: rows scrolled out of view get none)
 function ns.TrackerView()
   local top, bottom = scroll:GetTop(), scroll:GetBottom()
+  -- (never above the pinned bar: the list shows only below it)
+  if top and pin and pin:IsShown() then
+    local pb = pin:GetBottom()
+    if pb and pb < top then top = pb end
+  end
   return top, bottom
 end
 
@@ -1726,7 +1744,7 @@ function ns.Report()
   add("your quests: %d here, %d elsewhere, %d can't tell (decided by: %s)", n.here, n.elsewhere, n.unknown, table.concat(src, ", "))
   info.quests = n
   local shown, stale = 0, 0
-  for _, b in ipairs(ns.QuestItems.buttons) do if b:IsShown() then shown = shown + 1; if b.stale then stale = stale + 1 end end end
+  for _, b in pairs(ns.QuestItems.buttons) do if b:IsShown() then shown = shown + 1; if b.stale then stale = stale + 1 end end end
   add("quest item buttons: %d shown, %d waiting for combat to end; in combat: %s", shown, stale, InCombatLockdown() and "yes" or "no")
   local v = ns.Session.Values()
   info.session, info.xp = v.elapsed, v.xp
@@ -1757,7 +1775,7 @@ function ns.Status()
   L[#L + 1] = format("session: %s, %s%s%s", v.elapsed, v.xp or "max level", v.approx and " (approximate)" or "",
     ns.Session.restoreNote and ("; " .. ns.Session.restoreNote) or "")
   local shown, stale = 0, 0
-  for _, b in ipairs(ns.QuestItems.buttons) do
+  for _, b in pairs(ns.QuestItems.buttons) do
     if b:IsShown() then shown = shown + 1; if b.stale then stale = stale + 1 end end
   end
   L[#L + 1] = format("quest item buttons: %d shown, %d waiting for combat to end", shown, stale)

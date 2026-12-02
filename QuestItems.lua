@@ -81,15 +81,16 @@ local function Paint(b)
   end
 end
 
--- where a row's left edge and top are on screen, in UIParent's units; nil if the row is scrolled
--- out of the list's visible area
+-- where a row's left edge and top are on screen, in UIParent's units; nil if any of the row is
+-- scrolled out of the list's visible area (a button never shows past the list's edges: over the
+-- pinned bar, the minimap above it, or below the list)
 local function Spot(row)
   if not (row and row:IsVisible()) then return nil end
   local left, top, bottom = row:GetLeft(), row:GetTop(), row:GetBottom()
   if not (left and top and bottom) then return nil end
-  local vTop, vBottom = ns.TrackerView and ns.TrackerView()
-  local mid = (top + bottom) / 2
-  if vTop and vBottom and (mid > vTop or mid < vBottom) then return nil end
+  local vTop, vBottom
+  if ns.TrackerView then vTop, vBottom = ns.TrackerView() end   -- (both: "a and f()" keeps only f's first)
+  if vTop and vBottom and (top > vTop + 1 or bottom < vBottom - 1) then return nil end
   local k = row:GetEffectiveScale() / UIParent:GetEffectiveScale()
   return left * k, top * k, k
 end
@@ -145,7 +146,7 @@ function Q.Update(list)
   if InCombatLockdown and InCombatLockdown() then
     -- in combat: placed when it ends; until then, mark the buttons that no longer fit
     pending = list
-    for _, b in ipairs(buttons) do
+    for _, b in pairs(buttons) do
       if b:IsShown() and b.questID then
         local stale = Q.IsStale(b, list) or nil
         if stale ~= b.stale then b.stale = stale; Paint(b) end
@@ -166,5 +167,5 @@ ev:SetScript("OnEvent", function(_, event)
   if event == "PLAYER_REGEN_ENABLED" and pending then
     local l = pending; pending = nil; Apply(l)
   end
-  for _, b in ipairs(buttons) do if b:IsShown() then Paint(b) end end
+  for _, b in pairs(buttons) do if b:IsShown() then Paint(b) end end
 end)

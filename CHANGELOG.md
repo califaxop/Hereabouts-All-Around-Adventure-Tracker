@@ -4,6 +4,8 @@
 
 - We've pinned the Hereabouts bar (attached under Siobi Minimap) to the top of the list: its
   buttons stay put while the quests scroll under it.
+- We've fixed quest item buttons showing outside the list (over the minimap, past the list's edges)
+  when you scroll: a button now shows only beside a quest wholly in view.
 
 ## 2.3.0
 
