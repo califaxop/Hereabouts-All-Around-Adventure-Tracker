@@ -369,7 +369,7 @@ local function PageTracker(p)
     "Hide the game's quest tracker (or FlareUI's / EllesmereUI's) and take its place.")
   R:Check("Hide the list", Setting("hidden"))
   local at = R:Check("Attach under Siobi Minimap", Setting("attachMinimap", function() ns.PlaceFrame(); ns.Refresh() end),
-    "With Siobi Minimap installed: the list sits flush under the minimap, at its width and in its border, as one piece. Dragging it away in Edit Mode detaches it. (Not with FlareUI or EllesmereUI: they bring their own minimaps.)")
+    "With Siobi Minimap installed: the list sits flush under the minimap, at its width and in its border, as one piece; it moves with the minimap. Untick to place the list on its own. (Not with FlareUI or EllesmereUI: they bring their own minimaps.)")
   local rat = at.Refresh
   at.Refresh = function() rat(); at.SetActive(ns.SiobiLoaded() and ns.OwnLook()) end
   local sb = R:Check("Collapsible bar with Siobi Minimap", Setting("siobiBar", function() ns.Refresh() end),

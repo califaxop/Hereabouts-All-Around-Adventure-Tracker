@@ -1206,7 +1206,7 @@ def _():
     """
 
 
-@test("with Siobi Minimap: attached flush under it at its width, sharing its bottom line (its corners squared); a drag or nudge detaches")
+@test("with Siobi Minimap: attached flush under it at its width, sharing its bottom line (its corners squared); it moves with the minimap, not alone")
 def _():
     """
     MOCK.quests = { { questID = 1, title = "Q1", level = 20 } }
@@ -1225,16 +1225,19 @@ def _():
     assert(p[1] == "TOPLEFT" and p[2] == sf and p[3] == "BOTTOMLEFT" and p[4] == 21 and p[5] == 4.5 - 10, tostring(p[4]) .. " " .. tostring(p[5]))
     assert(f._w == 265 - 30, "the box as wide as the minimap: " .. tostring(f._w))
     assert(NS.EditMode.Describe():find("Siobi Minimap", 1, true))
-    -- nudged in Edit Mode: detached, where it is; the minimap's corners back
+    -- attached, it moves with the minimap: a nudge or a drag in Edit Mode doesn't move it alone
     f._left, f._top = 1000, 500
+    local before = NS.db.pos
     NS.EditMode.Nudge(1, 0)
-    assert(NS.db.attachMinimap == false and not NS.attached and joined == false, "detached")
-    assert(NS.db.pos and NS.db.pos.v, "placed where it was")
-    -- the setting back on: attached again
+    NS.EditMode.BeginDrag(); NS.EditMode.EndDrag()
+    assert(NS.attached and NS.db.attachMinimap ~= false and NS.db.pos == before and XPPlannerFrame._points[2] == sf, "still attached")
+    -- the setting off: placed on its own (the minimap's corners back); on again: attached
+    NS.db.attachMinimap = false; NS.PlaceFrame()
+    assert(not NS.attached and joined == false)
     NS.db.attachMinimap = true; NS.PlaceFrame()
     assert(NS.attached and joined == true and XPPlannerFrame._points[2] == sf)
-    -- Siobi Minimap with the Game Menu's border (API 2): the same Dialog nine-slice, corners and all,
-    -- its top line laid over the minimap's bottom line (8.5 up into it)
+    -- Siobi Minimap with the Game Menu's border (API 2): the same Dialog nine-slice, no top line or top
+    -- studs (four in all), the sides running up; the box's top on the minimap's bottom (its line the divider)
     NineSliceUtil = { ApplyLayoutByName = function(c, name)
       c._layout = name
       for _, k in ipairs({ "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner", "TopEdge", "BottomEdge", "LeftEdge", "RightEdge" }) do c[k] = MOCK.obj() end
@@ -1245,9 +1248,10 @@ def _():
     NS.PlaceFrame()
     local n = HereaboutsAttachedBorder
     assert(n and n._layout == "Dialog" and n._shown ~= false, "the Game Menu's border")
-    assert(n.TopEdge._shown ~= false and n.TopLeftCorner._shown ~= false and n.TopRightCorner._shown ~= false, "corners kept")
+    assert(not n.TopEdge._shown and not n.TopLeftCorner._shown and not n.TopRightCorner._shown, "no top line, no top studs")
+    assert(n.BottomLeftCorner._shown ~= false, "its bottom studs kept")
     p = XPPlannerFrame._points
-    assert(p[2] == sf and p[4] == 21 and p[5] == 8.5 - 10, "the top line over the minimap's bottom line: " .. tostring(p[5]))
+    assert(p[2] == sf and p[4] == 21 and p[5] == -10, "the box's top on the minimap's bottom: " .. tostring(p[5]))
     -- FlareUI or EllesmereUI styling the list (they bring their own minimaps): neither the bar nor attaching
     local flare = NS.UsingFlare
     NS.UsingFlare = function() return true end

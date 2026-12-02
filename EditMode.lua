@@ -221,7 +221,19 @@ end
 driver:SetScript("OnUpdate", function() if drag then Try(Step) end end)
 Edit._step = function() if drag then Step() end end -- (the offline tests' frame tick)
 
+-- attached under Siobi Minimap, the list moves with the minimap: no dragging or nudging it alone
+local warned = false
+local function Attached()
+  if not ns.attached then return false end
+  if not warned then
+    warned = true
+    ns.Print("attached under Siobi Minimap: move the minimap in Edit Mode and the list comes with it. To place the list on its own, untick Attach under Siobi Minimap (/hab, Tracker).")
+  end
+  return true
+end
+
 function Edit.BeginDrag()
+  if Attached() then return end
   local fl, fb, fr, ft = Edit.Rect(ns.TrackerFrame)
   local l, b, r, t = Edit.Bounds()
   if not (fl and l) then return end
@@ -237,7 +249,6 @@ function Edit.EndDrag()
   local d = drag
   drag = nil
   if not d.l then return end -- (a click, not a drag)
-  if ns.attached then ns.db.attachMinimap = false end -- dragged away from Siobi Minimap: detached
   ns.db.pos = Edit.Anchor(d.l, d.t, d.w, d.h, d.cx, d.cy, d.d)
   ns.PlaceFrame()
   ns.Refresh() -- the quest item buttons follow (they're placed by screen position)
@@ -247,7 +258,7 @@ end
 
 -- where it's attached now, in words (the panel)
 function Edit.Describe()
-  if ns.attached then return "Attached under Siobi Minimap (drag it away to detach)." end
+  if ns.attached then return "Attached under Siobi Minimap: it moves with the minimap." end
   local p = ns.db.pos
   if not p then return "In its default spot." end
   if not p.rel then return "Placed on the screen." end
@@ -260,12 +271,8 @@ end
 -- Nudging (arrow keys while selected, like Edit Mode's own frames): 1 unit, 10 with Shift
 ---------------------------------------------------------------------------
 function Edit.Nudge(dx, dy, quick)
+  if (dx ~= 0 or dy ~= 0) and Attached() then return end
   local p = ns.db.pos
-  if ns.attached and (dx ~= 0 or dy ~= 0) then
-    -- nudged away from Siobi Minimap: detached, from where it is now
-    ns.db.attachMinimap = false
-    p = nil
-  end
   if not (p and p.v) then
     local l, b, r, t = Edit.Rect(ns.TrackerFrame)
     if not l then return end
