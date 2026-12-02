@@ -368,6 +368,10 @@ local function PageTracker(p)
   R:Check("Replace the quest tracker", Setting("replaceTracker", function() ns.ApplyReplace() end),
     "Hide the game's quest tracker (or FlareUI's / EllesmereUI's) and take its place.")
   R:Check("Hide the list", Setting("hidden"))
+  local sb = R:Check("Collapsible bar with Siobi Minimap", Setting("siobiBar", function() ns.Refresh() end),
+    "With Siobi Minimap installed: a Hereabouts bar on top of the list; its - folds the whole list into that bar, a slim strip under the minimap.")
+  local rsb = sb.Refresh
+  sb.Refresh = function() rsb(); sb.SetActive(ns.SiobiLoaded()) end
   R:Button("Position", "Move under quest tracker", 200, function() ns.db.pos = nil; ns.PlaceFrame(); Changed() end,
     "Put the list back under the game's quest tracker.")
 

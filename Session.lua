@@ -333,7 +333,7 @@ end
 function S.Paint()
   if not (ns.db and ns.TrackerFrame) then return end
   local used = 0
-  if ns.db.showSession then
+  if ns.db.showSession and not (ns.Collapsed and ns.Collapsed()) then   -- (collapsed: just the bar)
     local t = ns.Theme().title -- the quest names' gold, for the numbers
     local v, on = S.Values(format("|cff%02x%02x%02x", math.floor(t[1] * 255 + 0.5), math.floor(t[2] * 255 + 0.5), math.floor(t[3] * 255 + 0.5))), ns.db.sessionStats or {}
     local lines, kinds = {}, {}

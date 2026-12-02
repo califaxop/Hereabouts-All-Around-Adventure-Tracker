@@ -1176,6 +1176,36 @@ def _():
     """
 
 
+@test("with Siobi Minimap: a Hereabouts bar on top folds the whole list (and session bars) into just that bar; a setting turns it off")
+def _():
+    """
+    MOCK.quests = { { questID = 1, title = "Q1", level = 20 }, { questID = 2, title = "Q2", level = 21 } }
+    NS.db.showSession = true
+    -- without Siobi Minimap: no bar
+    NS.Refresh(); MOCK.RunTimers()
+    assert(NS.topBar == nil and not NS.SiobiBar(), "no bar without Siobi Minimap")
+    local plain = NS.HeaderCount()
+    -- with it: the bar is the first heading, over the sections
+    C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
+    NS.Refresh(); MOCK.RunTimers()
+    local bar = NS.topBar
+    assert(bar and bar.text._text == "Hereabouts" and NS.HeaderCount() == plain + 1, tostring(bar and bar.text._text))
+    -- collapse: just the bar (with the quest count), no sections, no session bars
+    bar._scripts.OnClick(bar); MOCK.RunTimers()
+    assert(NS.db.collapsed == true and NS.Collapsed())
+    assert(NS.HeaderCount() == 1 and NS.topBar.text._text:find("Hereabouts", 1, true) and NS.topBar.text._text:find("(2 quests)", 1, true), NS.topBar.text._text)
+    for _, b in ipairs(NS.Session.bars) do assert(not b._shown, "session bars folded too") end
+    assert(XPPlannerFrame._shown, "the bar still shows")
+    -- expand again
+    NS.topBar._scripts.OnClick(NS.topBar); MOCK.RunTimers()
+    assert(NS.db.collapsed == false and NS.HeaderCount() == plain + 1)
+    -- the setting off: no bar, and a saved collapse doesn't hide the list
+    NS.db.collapsed = true; NS.db.siobiBar = false
+    NS.Refresh(); MOCK.RunTimers()
+    assert(NS.topBar == nil and NS.HeaderCount() == plain and not NS.Collapsed(), "off: the plain list")
+    """
+
+
 if __name__ == '__main__':
     print(f"\n{count - len(failures)}/{count} passed")
     sys.exit(1 if failures else 0)

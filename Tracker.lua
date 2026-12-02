@@ -932,6 +932,36 @@ local function SectionHidden(key)
 end
 ns.SectionHidden = SectionHidden
 
+-- With Siobi Minimap (2.3.0): a "Hereabouts" bar as the list's top row, its -/+ collapsing the
+-- whole list to just that bar: a slim strip, under the minimap when the list sits there. Settings,
+-- Tracker: "Collapsible bar with Siobi Minimap" (on by default) turns it off.
+function ns.SiobiLoaded()
+  local f = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
+  local ok, v = pcall(f or function() return false end, "SiobiMinimap")
+  return ok and v and true or false
+end
+function ns.SiobiBar() return ns.db.siobiBar ~= false and ns.SiobiLoaded() end
+function ns.Collapsed() return ns.SiobiBar() and ns.db.collapsed and true or false end
+function ns.HeaderCount() return used.h end
+
+local function TopBar(questCount)
+  local h = GetHeader()
+  local collapsed = ns.db.collapsed and true or false
+  h.text:SetText(collapsed and format("Hereabouts  |cffb0b0b0(%d %s)|r", questCount, questCount == 1 and "quest" or "quests") or "Hereabouts")
+  for _, b in ipairs({ h.zone, h.zoneBtn, h.euiBtn }) do if b then b:Hide() end end
+  h.toggle:SetText(collapsed and "+" or "-")
+  h.plus:SetTexture("Interface\\Buttons\\UI-" .. (collapsed and "Plus" or "Minus") .. "Button-Up")
+  h.plusHi:SetTexture("Interface\\Buttons\\UI-PlusButton-Hilight")
+  h:SetScript("OnClick", function()
+    ns.db.collapsed = not collapsed
+    ns.Refresh("redraw")
+  end)
+  Place(h, 0, 4)
+  shownSomething = true
+  ns.topBar = h
+  return h
+end
+
 local function Section(name, count, key, zoneKey)
   local h = GetHeader()
   h.text:SetText(name)
@@ -973,6 +1003,9 @@ function ns.Render(s)
   -- beside their titles: the rows themselves never move for them, see QuestItems.lua)
   local qIndent = 0
   if ns.Session then ns.Session.Paint() end
+  local bar = ns.SiobiBar()
+  ns.topBar = nil
+  if bar then TopBar(#(s.quests or {})) end
 
   -- each section is a module (1.12.0): drawn in the order of the settings (Layout)
   local DRAW = {}
@@ -1130,7 +1163,9 @@ function ns.Render(s)
       AddNote(format("None in this zone (%d elsewhere)", dElse))
     end
   end
-  for _, key in ipairs(ns.SectionOrder()) do DRAW[key]() end
+  if not (bar and ns.db.collapsed) then
+    for _, key in ipairs(ns.SectionOrder()) do DRAW[key]() end
+  end
 
   -- Size: grow with the content up to the max height, then scroll.
   local viewH = math.min(y, ns.db.maxHeight or 400)

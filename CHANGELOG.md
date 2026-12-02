@@ -15,6 +15,9 @@
 - We've made the size sliders move 1 at a time (scale and background opacity: 1%), and added a
   box beside every slider (Settings and Edit Mode's panel) where you can type any value; press
   Enter to use it.
+- We've added a Hereabouts bar on top of the list when Siobi Minimap is installed: its - folds the
+  whole list (and the session bars) into that bar, a slim strip under the minimap; + opens it again.
+  Settings, Tracker: Collapsible bar with Siobi Minimap (on by default).
 
 ## 2.2.2
 
