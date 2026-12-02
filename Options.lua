@@ -368,14 +368,14 @@ local function PageTracker(p)
   R:Check("Replace the quest tracker", Setting("replaceTracker", function() ns.ApplyReplace() end),
     "Hide the game's quest tracker (or FlareUI's / EllesmereUI's) and take its place.")
   R:Check("Hide the list", Setting("hidden"))
-  local at = R:Check("Attach under Siobi Minimap", Setting("attachMinimap", function() ns.PlaceFrame(); ns.Refresh() end),
+  local at = R:Check("Attach under Siobi Minimap", Setting("attachMinimap", function() ns.PlaceFrame(); ns.Refresh(); if ns.RefreshOptions then ns.RefreshOptions() end end),
     "With Siobi Minimap installed: the list sits flush under the minimap, at its width and in its border, as one piece; it moves with the minimap. Untick to place the list on its own. (Not with FlareUI or EllesmereUI: they bring their own minimaps.)")
   local rat = at.Refresh
   at.Refresh = function() rat(); at.SetActive(ns.SiobiLoaded() and ns.OwnLook()) end
   local sb = R:Check("Collapsible bar with Siobi Minimap", Setting("siobiBar", function() ns.Refresh() end),
-    "With Siobi Minimap installed: a Hereabouts bar on top of the list; its - folds the whole list into that bar, a slim strip under the minimap. (Not with FlareUI or EllesmereUI.)")
+    "While attached under Siobi Minimap: a Hereabouts bar on top of the list (its button folds the whole list into that bar, our addons' settings beside it). Not attached: the normal list.")
   local rsb = sb.Refresh
-  sb.Refresh = function() rsb(); sb.SetActive(ns.SiobiLoaded() and ns.OwnLook()) end
+  sb.Refresh = function() rsb(); sb.SetActive(ns.SiobiLoaded() and ns.OwnLook() and ns.db.attachMinimap ~= false) end
   R:Button("Position", "Move under quest tracker", 200, function() ns.db.pos = nil; ns.PlaceFrame(); Changed() end,
     "Put the list back under the game's quest tracker.")
 

@@ -1092,7 +1092,8 @@ end
 -- only between our own addons: FlareUI and EllesmereUI bring their own minimaps, so neither the bar
 -- nor attaching applies while one of them is styling the list
 function ns.OwnLook() return not ns.UsingFlare() and not ns.UsingEUI() end
-function ns.SiobiBar() return ns.db.siobiBar ~= false and ns.SiobiLoaded() and ns.OwnLook() end
+-- the bar shows only while the list is attached under Siobi Minimap (otherwise: the normal list)
+function ns.SiobiBar() return ns.db.siobiBar ~= false and ns.AttachTarget() ~= nil end
 function ns.Collapsed() return ns.SiobiBar() and ns.db.collapsed and true or false end
 function ns.HeaderCount() return used.h end
 

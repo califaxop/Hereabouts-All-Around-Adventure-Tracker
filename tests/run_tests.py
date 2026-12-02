@@ -1176,7 +1176,7 @@ def _():
     """
 
 
-@test("with Siobi Minimap: a Hereabouts bar on top folds the whole list (and session bars) into just that bar; a setting turns it off")
+@test("attached under Siobi Minimap: a Hereabouts bar on top folds the whole list (and session bars) into just that bar; not attached or the setting off: the normal list")
 def _():
     """
     MOCK.quests = { { questID = 1, title = "Q1", level = 20 }, { questID = 2, title = "Q2", level = 21 } }
@@ -1185,9 +1185,15 @@ def _():
     NS.Refresh(); MOCK.RunTimers()
     assert(NS.topBar == nil and not NS.SiobiBar(), "no bar without Siobi Minimap")
     local plain = NS.HeaderCount()
-    -- with it: the bar is the first heading, over the sections
+    -- Siobi Minimap installed but the list not attached: still the normal list
     C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
     NS.Refresh(); MOCK.RunTimers()
+    assert(NS.topBar == nil and NS.HeaderCount() == plain, "not attached: no bar")
+    -- attached: the bar is the first heading, over the sections
+    local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
+    SiobiMinimap = { API = 3, GetFrame = function() return sf end, SetJoinedBelow = function() end,
+      GetBorder = function() return { kind = "unitframe", line = 3.5, inset = 3, size = 6 } end }
+    NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
     local bar = NS.topBar
     assert(bar and bar.habBtn and bar.habBtn._text == "Hereabouts" and bar.habBtn._shown and not bar.text._shown and NS.HeaderCount() == plain + 1, "a Hereabouts button")
     -- our addons' settings as small round buttons after it (each addon's tab; not the Changelogs)
@@ -1213,6 +1219,11 @@ def _():
     NS.db.collapsed = true; NS.db.siobiBar = false
     NS.Refresh(); MOCK.RunTimers()
     assert(NS.topBar == nil and NS.HeaderCount() == plain and not NS.Collapsed(), "off: the plain list")
+    -- the bar on, but the list not attached (Attach under Siobi Minimap unticked): the normal list
+    NS.db.siobiBar = true; NS.db.attachMinimap = false
+    NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
+    assert(NS.topBar == nil and NS.HeaderCount() == plain and not NS.Collapsed(), "detached: the plain list")
+    SiobiMinimap = nil
     """
 
 

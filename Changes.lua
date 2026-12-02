@@ -8,7 +8,7 @@ ns.Suite.Changes("Hereabouts", {
     "We've added snapping: while you drag it, the list lines up with the minimap, the middle and edges of your screen, Blizzard's frames, and Edit Mode's grid when it shows. Hold Shift to place it freely.",
     "We've made the list stay attached to what you put it against: under the minimap, it moves with the minimap when you move that.",
     "We've made the size sliders move 1 at a time (scale and opacity: 1%), and added a box beside each slider where you can type any value.",
-    "We've added a Hereabouts bar on top of the list when Siobi Minimap is installed: its Hereabouts button folds the whole list into that bar (our addons' settings are small round buttons beside it), a slim strip under the minimap. Settings, Tracker: Collapsible bar with Siobi Minimap.",
+    "We've added a Hereabouts bar on top of the list while it's attached under Siobi Minimap: its Hereabouts button folds the whole list into that bar (our addons' settings are small round buttons beside it), a slim strip under the minimap. Settings, Tracker: Collapsible bar with Siobi Minimap.",
     "We've made the list attach under Siobi Minimap when it's installed: flush under it, at its width, in its border (the player frame's), as one frame that moves with the minimap. Settings, Tracker: Attach under Siobi Minimap (untick to place the list on its own).",
   } },
   { "2.2.2", {
