@@ -205,7 +205,7 @@ def _():
     QI.Update({ { itemID = 11, title = "A", questID = 1, row = rowA }, { itemID = 22, title = "B", questID = 2, row = rowB } })
     local b1, b2 = QI.buttons[1], QI.buttons[2]
     assert(b1.questID == 1 and b2.questID == 2 and b1._attr.item == "item:11" and b2._attr.item == "item:22")
-    assert(b1.at.y == 500 and not b1.stale)
+    assert(b1.at.y == 492 and not b1.stale, "centred on its row (500 to 484): " .. tostring(b1.at.y))
     MOCK.combat = true
     -- the same layout again (a redraw in combat): nothing stale
     QI.Update({ { itemID = 11, title = "A", questID = 1, row = Row(500) }, { itemID = 22, title = "B", questID = 2, row = Row(470) } })
@@ -238,6 +238,19 @@ def _():
     assert(b.stale and b._shown, "still shown (can't hide in combat), marked")
     MOCK.combat = false; MOCK.Fire("PLAYER_REGEN_ENABLED")
     assert(not b._shown, "hidden once combat ends")
+    """
+
+@test("item buttons: centred on the quest's whole entry (its title to its last line), with a border")
+def _():
+    """
+    local QI = NS.QuestItems
+    local title = MOCK.obj(); title._left, title._top, title._h = 100, 500, 16
+    local last = MOCK.obj(); last._left, last._top, last._h = 110, 460, 14      -- its last objective line
+    QI.Update({ { itemID = 11, title = "A", questID = 1, row = title, last = last } })
+    local b = QI.buttons[1]
+    assert(b.at.y == (500 + 446) / 2, "the entry's middle: " .. tostring(b.at.y))
+    assert(b._points[1] == "RIGHT", "its right edge beside the entry, centred: " .. tostring(b._points[1]))
+    assert(b.ring, "a bronze line inside its dark outline")
     """
 
 @test("item buttons: only beside quest rows wholly inside the list's visible part (never over the pinned bar or the minimap)")

@@ -18,7 +18,7 @@ ns.QuestItems = Q
 -- The button sits in the list's left margin (the room between the panel's left border and the quest
 -- titles, 28 px), top-aligned with its quest's title: nothing in the list moves, with or without items.
 -- Quests to Turn In get no button (nothing left to use).
-local MAX, SIZE, GAP = 12, 20, 3
+local MAX, SIZE, GAP = 12, 22, 3   -- (2.3.1: 22, for the border)
 local buttons = {}
 Q.buttons = buttons
 local pending -- the list to show once combat ends
@@ -42,11 +42,18 @@ local function MakeButton(i)
   b:SetSize(SIZE, SIZE)
   b:RegisterForClicks("AnyUp", "AnyDown")
   b:SetAttribute("type", "item")
-  b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+  -- (2.3.1) a bordered icon: a dark outline, a bronze line (the list's border colour), then the icon
+  b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1,
+    insets = { left = 1, right = 1, top = 1, bottom = 1 } })
   b:SetBackdropColor(0, 0, 0, 0.6)
   b:SetBackdropBorderColor(0, 0, 0, 1)
+  b.ring = CreateFrame("Frame", nil, b, "BackdropTemplate")
+  b.ring:SetPoint("TOPLEFT", 1, -1); b.ring:SetPoint("BOTTOMRIGHT", -1, 1)
+  b.ring:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+  local c = ns.BLIZZ_BORDER_COLOR or { 0.86, 0.66, 0.36 }
+  b.ring:SetBackdropBorderColor(c[1], c[2], c[3], 1)
   b.icon = b:CreateTexture(nil, "ARTWORK")
-  b.icon:SetPoint("TOPLEFT", 1, -1); b.icon:SetPoint("BOTTOMRIGHT", -1, 1)
+  b.icon:SetPoint("TOPLEFT", 2, -2); b.icon:SetPoint("BOTTOMRIGHT", -2, 2)
   b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
   b.count = b:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
   b.count:SetPoint("BOTTOMRIGHT", 2, -2)
@@ -84,15 +91,18 @@ end
 -- where a row's left edge and top are on screen, in UIParent's units; nil if any of the row is
 -- scrolled out of the list's visible area (a button never shows past the list's edges: over the
 -- pinned bar, the minimap above it, or below the list)
-local function Spot(row)
+-- (2.3.1: the whole entry, its title to its last line: the button is centred on it, and shows only
+-- while all of it is in view; `last` nil: the title alone)
+local function Spot(row, last)
   if not (row and row:IsVisible()) then return nil end
-  local left, top, bottom = row:GetLeft(), row:GetTop(), row:GetBottom()
+  local left, top = row:GetLeft(), row:GetTop()
+  local bottom = (last and last ~= row and last:IsVisible() and last:GetBottom()) or row:GetBottom()
   if not (left and top and bottom) then return nil end
   local vTop, vBottom
   if ns.TrackerView then vTop, vBottom = ns.TrackerView() end   -- (both: "a and f()" keeps only f's first)
   if vTop and vBottom and (top > vTop + 1 or bottom < vBottom - 1) then return nil end
   local k = row:GetEffectiveScale() / UIParent:GetEffectiveScale()
-  return left * k, top * k, k
+  return left * k, (top + bottom) / 2 * k, k   -- the left edge, and the entry's middle
 end
 
 local function Apply(list)
@@ -103,7 +113,7 @@ local function Apply(list)
     local it = list[i]
     local b = buttons[i]
     local x, y, k
-    if it then x, y, k = Spot(it.row) end
+    if it then x, y, k = Spot(it.row, it.last) end
     if x and not b then b = MakeButton(i); buttons[i] = b end
     if b then
       if x then
@@ -114,7 +124,7 @@ local function Apply(list)
         b:SetFrameStrata(strata); b:SetFrameLevel(level)
         b:SetScale(math.max(0.5, k or 1)) -- (the list's scale)
         b:ClearAllPoints()
-        b:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", (x - GAP) / b:GetScale(), y / b:GetScale())
+        b:SetPoint("RIGHT", UIParent, "BOTTOMLEFT", (x - GAP) / b:GetScale(), y / b:GetScale())   -- centred on its entry
         b:Show()
         Paint(b)
 
@@ -132,7 +142,7 @@ end
 function Q.IsStale(b, list)
   for _, it in ipairs(list) do
     if it.questID == b.questID and it.itemID == b.itemID then
-      local x, y, k = Spot(it.row)
+      local x, y, k = Spot(it.row, it.last)
       local at = b.at
       return not (x and at and math.abs(x - at.x) < 0.5 and math.abs(y - at.y) < 0.5 and math.abs((k or 1) - at.k) < 0.001)
     end

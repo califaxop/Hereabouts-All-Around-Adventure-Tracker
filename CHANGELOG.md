@@ -6,6 +6,8 @@
   buttons stay put while the quests scroll under it.
 - We've fixed quest item buttons showing outside the list (over the minimap, past the list's edges)
   when you scroll: a button now shows only beside a quest wholly in view.
+- We've given quest item buttons a border (a bronze line, like the list's) and centred each one on
+  its quest's whole entry, title to last line.
 
 ## 2.3.0
 

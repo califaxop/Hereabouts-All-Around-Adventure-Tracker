@@ -1040,6 +1040,7 @@ local function AddEntry(title, level, sub, onClick, style)
   t:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   t:SetScript("OnClick", onClick)
   Place(t, 10 + indent, 0)
+  t.last = t   -- the entry's last row (its title, or its last line): a quest item button centres on the whole entry
   for _, s in ipairs(sub) do
     local l = GetLine()
     l:SetWidth(WIDTH - 20 - indent)
@@ -1055,6 +1056,7 @@ local function AddEntry(title, level, sub, onClick, style)
     l:SetTextColor(unpack(c))
     l:SetHeight(l:GetStringHeight())
     Place(l, 20 + indent + (s.indent or 0) * 10, 1)
+    t.last = l
     if s.flashKey and not s.loc then FlashLine(s.flashKey, l, s.text, c) end
     if s.lit then lit = lit or {}; lit[#lit + 1] = l end
   end
@@ -1314,7 +1316,7 @@ function ns.Render(s)
         local row = AddEntry(q.title, q.level, sub, function(self, button) ActiveQuestClick(self, button, q.questID) end,
           { focused = q.focused, done = q.complete, gray = IsLowLevel(q), combat = q.combat, indent = qIndent,
             fadeKey = (anims["c:" .. q.questID] and "c:" .. q.questID) or (anims["u:" .. q.questID] and "u:" .. q.questID) or nil })
-        if q.item then items[#items + 1] = { itemID = q.item.itemID, icon = q.item.icon, title = q.title, questID = q.questID, row = row } end
+        if q.item then items[#items + 1] = { itemID = q.item.itemID, icon = q.item.icon, title = q.title, questID = q.questID, row = row, last = row.last } end
        end
       end
     end
