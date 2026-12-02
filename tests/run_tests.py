@@ -1206,6 +1206,39 @@ def _():
     """
 
 
+@test("with Siobi Minimap: attached flush under it at its width, sharing its bottom line (its corners squared); a drag or nudge detaches")
+def _():
+    """
+    MOCK.quests = { { questID = 1, title = "Q1", level = 20 } }
+    C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
+    -- Siobi Minimap's API (its frame 265 across, its border 4.5, corners 8)
+    local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
+    local joined
+    SiobiMinimap = { API = 1, GetFrame = function() return sf end, SetJoinedBelow = function(on) joined = on end,
+      Border = { file = "Interface\\AddOns\\SiobiMinimap\\Media\\Border", k = 0.25, e = 0.5 / 64, corner = 8, line = 4.5 } }
+    local f = XPPlannerFrame
+    rawset(f, "SetWidth", function(s, w) s._w = w end)
+    NS.Refresh(); MOCK.RunTimers()
+    assert(NS.attached and joined == true, "attached; the minimap's bottom corners squared")
+    local p = f._points
+    -- the box (21 left of / 10 above the list) on the minimap's left edge and its bottom line
+    assert(p[1] == "TOPLEFT" and p[2] == sf and p[3] == "BOTTOMLEFT" and p[4] == 21 and p[5] == 4.5 - 10, tostring(p[4]) .. " " .. tostring(p[5]))
+    assert(f._w == 265 - 30, "the box as wide as the minimap: " .. tostring(f._w))
+    assert(NS.EditMode.Describe():find("Siobi Minimap", 1, true))
+    -- nudged in Edit Mode: detached, where it is; the minimap's corners back
+    f._left, f._top = 1000, 500
+    NS.EditMode.Nudge(1, 0)
+    assert(NS.db.attachMinimap == false and not NS.attached and joined == false, "detached")
+    assert(NS.db.pos and NS.db.pos.v, "placed where it was")
+    -- the setting back on: attached again
+    NS.db.attachMinimap = true; NS.PlaceFrame()
+    assert(NS.attached and joined == true and XPPlannerFrame._points[2] == sf)
+    -- without Siobi Minimap's API (an older version): placed as before
+    SiobiMinimap = nil; NS.PlaceFrame()
+    assert(not NS.attached)
+    """
+
+
 if __name__ == '__main__':
     print(f"\n{count - len(failures)}/{count} passed")
     sys.exit(1 if failures else 0)

@@ -9,6 +9,7 @@ ns.Suite.Changes("Hereabouts", {
     "We've made the list stay attached to what you put it against: under the minimap, it moves with the minimap when you move that.",
     "We've made the size sliders move 1 at a time (scale and opacity: 1%), and added a box beside each slider where you can type any value.",
     "We've added a Hereabouts bar on top of the list when Siobi Minimap is installed: its - folds the whole list into that bar, a slim strip under the minimap. Settings, Tracker: Collapsible bar with Siobi Minimap.",
+    "We've made the list attach under Siobi Minimap when it's installed: flush under it, at its width, in its border, sharing one line, so the two read as one. Drag it away in Edit Mode to detach it; Settings, Tracker: Attach under Siobi Minimap.",
   } },
   { "2.2.2", {
     "We've added a Changelogs tab to the settings window (the note icon at the end of the icon row): the latest changes to each of our addons you have installed.",

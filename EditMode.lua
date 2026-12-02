@@ -237,6 +237,7 @@ function Edit.EndDrag()
   local d = drag
   drag = nil
   if not d.l then return end -- (a click, not a drag)
+  if ns.attached then ns.db.attachMinimap = false end -- dragged away from Siobi Minimap: detached
   ns.db.pos = Edit.Anchor(d.l, d.t, d.w, d.h, d.cx, d.cy, d.d)
   ns.PlaceFrame()
   ns.Refresh() -- the quest item buttons follow (they're placed by screen position)
@@ -246,6 +247,7 @@ end
 
 -- where it's attached now, in words (the panel)
 function Edit.Describe()
+  if ns.attached then return "Attached under Siobi Minimap (drag it away to detach)." end
   local p = ns.db.pos
   if not p then return "In its default spot." end
   if not p.rel then return "Placed on the screen." end
@@ -259,6 +261,11 @@ end
 ---------------------------------------------------------------------------
 function Edit.Nudge(dx, dy, quick)
   local p = ns.db.pos
+  if ns.attached and (dx ~= 0 or dy ~= 0) then
+    -- nudged away from Siobi Minimap: detached, from where it is now
+    ns.db.attachMinimap = false
+    p = nil
+  end
   if not (p and p.v) then
     local l, b, r, t = Edit.Rect(ns.TrackerFrame)
     if not l then return end
@@ -503,6 +510,7 @@ function Edit.Exit()
   Edit.active = false
   Edit.EndDrag()
   if Edit.box then Edit.Select(false); Edit.box:Hide() end
+  if ns.attached then ns.PlaceFrame(); ns.Refresh() end -- (the minimap may have changed size)
 end
 
 -- Edit Mode opening and closing (EventRegistry: Forever's own TargetFrame.lua listens the same way)

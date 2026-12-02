@@ -24,6 +24,7 @@ ns.DEFAULTS = {
   showNextLevel = true, -- also list spells coming at your next level (dimmed)
   collapsed   = false,  -- with Siobi Minimap's bar: the whole list folded to just the bar
   siobiBar    = true,   -- with Siobi Minimap: a "Hereabouts" bar on top that collapses the whole list
+  attachMinimap = true, -- with Siobi Minimap: attached flush under it, at its width, in its border
   locked      = true,   -- can't be dragged until unlocked (Edit Mode moves it either way)
   snapFrames  = true,   -- dragging snaps to the minimap, the screen and Blizzard's frames (EditMode.lua)
   snapGrid    = true,   -- and to Edit Mode's grid while it shows

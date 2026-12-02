@@ -164,6 +164,63 @@ boxed:SetBackdrop({
   insets = { left = 1, right = 1, top = 1, bottom = 1 },
 })
 
+---------------------------------------------------------------------------
+-- Attached under Siobi Minimap (2.3.0, Settings, Tracker: "Attach under Siobi Minimap", on by
+-- default with it): the list sits flush under the minimap at its width, drawn in the minimap's own
+-- border, the two sharing one line, square where they meet (Siobi Minimap squares its bottom
+-- corners), so they read as one. Dragging it away in Edit Mode detaches it.
+---------------------------------------------------------------------------
+function ns.AttachTarget()
+  if ns.db.attachMinimap == false or not (ns.SiobiLoaded and ns.SiobiLoaded()) then return nil end
+  local api = _G.SiobiMinimap
+  if type(api) ~= "table" or type(api.GetFrame) ~= "function" or type(api.Border) ~= "table" then return nil end
+  local f = api.GetFrame()
+  if type(f) ~= "table" or not f.GetEffectiveScale then return nil end
+  return f, api
+end
+-- the minimap's units in the list's (they can have different scales)
+local function AttachRatio(sf)
+  local a, b = sf:GetEffectiveScale(), frame:GetEffectiveScale()
+  if not (a and b) or b <= 0 then return 1 end
+  return a / b
+end
+local BOX_L, BOX_T = PAD_LEFT + 3, PAD_TOP + 3     -- the bordered box reaches this far left / up past the list
+local BOX_W = PAD_LEFT + PAD_RIGHT + 6              -- ...and this much wider than it
+local attachPieces
+local function AttachBorder(show, api, r)
+  if not show then
+    if attachPieces then for _, t in pairs(attachPieces) do t:Hide() end end
+    return
+  end
+  local b = api.Border
+  if not attachPieces then
+    attachPieces = {}
+    for _, key in ipairs({ "top", "left", "right", "bottom", "bl", "br" }) do
+      attachPieces[key] = boxed:CreateTexture(nil, "BORDER")
+    end
+  end
+  local P, C, k, e = attachPieces, b.corner * r, b.k, b.e
+  for _, t in pairs(P) do t:SetTexture(b.file); t:ClearAllPoints(); t:Show() end
+  -- the top: the minimap's bottom line (drawn over it, the same art in the same place), square ends
+  P.top:SetTexCoord(0.5 - e, 0.5 + e, 0, k)
+  P.top:SetPoint("TOPLEFT", 0, 0); P.top:SetPoint("TOPRIGHT", 0, 0); P.top:SetHeight(C)
+  P.left:SetTexCoord(0, k, 0.5 - e, 0.5 + e)
+  P.left:SetPoint("TOPLEFT", 0, 0); P.left:SetPoint("BOTTOMLEFT", 0, C); P.left:SetWidth(C)
+  P.right:SetTexCoord(1 - k, 1, 0.5 - e, 0.5 + e)
+  P.right:SetPoint("TOPRIGHT", 0, 0); P.right:SetPoint("BOTTOMRIGHT", 0, C); P.right:SetWidth(C)
+  P.bl:SetTexCoord(0, k, 1 - k, 1); P.bl:SetSize(C, C); P.bl:SetPoint("BOTTOMLEFT")
+  P.br:SetTexCoord(1 - k, 1, 1 - k, 1); P.br:SetSize(C, C); P.br:SetPoint("BOTTOMRIGHT")
+  P.bottom:SetTexCoord(0.5 - e, 0.5 + e, 1 - k, 1)
+  P.bottom:SetPoint("BOTTOMLEFT", C, 0); P.bottom:SetPoint("BOTTOMRIGHT", -C, 0); P.bottom:SetHeight(C)
+end
+ns.attached = false
+-- the minimap's Edit Mode size changes its frame's scale: follow it
+if type(MinimapCluster) == "table" and type(MinimapCluster.SetEditModeScale) == "function" and hooksecurefunc then
+  hooksecurefunc(MinimapCluster, "SetEditModeScale", function()
+    if ns.attached and ns.db then ns.PlaceFrame(); ns.Refresh() end
+  end)
+end
+
 local function ApplyStyle()
   local p = ns.UsingFlare() and PALETTES.flare or PALETTES.blizzard
   local S = ns.UsingEUI()
@@ -195,6 +252,7 @@ function ns.ApplyBackdrop()
   local S = ns.UsingEUI()
   if S then
     -- EllesmereUI: its flat panel colour, a thin grey border
+    AttachBorder(false)
     for _, t in ipairs(pieces) do t:Hide() end
     boxed:ClearAllPoints()
     boxed:SetPoint("TOPLEFT", inner, "TOPLEFT", -1, 1)
@@ -210,6 +268,7 @@ function ns.ApplyBackdrop()
   end
   if ns.UsingFlare() then
     -- FlareUI's window: dark dialog background, FlareUI Frames border tinted bronze (16 px edge, 3 px inset)
+    AttachBorder(false)
     for _, t in ipairs(pieces) do t:Hide() end
     local edge = ns.FlareBorder()
     boxed:ClearAllPoints()
@@ -225,6 +284,19 @@ function ns.ApplyBackdrop()
   boxed:ClearAllPoints()
   boxed:SetPoint("TOPLEFT", inner, "TOPLEFT", -3, 3)
   boxed:SetPoint("BOTTOMRIGHT", inner, "BOTTOMRIGHT", 3, -3)
+  local sf, api = ns.AttachTarget()
+  if sf then
+    -- attached: the minimap's own border round the dark background, no fade
+    local r = AttachRatio(sf)
+    boxed:SetBackdrop({ bgFile = BLIZZ_BG, tile = true, tileSize = 16,
+      insets = { left = 2, right = 2, top = 2, bottom = 2 } })
+    for _, t in ipairs(pieces) do t:Hide() end
+    boxed:SetBackdropColor(0, 0, 0, a)
+    AttachBorder(true, api, r)
+    boxed:Show()
+    return
+  end
+  AttachBorder(false)
   boxed:SetBackdrop({ bgFile = BLIZZ_BG, edgeFile = BLIZZ_EDGE, tile = true, tileSize = 16, edgeSize = 16,
     insets = { left = 4, right = 4, top = 4, bottom = 4 } })
   -- soft fade only when there's no border
@@ -994,6 +1066,12 @@ end
 
 function ns.Render(s)
   WIDTH = math.max(160, math.min(500, ns.db.width or 235))
+  local sf = ns.AttachTarget()
+  if sf then
+    -- attached: the box as wide as the minimap's frame
+    WIDTH = math.max(160, sf:GetWidth() * AttachRatio(sf) - BOX_W)
+  end
+  if (sf ~= nil) ~= ns.attached then ns.PlaceFrame() end   -- (the minimap's frame is made after we are)
   frame:SetWidth(WIDTH); content:SetWidth(WIDTH + VIEW_L)
   ResetPools()
   y = 0
@@ -1206,7 +1284,17 @@ function ns.PlaceFrame()
   ns.ApplyBackdrop()
   frame:ClearAllPoints()
   local p = ns.db.pos
-  if p then
+  local sf, api = ns.AttachTarget()
+  local siobi = _G.SiobiMinimap   -- (squares its bottom corners while we're joined below; back when not)
+  if type(siobi) == "table" and type(siobi.SetJoinedBelow) == "function" and ns.SiobiLoaded() then
+    pcall(siobi.SetJoinedBelow, sf ~= nil)
+  end
+  ns.attached = sf ~= nil
+  if sf then
+    -- the box's top on the minimap's bottom line (sharing it), its left on the minimap's left
+    local r = AttachRatio(sf)
+    frame:SetPoint("TOPLEFT", sf, "BOTTOMLEFT", BOX_L, api.Border.line * r - BOX_T)
+  elseif p then
     local s = frame:GetScale()
     if p.v then
       -- 2.3.0: placed in Edit Mode or by dragging: attached to what it snapped to (p.rel, a frame's

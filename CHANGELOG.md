@@ -18,6 +18,10 @@
 - We've added a Hereabouts bar on top of the list when Siobi Minimap is installed: its - folds the
   whole list (and the session bars) into that bar, a slim strip under the minimap; + opens it again.
   Settings, Tracker: Collapsible bar with Siobi Minimap (on by default).
+- We've made the list attach under Siobi Minimap when it's installed: flush under the minimap, at its
+  width, drawn in its border, the two sharing one line (square where they meet), so they read as
+  one. Drag or nudge it away in Edit Mode to detach it. Settings, Tracker: Attach under Siobi
+  Minimap (on by default).
 
 ## 2.2.2
 
