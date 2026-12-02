@@ -1224,6 +1224,11 @@ def _():
     -- the box (21 left of / 10 above the list) on the minimap's left edge and its bottom line
     assert(p[1] == "TOPLEFT" and p[2] == sf and p[3] == "BOTTOMLEFT" and p[4] == 21 and p[5] == 4.5 - 10, tostring(p[4]) .. " " .. tostring(p[5]))
     assert(f._w == 265 - 30, "the box as wide as the minimap: " .. tostring(f._w))
+    -- the session bars: rows flush under the list, inside the frame (the box's bottom wraps the last)
+    NS.db.showSession = true; NS.Session.Paint()
+    local b1 = NS.Session.bars[1]
+    assert(b1._points[2] == NS.TrackerInner and b1._points[5] == 0, "flush under the list")
+    assert(NS.TrackerBox._points[2] == NS.Session.bars[#NS.Session.bars] or NS.TrackerBox._points[2] == b1, "the frame wraps them")
     assert(NS.EditMode.Describe():find("Siobi Minimap", 1, true))
     -- attached, it moves with the minimap: a nudge or a drag in Edit Mode doesn't move it alone
     f._left, f._top = 1000, 500

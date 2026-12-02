@@ -20,7 +20,7 @@
   Settings, Tracker: Collapsible bar with Siobi Minimap (on by default).
 - We've made the list attach under Siobi Minimap when it's installed: flush under the minimap, at its
   width, in its border (the game's Game Menu border), as one frame: four corner studs, the list
-  starting right at the map's bottom edge. It moves with the minimap (move the minimap in Edit Mode).
+  starting right at the map's bottom edge, the session bars as rows inside the same frame. It moves with the minimap (move the minimap in Edit Mode).
   Settings, Tracker: Attach under Siobi Minimap (on by default; untick to place the list on its
   own). The bar and attaching work only between our own addons: not while FlareUI
   or EllesmereUI style the list (they bring their own minimaps).

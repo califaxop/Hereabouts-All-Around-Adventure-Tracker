@@ -250,6 +250,22 @@ local function AttachBorder(show, api, r)
   P.bottom:SetPoint("BOTTOMLEFT", C, 0); P.bottom:SetPoint("BOTTOMRIGHT", -C, 0); P.bottom:SetHeight(C)
 end
 ns.attached = false
+-- attached, the session bars sit inside the frame, under the list: the box's bottom wraps the last
+local boxBottom
+local function AnchorBox(d)
+  boxed:ClearAllPoints()
+  boxed:SetPoint("TOPLEFT", inner, "TOPLEFT", -d, d)
+  if boxBottom and ns.attached then
+    boxed:SetPoint("BOTTOMRIGHT", boxBottom, "BOTTOMRIGHT", d, -(d + PAD_BOTTOM))
+  else
+    boxed:SetPoint("BOTTOMRIGHT", inner, "BOTTOMRIGHT", d, -d)
+  end
+end
+function ns.SetBoxBottom(f)
+  if boxBottom == f then return end
+  boxBottom = f
+  if ns.attached then AnchorBox(3) end
+end
 -- the minimap's Edit Mode size changes its frame's scale: follow it
 if type(MinimapCluster) == "table" and type(MinimapCluster.SetEditModeScale) == "function" and hooksecurefunc then
   hooksecurefunc(MinimapCluster, "SetEditModeScale", function()
@@ -317,10 +333,9 @@ function ns.ApplyBackdrop()
     boxed:Show()
     return
   end
-  boxed:ClearAllPoints()
-  boxed:SetPoint("TOPLEFT", inner, "TOPLEFT", -3, 3)
-  boxed:SetPoint("BOTTOMRIGHT", inner, "BOTTOMRIGHT", 3, -3)
   local sf, api = ns.AttachTarget()
+  ns.attached = sf ~= nil
+  AnchorBox(3)
   if sf then
     -- attached: the minimap's own border (the Game Menu's) round the menu's dark background, no fade
     local r = AttachRatio(sf)

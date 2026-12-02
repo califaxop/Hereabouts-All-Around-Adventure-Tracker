@@ -237,10 +237,12 @@ local DIALOG_BG = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark"
 local function Skin(bar)
   local th = ns.Theme()
   local a = math.max(ns.db.bgAlpha or 0, 0.55)
-  local key = tostring(th.flare) .. tostring(th.eui) .. a .. th.accent[1]
+  local key = tostring(th.flare) .. tostring(th.eui) .. a .. th.accent[1] .. tostring(ns.attached)
   if bar.skinKey ~= key then
     bar.skinKey = key
-    if th.eui then -- EllesmereUI: its flat panel, a thin grey border
+    if ns.attached then -- inside the attached frame (under Siobi Minimap): plain rows, its background
+      bar:SetBackdrop(nil)
+    elseif th.eui then -- EllesmereUI: its flat panel, a thin grey border
       bar:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1,
         insets = { left = 1, right = 1, top = 1, bottom = 1 } })
       local okP, r, g, b = pcall(ns.euiSkin.GetPanelColor)
@@ -345,13 +347,16 @@ function S.Paint()
       if #parts > 0 then lines[#lines + 1] = table.concat(parts, "  \194\183  "); kinds[#lines] = st[4] end
     end
     if #lines == 0 then lines[1] = "Session: pick what to show in /hab" end
-    local anchor = ns.TrackerBox or ns.TrackerFrame
+    -- attached under Siobi Minimap: rows flush under the list, inside its frame; else bars under the box
+    local inside = ns.attached and ns.TrackerInner
+    local anchor = inside or ns.TrackerBox or ns.TrackerFrame
     for i, line in ipairs(lines) do
       local bar = Bar(i)
       bar.kind = kinds[i]
       bar:ClearAllPoints()
-      bar:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, i == 1 and -3 or -GAP)
-      bar:SetPoint("TOPRIGHT", anchor, "BOTTOMRIGHT", 0, i == 1 and -3 or -GAP)
+      local gap = inside and 0 or (i == 1 and -3 or -GAP)
+      bar:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, gap)
+      bar:SetPoint("TOPRIGHT", anchor, "BOTTOMRIGHT", 0, gap)
       Skin(bar)
       bar.text:SetText(line)
       bar:Show()
@@ -359,6 +364,7 @@ function S.Paint()
     end
   end
   for i = used + 1, #bars do bars[i]:Hide() end
+  if ns.SetBoxBottom then ns.SetBoxBottom(ns.attached and used > 0 and bars[used] or nil) end
 end
 
 -- keep the numbers moving
