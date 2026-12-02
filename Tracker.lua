@@ -166,14 +166,16 @@ boxed:SetBackdrop({
 
 ---------------------------------------------------------------------------
 -- Attached under Siobi Minimap (2.3.0, Settings, Tracker: "Attach under Siobi Minimap", on by
--- default with it): the list sits flush under the minimap at its width, drawn in the minimap's own
--- border, the two sharing one line, square where they meet (Siobi Minimap squares its bottom
--- corners), so they read as one. Dragging it away in Edit Mode detaches it.
+-- default with it): the list sits flush under the minimap at its width, in the minimap's own border
+-- (the game's Game Menu border, Blizzard's Dialog nine-slice), as one frame: the minimap's bottom
+-- line is the divider, the list has no top line, and the sides run straight through. Dragging it
+-- away in Edit Mode detaches it.
 ---------------------------------------------------------------------------
 function ns.AttachTarget()
   if ns.db.attachMinimap == false or not (ns.SiobiLoaded and ns.SiobiLoaded()) or not ns.OwnLook() then return nil end
   local api = _G.SiobiMinimap
-  if type(api) ~= "table" or type(api.GetFrame) ~= "function" or type(api.Border) ~= "table" then return nil end
+  if type(api) ~= "table" or type(api.GetFrame) ~= "function" then return nil end
+  if type(api.GetBorder) ~= "function" and type(api.Border) ~= "table" then return nil end
   local f = api.GetFrame()
   if type(f) ~= "table" or not f.GetEffectiveScale then return nil end
   return f, api
@@ -186,13 +188,45 @@ local function AttachRatio(sf)
 end
 local BOX_L, BOX_T = PAD_LEFT + 3, PAD_TOP + 3     -- the bordered box reaches this far left / up past the list
 local BOX_W = PAD_LEFT + PAD_RIGHT + 6              -- ...and this much wider than it
-local attachPieces
+-- the minimap's border, as Siobi Minimap describes it: "dialog" (the Game Menu's) or "drawn"
+local function SiobiBorder(api)
+  local b = type(api.GetBorder) == "function" and api.GetBorder() or api.Border
+  if type(b) ~= "table" then return nil end
+  if not b.kind then b.kind = "drawn" end   -- (API 1)
+  return b
+end
+local attachPieces, attachNine
 local function AttachBorder(show, api, r)
   if not show then
     if attachPieces then for _, t in pairs(attachPieces) do t:Hide() end end
+    if attachNine then attachNine:Hide() end
     return
   end
-  local b = api.Border
+  local b = SiobiBorder(api)
+  if b and b.kind == "dialog" and NineSliceUtil and NineSliceUtil.ApplyLayoutByName then
+    if attachPieces then for _, t in pairs(attachPieces) do t:Hide() end end
+    if not attachNine then
+      attachNine = CreateFrame("Frame", "HereaboutsAttachedBorder", boxed)
+      if not pcall(NineSliceUtil.ApplyLayoutByName, attachNine, b.layout or "Dialog") or not attachNine.TopEdge then
+        attachNine:Hide(); attachNine = false
+      end
+    end
+    if attachNine then
+      local n, o = attachNine, b.outset or 12
+      n:SetScale(r)                       -- in the minimap's units, so the art matches it exactly
+      n:ClearAllPoints()
+      n:SetPoint("TOPLEFT", boxed, "TOPLEFT", -o, o)
+      n:SetPoint("BOTTOMRIGHT", boxed, "BOTTOMRIGHT", o, -o)
+      -- no top line or top corners (the minimap's bottom line is the divider); the sides run up
+      n.TopEdge:Hide(); n.TopLeftCorner:Hide(); n.TopRightCorner:Hide()
+      n.LeftEdge:ClearAllPoints(); n.LeftEdge:SetPoint("TOPLEFT", n, "TOPLEFT"); n.LeftEdge:SetPoint("BOTTOMLEFT", n.BottomLeftCorner, "TOPLEFT")
+      n.RightEdge:ClearAllPoints(); n.RightEdge:SetPoint("TOPRIGHT", n, "TOPRIGHT"); n.RightEdge:SetPoint("BOTTOMRIGHT", n.BottomRightCorner, "TOPRIGHT")
+      n:Show()
+      return
+    end
+  end
+  if attachNine then attachNine:Hide() end
+  if not b or not b.file then return end
   if not attachPieces then
     attachPieces = {}
     for _, key in ipairs({ "top", "left", "right", "bottom", "bl", "br" }) do
@@ -286,12 +320,12 @@ function ns.ApplyBackdrop()
   boxed:SetPoint("BOTTOMRIGHT", inner, "BOTTOMRIGHT", 3, -3)
   local sf, api = ns.AttachTarget()
   if sf then
-    -- attached: the minimap's own border round the dark background, no fade
+    -- attached: the minimap's own border (the Game Menu's) round the menu's dark background, no fade
     local r = AttachRatio(sf)
-    boxed:SetBackdrop({ bgFile = BLIZZ_BG, tile = true, tileSize = 16,
+    boxed:SetBackdrop({ bgFile = DIALOG_BG, tile = true, tileSize = 32,
       insets = { left = 2, right = 2, top = 2, bottom = 2 } })
     for _, t in ipairs(pieces) do t:Hide() end
-    boxed:SetBackdropColor(0, 0, 0, a)
+    boxed:SetBackdropColor(1, 1, 1, a)
     AttachBorder(true, api, r)
     boxed:Show()
     return
@@ -1294,9 +1328,12 @@ function ns.PlaceFrame()
   end
   ns.attached = sf ~= nil
   if sf then
-    -- the box's top on the minimap's bottom line (sharing it), its left on the minimap's left
+    -- the box's left on the minimap's left; its top on the minimap's bottom (the Game Menu border:
+    -- the minimap's bottom line is the divider) or on its bottom line (the drawn one: sharing it)
     local r = AttachRatio(sf)
-    frame:SetPoint("TOPLEFT", sf, "BOTTOMLEFT", BOX_L, api.Border.line * r - BOX_T)
+    local b = SiobiBorder(api)
+    local overlap = (b and b.kind == "drawn") and (b.line or 0) * r or 0
+    frame:SetPoint("TOPLEFT", sf, "BOTTOMLEFT", BOX_L, overlap - BOX_T)
   elseif p then
     local s = frame:GetScale()
     if p.v then
