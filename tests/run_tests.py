@@ -1205,6 +1205,10 @@ def _():
     bar.round[1].entry = { name = "X", window = function() opened = true; return w end }
     bar.round[1]._scripts.OnClick(bar.round[1])
     assert(opened and w._shown, "a click opens that addon's settings")
+    -- the button fills the row up to the round buttons (24 across), from 14 into the list's padding
+    local n = #names
+    assert(bar.roundSize == 24 and bar.habBtn._points[1] == "LEFT" and bar.habBtn._points[2] == -14, tostring(bar.habBtn._points[2]))
+    assert(bar.btnW == (235 + 14 - 2) - (n * 24 + (n - 1) * 4 + 8), tostring(bar.btnW))
     -- collapse: just the bar (its Hereabouts button), no sections, no session bars
     bar.habBtn._scripts.OnClick(bar.habBtn); MOCK.RunTimers()
     assert(NS.db.collapsed == true and NS.Collapsed())

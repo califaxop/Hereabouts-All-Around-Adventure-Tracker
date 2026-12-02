@@ -1139,7 +1139,9 @@ local function RoundButton(parent)
   return b
 end
 
-local BTN_W, BTN_H, ROUND, ROUND_GAP = 100, 22, 20, 3
+-- the row reaches 14 into the list's left padding (headings' art reaches 15); the round buttons
+-- 24 across (less only if many), the Hereabouts button filling the rest (at least 90)
+local BAR_L, BTN_H, BTN_MIN, ROUND, ROUND_GAP, BAR_GAP = 14, 22, 90, 24, 4, 8
 local function TopBar()
   local h = GetHeader()
   local collapsed = ns.db.collapsed and true or false
@@ -1160,8 +1162,16 @@ local function TopBar()
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     h.habBtn = b
   end
-  h.habBtn:SetSize(BTN_W, BTN_H)
-  h.habBtn:ClearAllPoints(); h.habBtn:SetPoint("LEFT", 2, 0)
+  -- our addons' settings: the round buttons' size first, the button fills what's left of the row
+  local list = SuiteEntries()
+  local n = #list
+  local rowW = WIDTH + BAR_L - 2                       -- from 14 into the padding to 2 short of the right
+  local size = ROUND
+  if n > 0 then size = math.max(14, math.min(ROUND, (rowW - BTN_MIN - BAR_GAP - (n - 1) * ROUND_GAP) / n)) end
+  local roundW = n > 0 and (n * size + (n - 1) * ROUND_GAP + BAR_GAP) or 0
+  h.habBtn:SetSize(rowW - roundW, BTN_H)
+  h.roundSize, h.btnW = size, rowW - roundW
+  h.habBtn:ClearAllPoints(); h.habBtn:SetPoint("LEFT", -BAR_L, 0)
   local function Toggle()
     ns.db.collapsed = not collapsed
     if GameTooltip:IsOwned(h.habBtn) then GameTooltip:Hide() end
@@ -1170,20 +1180,18 @@ local function TopBar()
   h.habBtn:SetScript("OnClick", Toggle)
   h.habBtn:Show()
   h:SetScript("OnClick", Toggle)
-  -- our addons' settings, right of the button, filling the room to the row's right end
+  -- ...right of the button, to the row's right end
   h.round = h.round or {}
-  local list = SuiteEntries()
-  local room = WIDTH - 2 - BTN_W - 8
-  local size = #list > 0 and math.min(ROUND, (room - (#list - 1) * ROUND_GAP) / #list) or ROUND
   for i, e in ipairs(list) do
     local b = h.round[i] or RoundButton(h)
     h.round[i] = b
     b.entry = e
     b:SetSize(size, size)
-    b.icon:SetSize(size * 0.72, size * 0.72)
+    b.icon:SetSize(size * 0.76, size * 0.76)
     b.icon:SetTexture(e.icon)
+    b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)   -- (the icon's own edge trimmed: sharper in the circle)
     b:ClearAllPoints()
-    b:SetPoint("RIGHT", h, "RIGHT", -2 - (#list - i) * (size + ROUND_GAP), 0)
+    b:SetPoint("RIGHT", h, "RIGHT", -2 - (n - i) * (size + ROUND_GAP), 0)
     b:Show()
   end
   for i = #list + 1, #h.round do h.round[i]:Hide() end
