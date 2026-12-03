@@ -1856,8 +1856,10 @@ SlashCmdList.XPPLANNER = function(msg)
       local inZone, why, source = ns.QuestInZone(q)
       local color, state = "|cff999999", "elsewhere"
       if inZone then color, state = "|cff60ff60", "here" elseif inZone == nil then color, state = "|cffffd200", "can't tell (listed)" end
-      print(format("  %s[%s] %s|r - %s: %s [%s] (quest %s)", color, tostring(q.level), q.title,
-        state, why, ns.LOCATION_CONFIDENCE[source] or tostring(source), tostring(q.questID)))
+      local leftOut = ns.MarkerLeftOut and ns.MarkerLeftOut(q.questID)
+      print(format("  %s[%s] %s|r - %s: %s [%s] (quest %s)%s", color, tostring(q.level), q.title,
+        state, why, ns.LOCATION_CONFIDENCE[source] or tostring(source), tostring(q.questID),
+        leftOut and (" |cff999999(on this zone's map, not counted: " .. leftOut .. ")|r") or ""))
     end
     return
   elseif cmd == "where" then

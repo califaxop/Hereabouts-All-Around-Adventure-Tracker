@@ -79,15 +79,52 @@ local function ZoneOrSmaller(mapID)
   return mapID
 end
 ns.ZoneOrSmaller = ZoneOrSmaller
+-- is map m the zone map `zone`, or a map inside it (its parents lead to it)?
+local function IsIn(m, zone)
+  for _ = 1, 8 do
+    if m == zone then return true end
+    local info = C_Map.GetMapInfo and Safe(C_Map.GetMapInfo, m)
+    m = type(info) == "table" and info.parentMapID or nil
+    if type(m) ~= "number" or m == 0 then return false end
+  end
+  return false
+end
+-- (2.3.2) A marker on this zone's map counts only if it's in this zone: a zone's map also shows the
+-- edges of its neighbours (Rivergladess shows part of the Burning Steppes), and the game lists the
+-- markers drawn there too (Krom'Grul's, there, was counted as here). The marker's own map
+-- (QuestPOIMapInfo.mapID) and the map at its position (C_Map.GetMapInfoAtPosition) both must be this
+-- zone or inside it; what can't be read doesn't count against it. Returns true, and what was seen.
+local function MarkerHere(poi, zone)
+  local own = poi.mapID
+  if type(own) == "number" and own ~= 0 and not IsIn(own, zone) then return false, "its marker is on map " .. own end
+  if C_Map.GetMapInfoAtPosition and type(poi.x) == "number" and type(poi.y) == "number" then
+    local info = Safe(C_Map.GetMapInfoAtPosition, zone, poi.x, poi.y)
+    local at = type(info) == "table" and info.mapID
+    if type(at) == "number" and at ~= 0 and not IsIn(at, zone) then
+      return false, "its marker lies in " .. tostring(info.name or ("map " .. at))
+    end
+  end
+  return true
+end
+ns.MarkerHere = MarkerHere
+local markerWhy = {}
 local function RefreshZone()
   zoneName = GetRealZoneText and GetRealZoneText() or nil
   onMap = {}
+  wipe(markerWhy)
   local mapID = ZoneOrSmaller(C_Map and C_Map.GetBestMapForUnit and Safe(C_Map.GetBestMapForUnit, "player"))
   local list = mapID and C_QuestLog.GetQuestsOnMap and Safe(C_QuestLog.GetQuestsOnMap, mapID)
   if type(list) == "table" then
-    for _, q in ipairs(list) do if q.questID then onMap[q.questID] = true end end
+    for _, q in ipairs(list) do
+      if q.questID then
+        local here, why = MarkerHere(q, mapID)
+        if here then onMap[q.questID] = true else markerWhy[q.questID] = why end
+      end
+    end
   end
 end
+-- (for /hab zone) a marker on this zone's map that was left out, and why
+ns.MarkerLeftOut = function(id) return markerWhy[id] end
 -- Is an active quest in your zone? (1.8.0) The evidence is gathered from every source, then decided
 -- by one rule (ns.LocationDecide), which says which source decided and how far it can be trusted
 -- (LOCATION_SOURCES.md):

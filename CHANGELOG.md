@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.2
+
+- We've fixed Active Quests' zone filter counting a quest as in your zone when its marker was only on a neighbouring zone's edge of your map (Krom'Grul, in the Burning Steppes, showed in Rivergladess). A quest marker on your zone's map now counts only if it's in your zone (the marker's own map
+  and the map at its position); `/hab zone` says when one was left out, and why.
+
 ## 2.3.1
 
 - We've pinned the Hereabouts bar (attached under Siobi Minimap) to the top of the list: its
