@@ -1196,6 +1196,11 @@ local BAR_L, BAR_GAP = 14, 8
 -- The bar's row is pinned at the list's top (2.3.1): a frame on the list itself, not in its scrolling
 -- part, which starts below it; so the buttons stay put while the quests scroll under them.
 local PIN_H, PIN_GAP = 25, 4
+-- (3.1.0) open, the line under the bar sits where the folded box's bottom border is (the box reaches
+-- FOLD_PAD under the row, then PAD_BOTTOM, then 3 to its edge, whose line is 2 inside), so the list
+-- starts just where the folded box ends instead of jumping up into the row
+local FOLD_PAD = 4
+local RULE_DROP = FOLD_PAD + PAD_BOTTOM + 3 - 2
 local pin
 local function Pin()
   if pin then return pin end
@@ -1231,8 +1236,8 @@ local function TopBar()
     h.rule:SetHeight(1)
     -- (3.1.0) as far in from the box's right edge as from its left: the box reaches PAD_LEFT past
     -- the list on the left but only PAD_RIGHT on the right
-    h.rule:SetPoint("BOTTOMLEFT", h, "BOTTOMLEFT", 2, 0)
-    h.rule:SetPoint("BOTTOMRIGHT", h, "BOTTOMRIGHT", -(PAD_LEFT + 2 - PAD_RIGHT), 0)
+    h.rule:SetPoint("BOTTOMLEFT", h, "BOTTOMLEFT", 2, -RULE_DROP)
+    h.rule:SetPoint("BOTTOMRIGHT", h, "BOTTOMRIGHT", -(PAD_LEFT + 2 - PAD_RIGHT), -RULE_DROP)
     local function tip(self)
       GameTooltip:SetOwner(self, "ANCHOR_LEFT")
       GameTooltip:SetText("Hereabouts", 1, 1, 1)
@@ -1349,7 +1354,7 @@ function ns.Render(s)
   local bar = ns.SiobiBar()
   ns.topBar = nil
   local barH = 0
-  if bar then TopBar(); barH = PIN_H + PIN_GAP elseif pin then pin:Hide() end
+  if bar then TopBar(); barH = PIN_H + RULE_DROP + PIN_GAP elseif pin then pin:Hide() end
   scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", -VIEW_L, VIEW_T - barH)   -- (the list scrolls below the bar)
 
   -- each section is a module (1.12.0): drawn in the order of the settings (Layout)
@@ -1566,7 +1571,7 @@ function ns.Render(s)
   -- Size: grow with the content up to the max height, then scroll (the pinned bar's row on top of it;
   -- folded: just that row)
   local viewH = math.min(y, (ns.db.maxHeight or 400) - barH)
-  if bar and ns.db.collapsed then viewH = 0; barH = PIN_H + 4 end
+  if bar and ns.db.collapsed then viewH = 0; barH = PIN_H + FOLD_PAD end
   frame:SetHeight(math.max(viewH + barH, 1))
   content:SetHeight(y + VIEW_T)
   maxScroll = math.max(0, y - viewH)
