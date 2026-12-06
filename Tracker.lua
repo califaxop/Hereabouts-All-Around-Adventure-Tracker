@@ -1528,20 +1528,13 @@ function ns.Render(s)
         if #current == 0 then sub[2] = { text = PR.NextLine(e.track, r) } end
         AddEntry(e.instance.name .. ": " .. e.track.name, nil, sub, function() ns.OpenProgression(e.instance.key) end,
           r.status == "prereq" and { dim = true } or nil)
-        -- (3.1.0 test 6) the quest itself, under it: in your log, like Active Quests (click opens it,
-        -- right-click: Focus Quest and the rest); not yet, where to pick it up (click: a waypoint)
+        -- (3.1.0 test 6) the quest itself, under it: in your log, its name only (its objectives are in
+        -- Active Quests; click opens it, right-click: Focus Quest and the rest; test 7); not yet,
+        -- where to pick it up (click: a waypoint)
         for _, q in ipairs(current) do
           local info = PR.Info(q.id)
           local qsub = {}
           if q.state == "log" then
-            if q.extra and q.extra.complete then
-              qsub[1] = { text = "Ready to turn in", color = { 0.3, 1, 0.3 } }
-            else
-              for _, o in ipairs(q.extra and q.extra.objectives or {}) do
-                if #qsub >= 3 then break end
-                if type(o) == "table" and type(o.text) == "string" and o.text ~= "" and not o.finished then qsub[#qsub + 1] = { text = o.text } end
-              end
-            end
             AddEntry(PR.Name(q.id), info and info.level, qsub, function(self, button) ActiveQuestClick(self, button, q.id) end,
               { focused = focus == q.id, done = q.extra and q.extra.complete, indent = 10 })
           else

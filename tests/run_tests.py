@@ -1862,7 +1862,7 @@ def _():
     """
 
 
-@test("progression (3.1.0 test 6): under each followed track, its quest: in your log (focusable, its objectives), or where to pick it up", saved=PROG_WORLD, pre=PROG_SETUP)
+@test("progression (3.1.0 test 6): under each followed track, its quest: in your log (focusable, no objectives), or where to pick it up", saved=PROG_WORLD, pre=PROG_SETUP)
 def _():
     """
     NS.db.hidden = false; NS.db.collapsedSections = {}
@@ -1872,10 +1872,11 @@ def _():
     C_QuestLog.GetQuestObjectives = function() return { { text = "Rend Blackhand's head: 0/1", finished = false } } end
     C_SuperTrack = { GetSuperTrackedQuestID = function() return 4974 end }
     NS.Refresh("full"); MOCK.RunTimers()
-    local quest, line
+    local quest
     for _, x in ipairs(NS._titles) do if x:IsShown() and x.text._text and x.text._text:find("For The Horde!", 1, true) then quest = x end end
-    for _, l in ipairs(NS._lines) do if l:IsShown() and l._text and l._text:find("Rend Blackhand's head: 0/1", 1, true) then line = l end end
-    assert(quest and line, "the quest and its objective under the track")
+    local n = 0
+    for _, l in ipairs(NS._lines) do if l:IsShown() and l._text and l._text:find("Rend Blackhand's head: 0/1", 1, true) then n = n + 1 end end
+    assert(quest and n == 1, "the quest under the track, its objective only in Active Quests (test 7): " .. n)
     assert(quest.baseColor and quest.baseColor[1] == NS._focusColor[1], "focused: the focus colour")
     -- not in your log yet: where to pick it up; a click puts a waypoint there
     MOCK.quests = {}
