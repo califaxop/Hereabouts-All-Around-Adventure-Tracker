@@ -59,6 +59,9 @@ MOCK.methods = {
   SetTexture = function(s, t) s._tex = t end,
   SetTexCoord = function(s, ...) s._coords = { ... } end,
   AddMaskTexture = function(s, m) s._mask = m end,
+  -- atlases the client has: MOCK.atlases (none by default)
+  SetAtlas = function(s, a) s._atlas = (MOCK.atlases and type(a) == "string" and MOCK.atlases[a:lower()]) and a or nil end,
+  GetAtlas = function(s) return s._atlas end,
   SetDesaturated = function(s, v) s._desat = v end,
 }
 MOCK.created = {}

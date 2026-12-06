@@ -1360,6 +1360,41 @@ def _():
     """
 
 
+@test("the damage meter's buttons (3.0.0 test 8): Zone / All in its session box, its minimize button for the +/-, its settings button",
+      saved="""MOCK.atlases = {}
+      for _, a in ipairs({ "ui-questtrackerbutton-collapse-all", "ui-questtrackerbutton-expand-all", "ui-questtrackerbutton-collapse-all-pressed",
+        "ui-questtrackerbutton-red-highlight", "common-dropdown-c-button", "common-dropdown-c-button-hover-1", "common-dropdown-c-button-pressed-1",
+        "common-dropdown-a-button-settings-shadowless", "common-dropdown-a-button-settings-hover-shadowless" }) do MOCK.atlases[a] = true end""")
+def _():
+    """
+    MOCK.quests = { { questID = 1, title = "Q", level = 20 } }
+    NS.db.showActive = true
+    NS.Refresh(); MOCK.RunTimers()
+    local bar = NS.topBar
+    assert(bar.fold.kind == "atlas" and bar.fold.icon._atlas == "ui-questtrackerbutton-collapse-all", tostring(bar.fold.icon._atlas))
+    assert(bar.gear.art == "settings" and bar.gear.icon._atlas == "common-dropdown-a-button-settings-shadowless")
+    assert(bar.labelW == (235 + 14 - 2) - (17 + 6) - (22 + 8), tostring(bar.labelW))
+    bar.gear._scripts.OnEnter(bar.gear)
+    assert(bar.gear.icon._atlas == "common-dropdown-a-button-settings-hover-shadowless", "lit on hover")
+    bar.gear._scripts.OnLeave(bar.gear)
+    local h
+    for _, x in ipairs(NS._headers) do if x._shown and x.zone.key == "activeZoneOnly" then h = x end end
+    assert(h and h.zone._shown and h.zone.box and h.zone.box._atlas == "common-dropdown-c-button", "Zone / All in the session box")
+    assert(h.zone._bg[4] == 0 and h.zone.text._color[2] == 0.82, "no drawn box; the gold word")
+    h.zone._scripts.OnEnter(h.zone); assert(h.zone.box._atlas == "common-dropdown-c-button-hover-1")
+    h.zone._scripts.OnMouseDown(h.zone); assert(h.zone.box._atlas == "common-dropdown-c-button-pressedhover-1" or h.zone.box._atlas == nil)
+    h.zone._scripts.OnMouseUp(h.zone); h.zone._scripts.OnLeave(h.zone)
+    assert(h.zone.box._atlas == "common-dropdown-c-button")
+    -- the heading's +/-: the minimize button; folded: the plus; held: pressed
+    assert(h.fold.kind == "atlas" and h.fold.icon._atlas == "ui-questtrackerbutton-collapse-all")
+    h.fold._scripts.OnMouseDown(h.fold); assert(h.fold.icon._atlas == "ui-questtrackerbutton-collapse-all-pressed")
+    h.fold._scripts.OnMouseUp(h.fold)
+    h.fold._scripts.OnClick(h.fold); MOCK.RunTimers()
+    assert(h.fold.icon._atlas == "ui-questtrackerbutton-expand-all", "folded: the plus")
+    NS.db.collapsedSections = {}
+    """
+
+
 @test("bronze frame (3.0.0): the player frame's border round a dark fill; levels in the game's difficulty colour, no dashes; FlareUI and EllesmereUI keep their own",
       saved="""C_Texture = { GetAtlasInfo = function(a) if a == "UI-HUD-UnitFrame-Player-PortraitOn" then
       return { file = 123, leftTexCoord = 0, rightTexCoord = 0.25, topTexCoord = 0, bottomTexCoord = 0.25 } end end }

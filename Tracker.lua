@@ -575,18 +575,27 @@ local function GetHeader()
       GameTooltip:AddLine(ns.db[self.key] and "Click to show all zones." or "Click to show only your current zone.", 0.8, 0.8, 0.8)
       GameTooltip:Show()
     end)
-    h.zone:SetScript("OnLeave", function(self) self.hover = false; self.Paint(); GameTooltip:Hide() end)
+    h.zone:SetScript("OnLeave", function(self) self.hover = false; self.down = false; self.Paint(); GameTooltip:Hide() end)
+    h.zone:SetScript("OnMouseDown", function(self) self.down = true; self.Paint() end)
+    h.zone:SetScript("OnMouseUp", function(self) self.down = false; self.Paint() end)
     h.zone.Paint = function()
       local z = h.zone
       local on = z.key and ns.db[z.key]
       z.text:SetText(on and "Zone" or "All")
       if framedLook then
-        -- (3.0.0 test 6) the bronze look: a button like the +/- beside it (its fill, rim, height and
-        -- gold), as wide as the word; (test 5's word alone didn't read as a button)
-        ns.UI.PaintTextButton(z, z.text, z.hover)
-        z:SetSize(math.max(26, math.ceil(z.text:GetStringWidth() or 22) + 10), 13)
+        -- (3.0.0 test 8) the bronze look: the damage meter's session box round the gold word (test 6:
+        -- the +/-'s drawn look, where the client lacks that art)
+        local w = math.ceil(z.text:GetStringWidth() or 22)
+        if ns.UI.PaintBox(z, z.text, z.hover, z.down) then
+          z:SetBackdropColor(0, 0, 0, 0); z:SetBackdropBorderColor(0, 0, 0, 0)
+          z:SetSize(math.max(28, w + 14), 14)
+        else
+          ns.UI.PaintTextButton(z, z.text, z.hover)
+          z:SetSize(math.max(26, w + 10), 13)
+        end
         return
       end
+      if z.box then z.box:Hide() end
       z:SetSize(34, 14)
       local rim, box = FLARE_BRONZE, FLARE_BOX
       if framedLook then rim, box = ns.UI.BRONZE, ns.UI.BRONZE_DEEP end
@@ -1246,7 +1255,7 @@ local function TopBar()
     h:SetScript("OnEnter", tip)
     h:SetScript("OnLeave", function() GameTooltip:Hide() end)
     h.fold.OnHover = function(self, on) if on then tip(self) else GameTooltip:Hide() end end
-    h.gear = ns.UI.GearButton(h, 16)
+    h.gear = ns.UI.GearButton(h, 16)   -- (22 with the damage meter's settings art)
     h.gear:SetPoint("RIGHT", h.fold, "LEFT", -6, 0)
     h.gear:SetScript("OnClick", function() GameTooltip:Hide(); if ns.OpenOptions then ns.OpenOptions() end end)
     h.gear:SetScript("OnEnter", function(self)
@@ -1272,7 +1281,8 @@ local function TopBar()
   -- one settings button (3.0.0 test 2: the round button per addon crowded the zone name out): the
   -- settings window, whose tabs are all our addons; the zone name takes the rest of the row
   local rowW = WIDTH + BAR_L - 2                       -- from 14 into the padding to 2 short of the right
-  local foldW, gearW = 13 + 6, 16 + BAR_GAP
+  local foldW = (h.fold.kind == "atlas" and 17 or 13) + 6
+  local gearW = (h.gear.art == "settings" and 22 or 16) + BAR_GAP
   h.labelW = rowW - foldW - gearW
   h.zoneText:ClearAllPoints()
   h.zoneText:SetPoint("LEFT", h, "LEFT", 4, 0)   -- (in line with the headings)

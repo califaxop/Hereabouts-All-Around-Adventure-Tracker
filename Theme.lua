@@ -107,7 +107,7 @@ end
 
 -- A small square button (the headings' +/-, the top bar's fold): a dark fill in a bronze rim, a
 -- bronze minus, the plus's upright shown while folded; brighter while the mouse is over it.
-function UI.FoldButton(parent, size)
+local function DrawnFold(parent, size)
   local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
   b:SetSize(size or 13, size or 13)
   b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
@@ -137,6 +137,69 @@ function UI.FoldButton(parent, size)
   return b
 end
 
+-- (3.0.0 test 8) The game's own buttons, as Forever's damage meter draws them (Blizzard_DamageMeter:
+-- its minimize button, its session box, its settings button), used live from the client's art; the
+-- drawn bronze ones above and below only where the client lacks it.
+UI.ATLAS = {
+  collapse = "ui-questtrackerbutton-collapse-all", expand = "ui-questtrackerbutton-expand-all",
+  foldHighlight = "ui-questtrackerbutton-red-highlight",
+  box = "common-dropdown-c-button", boxHover = "common-dropdown-c-button-hover-1",
+  boxPressed = "common-dropdown-c-button-pressed-1", boxPressedHover = "common-dropdown-c-button-pressedhover-1",
+  gear = "common-dropdown-a-button-settings-shadowless", gearHover = "common-dropdown-a-button-settings-hover-shadowless",
+  gearPressed = "common-dropdown-a-button-settings-pressed-shadowless",
+  gearPressedHover = "common-dropdown-a-button-settings-pressedhover-shadowless",
+}
+local function SetAtlasOK(tex, atlas)
+  return pcall(tex.SetAtlas, tex, atlas, false) and tex.GetAtlas and tex:GetAtlas() ~= nil
+end
+UI.SetAtlasOK = SetAtlasOK
+
+-- the headings' and the top bar's +/-: the damage meter's minimize button (red, a gold minus while
+-- open, a plus while folded; pressed art while held, the red glow on hover), 17 x 18 (its art 18 x 19)
+function UI.FoldButton(parent, size)
+  local b = CreateFrame("Button", nil, parent)
+  b.icon = b:CreateTexture(nil, "ARTWORK")
+  b.icon:SetAllPoints()
+  if not SetAtlasOK(b.icon, UI.ATLAS.collapse) then
+    b.icon:Hide(); b:Hide()
+    return DrawnFold(parent, size)
+  end
+  b.kind = "atlas"
+  b:SetSize(17, 18)
+  b.hi = b:CreateTexture(nil, "HIGHLIGHT")
+  b.hi:SetAllPoints()
+  SetAtlasOK(b.hi, UI.ATLAS.foldHighlight)
+  b.hi:SetBlendMode("ADD")
+  function b.Paint(open)
+    local a = open and UI.ATLAS.collapse or UI.ATLAS.expand
+    SetAtlasOK(b.icon, b.down and (a .. "-pressed") or a)
+  end
+  b.open = true
+  b:SetScript("OnEnter", function(self) self.hover = true; if self.OnHover then self.OnHover(self, true) end end)
+  b:SetScript("OnLeave", function(self) self.hover = false; self.down = false; self.Paint(self.open); if self.OnHover then self.OnHover(self, false) end end)
+  b:SetScript("OnMouseDown", function(self) self.down = true; self.Paint(self.open) end)
+  b:SetScript("OnMouseUp", function(self) self.down = false; self.Paint(self.open) end)
+  function b.SetOpen(open) b.open = open and true or false; b.Paint(b.open) end
+  b.Paint(true)
+  return b
+end
+
+-- Zone / All: the damage meter's session box (dark, bronze-rimmed, lighter on hover, pressed while
+-- held) round the gold word. The art reaches about 5 past its visible box, so it's laid 7 out of the
+-- button each way as Blizzard lays it (WowStyle2DropdownTemplate). False if the client lacks it.
+function UI.PaintBox(b, text, hover, down)
+  if not b.box then
+    b.box = b:CreateTexture(nil, "BACKGROUND")
+    b.box:SetPoint("TOPLEFT", -7, 7); b.box:SetPoint("BOTTOMRIGHT", 7, -7)
+  end
+  local A = UI.ATLAS
+  local a = (down and hover and A.boxPressedHover) or (down and A.boxPressed) or (hover and A.boxHover) or A.box
+  if not SetAtlasOK(b.box, a) then b.box:Hide(); return false end
+  b.box:Show()
+  text:SetTextColor(1, 0.82, 0)
+  return true
+end
+
 -- The game's colour for a quest of this level (red: far above you ... grey: low level), as a hex
 -- string; nil when the client can't tell (the caller keeps its own colour).
 function UI.LevelHex(level)
@@ -157,6 +220,19 @@ function UI.GearButton(parent, size)
   b:SetSize(size or 16, size or 16)
   b.icon = b:CreateTexture(nil, "ARTWORK")
   b.icon:SetAllPoints()
+  -- (test 8) the damage meter's settings button: a gold gear on a grey box, 22 across (its box 18)
+  if SetAtlasOK(b.icon, UI.ATLAS.gear) then
+    b.art = "settings"
+    b:SetSize(22, 22)
+    function b.Paint(hover)
+      local A = UI.ATLAS
+      SetAtlasOK(b.icon, (b.down and hover and A.gearPressedHover) or (b.down and A.gearPressed) or (hover and A.gearHover) or A.gear)
+    end
+    b:SetScript("OnMouseDown", function(self) self.down = true; self.Paint(true) end)
+    b:SetScript("OnMouseUp", function(self) self.down = false; self.Paint(self:IsMouseOver()) end)
+    b.Paint(false)
+    return b
+  end
   local G = UI.GEAR
   local file, L, R, T, Bt = AtlasBox(G.atlas)
   if file then
