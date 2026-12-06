@@ -146,24 +146,33 @@ function UI.LevelHex(level)
   return format("%02x%02x%02x", math.floor(c.r * 255 + 0.5), math.floor(c.g * 255 + 0.5), math.floor(c.b * 255 + 0.5))
 end
 
--- (3.0.0) The top bar's settings button: a gear (the game's "gear" art, else its old options
--- button) in the same bronze rim as the +/-.
+-- (3.0.0) The top bar's settings button: a gear alone, no box (test 6): the game's own cursor gear
+-- for things you can use (atlas "cursor_interact_48"), else its "gear" atlas, else its old options
+-- button; dim bronze, bright while the mouse is over it.
+UI.GEAR_ATLASES = { "cursor_interact_48", "gear" }
 function UI.GearButton(parent, size)
-  local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
-  b:SetSize(size or 15, size or 15)
-  b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+  local b = CreateFrame("Button", nil, parent)
+  b:SetSize(size or 16, size or 16)
   b.icon = b:CreateTexture(nil, "ARTWORK")
-  b.icon:SetPoint("CENTER")
-  b.icon:SetSize((size or 15) - 4, (size or 15) - 4)
-  if not (pcall(b.icon.SetAtlas, b.icon, "gear", false) and b.icon.GetAtlas and b.icon:GetAtlas()) then
-    b.icon:SetTexture("Interface\\Buttons\\UI-OptionsButton")
+  b.icon:SetAllPoints()
+  b.art = nil
+  for _, a in ipairs(UI.GEAR_ATLASES) do
+    if pcall(b.icon.SetAtlas, b.icon, a, false) and b.icon.GetAtlas and b.icon:GetAtlas() then b.art = a; break end
   end
+  if not b.art then b.icon:SetTexture("Interface\\Buttons\\UI-OptionsButton"); b.art = "texture" end
   function b.Paint(hover)
-    local c, d = UI.BRONZE, UI.BUTTON_BG
-    b:SetBackdropColor(d[1], d[2], d[3], hover and 1 or 0.85)
-    b:SetBackdropBorderColor(c[1], c[2], c[3], hover and 1 or 0.7)
-    b.icon:SetVertexColor(hover and 1 or 0.85, hover and 0.9 or 0.75, hover and 0.7 or 0.55)
+    if hover then b.icon:SetVertexColor(1, 1, 1) else b.icon:SetVertexColor(0.85, 0.78, 0.62) end
+    b.icon:SetAlpha(hover and 1 or 0.9)
   end
   b.Paint(false)
   return b
+end
+
+-- (3.0.0 test 6) A small text button in the +/-'s look (the headings' Zone / All): the same dark fill
+-- and bronze rim, the same height, the word in the +/-'s gold; brighter while the mouse is over it.
+function UI.PaintTextButton(b, text, hover)
+  local c, d = UI.BRONZE, UI.BUTTON_BG
+  b:SetBackdropColor(d[1], d[2], d[3], hover and 1 or 0.85)
+  b:SetBackdropBorderColor(c[1], c[2], c[3], hover and 1 or 0.7)
+  if hover then text:SetTextColor(1, 0.86, 0.5) else text:SetTextColor(1, 0.82, 0) end
 end

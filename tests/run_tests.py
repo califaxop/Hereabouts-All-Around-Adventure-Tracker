@@ -1027,10 +1027,10 @@ def _():
     NS.Refresh(); MOCK.RunTimers()
     local h = zoneHeader()
     assert(h and h.zone._shown and not h.zoneBtn._shown and h.fold._shown and not h.plus._shown, "the bronze frame: box and bronze +/-")
-    local want = NS.db.activeZoneOnly and NS.UI.BRONZE or NS.UI.COUNT
-    assert(h.zone._bg[4] == 0 and h.zone.text._color[1] == want[1], "test 5: the word alone (bronze for Zone, grey for All), no box")
+    -- test 6: a button like the +/- beside it: its dark fill, the gold word, 13 high
+    assert(h.zone._bg[1] == NS.UI.BUTTON_BG[1] and h.zone._bg[4] == 0.85 and h.zone.text._color[2] == 0.82, "the +/-'s look")
     h.zone._scripts.OnEnter(h.zone)
-    assert(h.zone.text._color[1] == NS.UI.ZONE[1], "bright on hover")
+    assert(h.zone._bg[4] == 1 and h.zone.text._color[2] == 0.86, "brighter on hover")
     h.zone._scripts.OnLeave(h.zone)
     assert(h.zone._points[2] == h.fold, "the box left of the +/-")
     NS.db.classicLook = true
@@ -1290,7 +1290,8 @@ def _():
     local plain = NS.HeaderCount()
     -- one settings button left of the +/- (test 2: no round button per addon, the zone gets the row)
     assert(bar.gear and bar.gear._points[2] == bar.fold and bar.round == nil, "one settings button")
-    assert(bar.labelW == (235 + 14 - 2) - (13 + 6) - (15 + 8), tostring(bar.labelW))
+    assert(bar.labelW == (235 + 14 - 2) - (13 + 6) - (16 + 8), tostring(bar.labelW))
+    assert(bar.gear.art ~= nil and bar.gear._backdrop == nil, "the gear alone, no box")
     bar.gear._scripts.OnClick(bar.gear)
     assert(XPPlannerOptionsWindow and XPPlannerOptionsWindow._shown, "it opens the settings (our addons as tabs)")
     XPPlannerOptionsWindow:Hide()

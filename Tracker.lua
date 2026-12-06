@@ -581,15 +581,13 @@ local function GetHeader()
       local on = z.key and ns.db[z.key]
       z.text:SetText(on and "Zone" or "All")
       if framedLook then
-        -- (3.0.0 test 5) the bronze look: no box, the word alone (the box read heavy beside the
-        -- headings): bronze while it narrows to your zone, grey like the counts for All, bright on hover
-        z:SetBackdropColor(0, 0, 0, 0); z:SetBackdropBorderColor(0, 0, 0, 0)
-        local c = z.hover and ns.UI.ZONE or (on and ns.UI.BRONZE or ns.UI.COUNT)
-        z.text:SetTextColor(c[1], c[2], c[3])
-        z:SetWidth(math.max(16, (z.text:GetStringWidth() or 24) + 4))
+        -- (3.0.0 test 6) the bronze look: a button like the +/- beside it (its fill, rim, height and
+        -- gold), as wide as the word; (test 5's word alone didn't read as a button)
+        ns.UI.PaintTextButton(z, z.text, z.hover)
+        z:SetSize(math.max(26, math.ceil(z.text:GetStringWidth() or 22) + 10), 13)
         return
       end
-      z:SetWidth(34)
+      z:SetSize(34, 14)
       local rim, box = FLARE_BRONZE, FLARE_BOX
       if framedLook then rim, box = ns.UI.BRONZE, ns.UI.BRONZE_DEEP end
       z:SetBackdropColor(box[1], box[2], box[3], on and (z.hover and 0.75 or 0.55) or (z.hover and 0.35 or 0.15))
@@ -1248,7 +1246,7 @@ local function TopBar()
     h:SetScript("OnEnter", tip)
     h:SetScript("OnLeave", function() GameTooltip:Hide() end)
     h.fold.OnHover = function(self, on) if on then tip(self) else GameTooltip:Hide() end end
-    h.gear = ns.UI.GearButton(h, 15)
+    h.gear = ns.UI.GearButton(h, 16)
     h.gear:SetPoint("RIGHT", h.fold, "LEFT", -6, 0)
     h.gear:SetScript("OnClick", function() GameTooltip:Hide(); if ns.OpenOptions then ns.OpenOptions() end end)
     h.gear:SetScript("OnEnter", function(self)
@@ -1274,7 +1272,7 @@ local function TopBar()
   -- one settings button (3.0.0 test 2: the round button per addon crowded the zone name out): the
   -- settings window, whose tabs are all our addons; the zone name takes the rest of the row
   local rowW = WIDTH + BAR_L - 2                       -- from 14 into the padding to 2 short of the right
-  local foldW, gearW = 13 + 6, 15 + BAR_GAP
+  local foldW, gearW = 13 + 6, 16 + BAR_GAP
   h.labelW = rowW - foldW - gearW
   h.zoneText:ClearAllPoints()
   h.zoneText:SetPoint("LEFT", h, "LEFT", 4, 0)   -- (in line with the headings)
