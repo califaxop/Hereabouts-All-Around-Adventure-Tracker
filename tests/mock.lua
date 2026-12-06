@@ -56,6 +56,9 @@ MOCK.methods = {
   SetFontObject = function(s, f) s._font = f end,
   SetBackdropColor = function(s, r, g, b, a) s._bg = { r, g, b, a } end,
   SetTextColor = function(s, r, g, b) s._color = { r, g, b } end,
+  SetTexture = function(s, t) s._tex = t end,
+  SetTexCoord = function(s, ...) s._coords = { ... } end,
+  AddMaskTexture = function(s, m) s._mask = m end,
   SetDesaturated = function(s, v) s._desat = v end,
 }
 MOCK.created = {}

@@ -1425,7 +1425,9 @@ function ns.Render(s)
   end
   DRAW.pickup = function()
     local pElse = ns.db.pickupZoneOnly and (s.pickupElsewhere or 0) or 0
-    if not SectionHidden("pickup") and (#s.pickup > 0 or pElse > 0) and Section("Quests Nearby", #s.pickup, "pickup", "pickupZoneOnly") then
+    if not SectionHidden("pickup") and (#s.pickup > 0 or pElse > 0) and Section("Quests Nearby", #s.pickup, "pickup") then
+      -- (3.0.0 test 7: no Zone / All on the heading: the section is the quests around you; Settings,
+      -- Quests Nearby still has "Only quests from my current zone")
       for _, q in ipairs(s.pickup) do
         local sub = {}
         if ns.db.showXP then

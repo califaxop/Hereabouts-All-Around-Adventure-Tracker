@@ -146,20 +146,35 @@ function UI.LevelHex(level)
   return format("%02x%02x%02x", math.floor(c.r * 255 + 0.5), math.floor(c.g * 255 + 0.5), math.floor(c.b * 255 + 0.5))
 end
 
--- (3.0.0) The top bar's settings button: a gear alone, no box (test 6): the game's own cursor gear
--- for things you can use (atlas "cursor_interact_48"), else its "gear" atlas, else its old options
--- button; dim bronze, bright while the mouse is over it.
-UI.GEAR_ATLASES = { "cursor_interact_48", "gear" }
+-- (3.0.0) The top bar's settings button: a gear alone, no box. The gear of the game's cursor for
+-- things you can use (atlas "cursor_interact_128"), cut to the gear: its art is the gear (21..121 of
+-- 128) with the cursor's pointer in the top left corner; a round mask takes the pointer's tip (test 7).
+-- Else the game's "gear" atlas, else its old options button. Dim bronze, bright on hover.
+UI.GEAR = { atlas = "cursor_interact_128", size = 128, x0 = 21, x1 = 122 }
+UI.GEAR_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 function UI.GearButton(parent, size)
   local b = CreateFrame("Button", nil, parent)
   b:SetSize(size or 16, size or 16)
   b.icon = b:CreateTexture(nil, "ARTWORK")
   b.icon:SetAllPoints()
-  b.art = nil
-  for _, a in ipairs(UI.GEAR_ATLASES) do
-    if pcall(b.icon.SetAtlas, b.icon, a, false) and b.icon.GetAtlas and b.icon:GetAtlas() then b.art = a; break end
+  local G = UI.GEAR
+  local file, L, R, T, Bt = AtlasBox(G.atlas)
+  if file then
+    local u0, u1 = G.x0 / G.size, G.x1 / G.size
+    b.icon:SetTexture(file)
+    b.icon:SetTexCoord(L + (R - L) * u0, L + (R - L) * u1, T + (Bt - T) * u0, T + (Bt - T) * u1)
+    b.art = "cursor"
+    local ok, m = pcall(b.CreateMaskTexture, b)
+    if ok and m and m.SetTexture then
+      m:SetAllPoints(b.icon)
+      m:SetTexture(UI.GEAR_MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+      if pcall(b.icon.AddMaskTexture, b.icon, m) then b.mask = m end
+    end
+  elseif pcall(b.icon.SetAtlas, b.icon, "gear", false) and b.icon.GetAtlas and b.icon:GetAtlas() then
+    b.art = "gear"
+  else
+    b.icon:SetTexture("Interface\\Buttons\\UI-OptionsButton"); b.art = "texture"
   end
-  if not b.art then b.icon:SetTexture("Interface\\Buttons\\UI-OptionsButton"); b.art = "texture" end
   function b.Paint(hover)
     if hover then b.icon:SetVertexColor(1, 1, 1) else b.icon:SetVertexColor(0.85, 0.78, 0.62) end
     b.icon:SetAlpha(hover and 1 or 0.9)

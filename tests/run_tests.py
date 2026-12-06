@@ -1339,6 +1339,27 @@ def _():
     """
 
 
+@test("settings gear (3.0.0 test 7): the game's interact cursor cut to its gear, a round mask over the pointer's tip; no Zone / All on Quests Nearby",
+      saved="""C_Texture = { GetAtlasInfo = function(a) if a == "cursor_interact_128" then
+      return { file = 4891904, leftTexCoord = 131 / 512, rightTexCoord = 259 / 512, topTexCoord = 1 / 256, bottomTexCoord = 129 / 256 } end end }""")
+def _():
+    """
+    NS.Refresh(); MOCK.RunTimers()
+    local g = NS.topBar.gear
+    assert(g.art == "cursor" and g.icon._tex == 4891904, tostring(g.art))
+    local c = g.icon._coords
+    assert(math.abs(c[1] - (131 + 21) / 512) < 1e-9 and math.abs(c[2] - (131 + 122) / 512) < 1e-9, "x: the gear's 21..122")
+    assert(math.abs(c[3] - (1 + 21) / 256) < 1e-9 and math.abs(c[4] - (1 + 122) / 256) < 1e-9, "y: the same")
+    assert(g.mask and g.icon._mask == g.mask, "the round mask")
+    -- Quests Nearby: the heading has no Zone / All
+    for _, h in ipairs(NS._headers) do
+      if h._shown and h.text._text and h.text._text:find("Quests Nearby", 1, true) then
+        assert(not h.zone._shown and not h.zoneBtn._shown, "no Zone / All on Quests Nearby")
+      end
+    end
+    """
+
+
 @test("bronze frame (3.0.0): the player frame's border round a dark fill; levels in the game's difficulty colour, no dashes; FlareUI and EllesmereUI keep their own",
       saved="""C_Texture = { GetAtlasInfo = function(a) if a == "UI-HUD-UnitFrame-Player-PortraitOn" then
       return { file = 123, leftTexCoord = 0, rightTexCoord = 0.25, topTexCoord = 0, bottomTexCoord = 0.25 } end end }
