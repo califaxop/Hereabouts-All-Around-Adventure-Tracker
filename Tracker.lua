@@ -1502,7 +1502,8 @@ function ns.Render(s)
         AddEntry(d.name, nil, sub, function()
           -- (3.1.0) and where each part comes from
           ns.Print(format("%s: %s (levels %d-%d, the game's group finder; entrance %s)", d.name, d.zone or "?", d.min, d.max,
-            d.zoneSource == "client" and "from the game's tables" or d.zoneSource == "unverified" and "unverified" or "not known yet"))
+            d.zoneSource == "seen" and "seen when you went in" or d.zoneSource == "client" and "from the game's tables"
+              or d.zoneSource == "unverified" and "unverified" or "not known yet"))
         end, d.soon and { dim = true } or nil)
       end
     end

@@ -44,7 +44,15 @@ for _, d in ipairs(ns.CLIENT and ns.CLIENT.dungeons or {}) do
   if d.area then headings[#headings + 1] = d.area end
   for _, h in ipairs(QUEST_HEADINGS[base] or {}) do headings[#headings + 1] = h end
   ns.DUNGEONS[#ns.DUNGEONS + 1] = { name = d.name, zone = zone, zoneSource = src, min = d.min, max = d.max,
-    ids = d.ids, headings = headings }
+    ids = d.ids, headings = headings, instance = d.instance }
+end
+
+-- (3.1.0 test 4) its entrance's zone, and where that comes from: seen in game (you walked in from
+-- there: Data.lua) first, then the client tables, then the typed-in list (unverified)
+function ns.DungeonZone(d)
+  local seen = ns.Data and ns.Data.SeenEntrance(d)
+  if seen then return seen, "seen" end
+  return d.zone, d.zoneSource
 end
 
 -- Is it in the game's group finder right now? (C_LFGList's available activities: the tables also

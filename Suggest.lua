@@ -450,16 +450,17 @@ function ns.BuildSuggestions(logQuests)
     for _, q in ipairs(quests) do if q.zone then headers[q.zone] = (headers[q.zone] or 0) + 1 end end
     for _, dg in ipairs(ns.DUNGEONS) do
       if ns.DungeonAvailable(dg) ~= false then -- (3.1.0) not one the game's group finder doesn't offer
-        local inZone = dg.zone ~= nil and (dg.zone == hereZone or dg.zone == here)
+        local zone, zoneSource = ns.DungeonZone(dg)
+        local inZone = zone ~= nil and (zone == hereZone or zone == here)
         if me >= dg.min and me <= dg.max then -- from its minimum level to the top of its range
           if inZone or not db.dungeonZoneOnly then
             -- (a copy: Dungeons.lua's list is data and stays as it is)
-            d[#d + 1] = { name = dg.name, zone = dg.zone, zoneSource = dg.zoneSource, min = dg.min, max = dg.max, quests = ns.DungeonQuests(dg.headings or dg.name, headers) }
+            d[#d + 1] = { name = dg.name, zone = zone, zoneSource = zoneSource, min = dg.min, max = dg.max, quests = ns.DungeonQuests(dg.headings or dg.name, headers) }
           else result.dungeonsElsewhere = (result.dungeonsElsewhere or 0) + 1 end
         elseif inZone and me < dg.min and dg.min - me <= SOON then
           -- (3.0.0) one in your zone you're not level for yet: shown too (dimmed, after the rest), not
           -- "none in this zone"
-          d[#d + 1] = { name = dg.name, zone = dg.zone, zoneSource = dg.zoneSource, min = dg.min, max = dg.max, soon = dg.min - me,
+          d[#d + 1] = { name = dg.name, zone = zone, zoneSource = zoneSource, min = dg.min, max = dg.max, soon = dg.min - me,
             quests = ns.DungeonQuests(dg.headings or dg.name, headers) }
         end
       end

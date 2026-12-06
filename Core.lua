@@ -152,9 +152,11 @@ ns.Copy = Copy
 
 function ns.ResetDB()
   -- "Reset to defaults" keeps where the list is, the quests you've ignored and your saved layouts
-  local pos, ignored, layouts = HereaboutsDB.pos, HereaboutsDB.ignoredQuests, HereaboutsDB.layouts
+  -- (3.1.0) and what's been seen in game (data, not a setting)
+  local pos, ignored, layouts, seen = HereaboutsDB.pos, HereaboutsDB.ignoredQuests, HereaboutsDB.layouts, HereaboutsDB.seen
   wipe(HereaboutsDB)
   ns.LoadDB()
+  HereaboutsDB.seen = seen
   HereaboutsDB.pos = pos
   HereaboutsDB.ignoredQuests = ignored or {}
   HereaboutsDB.layouts = layouts

@@ -52,6 +52,13 @@ Not in the client tables: quest names, givers, turn-in NPCs, objectives' places 
 and the entrance zone of 21 dungeons (those are typed into `Dungeons.lua`, marked unverified). Those
 have to come from the game in play (`seen`).
 
+## Seen in game
+
+- A dungeon's entrance zone: noted when you walk in (the zone you were in just before the loading
+  screen, `PLAYER_LEAVING_WORLD`; the instance from `GetInstanceInfo`), never after a summon. Kept in
+  `HereaboutsDB.seen.entrances` with the build, and used first (before the tables and the typed-in
+  list). `/hab data` lists where one differs from what the tables or the list say.
+
 ## Checked in game (3.1.0 test builds)
 
 - `GetLFGDungeonInfo`: one level per dungeon (min = max = recommended), the same as `ContentTuning`.

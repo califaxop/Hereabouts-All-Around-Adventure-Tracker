@@ -764,7 +764,7 @@ def _():
     assert(o["The Shaper's Terrace"] and o["Stratholme"] and not o["Demon Fall Canyon"] and not o["Scholomance"])
     local text = table.concat(NS.Data.Report(), " | ")
     assert(text:find("2 offered by the game", 1, true), text)
-    assert(text:find("entrances: 2 from the game's tables, 0 unverified, 0 not known", 1, true), text)
+    assert(text:find("entrances: 0 seen in game, 2 from the game's tables, 0 unverified, 0 not known", 1, true), text)
     C_LFGList = nil; NS.ResetDungeonAvailable()
     text = table.concat(NS.Data.Report(), " | ")
     assert(text:find("can't say which it offers", 1, true) and text:find("not known: Karazhan Crypts", 1, true), text)
@@ -783,6 +783,52 @@ def _():
     GameTooltip:Show()
     assert(#out == 3, "once")
     GameTooltipTextLeft1, GameTooltipTextLeft2, debugstack = nil, nil, nil
+    """
+
+
+@test("data (3.1.0 test 4): a dungeon's entrance zone, seen when you walk in; not after a summon; kept through a reset; first in line")
+def _():
+    """
+    local by = {}
+    for _, d in ipairs(NS.DUNGEONS) do by[d.name] = d end
+    local wc = by["Wailing Caverns"]
+    assert(NS.DungeonZone(wc) == "The Barrens" and select(2, NS.DungeonZone(wc)) == "unverified")
+    -- outdoors in a zone, then into Wailing Caverns (Map 43)
+    local maps = { [1] = { name = "Northern Barrens", mapType = 3, parentMapID = 1414 }, [1414] = { name = "Kalimdor", mapType = 2 } }
+    local getBest, getInfo, inInst = C_Map.GetBestMapForUnit, C_Map.GetMapInfo, IsInInstance
+    C_Map.GetBestMapForUnit = function() return 1 end
+    C_Map.GetMapInfo = function(m) return maps[m] end
+    IsInInstance = function() return false end
+    MOCK.Fire("PLAYER_LEAVING_WORLD")
+    IsInInstance = function() return true end
+    GetInstanceInfo = function() return "Wailing Caverns", "party", 1, "", 5, 0, false, 43 end
+    MOCK.Fire("PLAYER_ENTERING_WORLD", false, false)
+    assert(HereaboutsDB.seen.entrances[43].zone == "Northern Barrens")
+    local z, src = NS.DungeonZone(wc)
+    assert(z == "Northern Barrens" and src == "seen")
+    local text = table.concat(NS.Data.Report(), " | ")
+    assert(text:find("1 seen in game", 1, true) and text:find("differs: Wailing Caverns: seen Northern Barrens, unverified The Barrens", 1, true), text)
+    -- kept through "Reset to defaults"
+    NS.ResetDB()
+    assert(NS.DungeonZone(wc) == "Northern Barrens")
+    -- a summon: not noted (you weren't at the entrance)
+    HereaboutsDB.seen.entrances[43] = nil
+    IsInInstance = function() return false end
+    MOCK.Fire("CONFIRM_SUMMON")
+    MOCK.Fire("PLAYER_LEAVING_WORLD")
+    IsInInstance = function() return true end
+    MOCK.Fire("PLAYER_ENTERING_WORLD", false, false)
+    assert(HereaboutsDB.seen.entrances[43] == nil, "after a summon")
+    -- from a continent (no zone) or from another instance: not noted either
+    MOCK.now = MOCK.now + 600
+    C_Map.GetBestMapForUnit = function() return 1414 end
+    IsInInstance = function() return false end
+    MOCK.Fire("PLAYER_LEAVING_WORLD")
+    IsInInstance = function() return true end
+    MOCK.Fire("PLAYER_ENTERING_WORLD", false, false)
+    assert(HereaboutsDB.seen.entrances[43] == nil, "no zone")
+    C_Map.GetBestMapForUnit, C_Map.GetMapInfo, IsInInstance, GetInstanceInfo = getBest, getInfo, inInst, nil
+    assert(next(NS.errors) == nil, "no errors")
     """
 
 
