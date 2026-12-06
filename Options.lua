@@ -381,20 +381,6 @@ local function PageTracker(p)
 
   R:Section("Look")
   -- (the look follows EllesmereUI / FlareUI on its own when they're installed)
-  -- 3.0.0: the bronze frame (the look shared with Siobi Minimap) by default; the earlier look on request
-  local look = R:Check("Classic look", Setting("classicLook", function() Restyle(); ns.Refresh() end),
-    "The earlier look instead of the bronze one: the tooltip border (or soft edges), red buttons, [level] and dashes. Under Siobi Minimap the list keeps the minimap's frame. FlareUI and EllesmereUI draw their own.")
-  local rl = look.Refresh
-  look.Refresh = function() rl(); look.SetActive(ns.OwnLook()) end
-  local function Classic() return ns.OwnLook() and ns.db.classicLook end
-  local border = R:Check("Border", Setting("showBorder", Restyle), "With the classic look: a border around the list (off: soft edges). Under Siobi Minimap it has the minimap's.", true)
-  local r = border.Refresh
-  border.Refresh = function() r(); border.SetActive(Classic() and not ns.attached) end
-  -- the earlier section headings (the quest tracker's header art), for those who prefer them
-  local classic = R:Check("Classic section headings", Setting("classicHeaders", function() ns.Refresh() end),
-    "With the classic look: the quest tracker's own heading art for each section.", true)
-  local rc = classic.Refresh
-  classic.Refresh = function() rc(); classic.SetActive(Classic()) end
   R:Slider("Scale", 0.6, 1.5, 0.01, Setting("scale", function() ns.PlaceFrame() end), pct)
   R:Slider("Background opacity", 0, 1, 0.01, Setting("bgAlpha", function() ns.ApplyBackdrop() end), pct)
   R:Slider("Width", 180, 400, 1, Setting("width", function() ns.Refresh() end), function(v) return v .. " px" end, "How wide the list is.")

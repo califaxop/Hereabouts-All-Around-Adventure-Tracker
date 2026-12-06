@@ -24,7 +24,6 @@ ns.DEFAULTS = {
   showNextLevel = true, -- also list spells coming at your next level (dimmed)
   collapsed   = false,  -- with Siobi Minimap's bar: the whole list folded to just the bar
   siobiBar    = true,   -- the top bar (3.0.0: zone, fold, our addons) in the bronze frame; before 3.0.0 only under Siobi Minimap
-  classicLook = false,  -- 3.0.0: the earlier look (the tooltip border, or soft edges) instead of the bronze frame
   attachMinimap = true, -- with Siobi Minimap: attached flush under it, at its width, in its border
   locked      = true,   -- can't be dragged until unlocked (Edit Mode moves it either way)
   snapFrames  = true,   -- dragging snaps to the minimap, the screen and Blizzard's frames (EditMode.lua)
@@ -32,8 +31,6 @@ ns.DEFAULTS = {
   replaceTracker = false, -- hide Blizzard's quest tracker and take its place
   scale       = 1.0,
   bgAlpha     = 0.5,    -- backdrop opacity behind the list (0 = none)
-  showBorder  = true,   -- tooltip-style border; off = soft faded edges instead
-  classicHeaders = false, -- section headings: the quest tracker's header art (the earlier look) instead of the clean line
   maxHeight   = 400,    -- px; taller content scrolls
   width       = 235,    -- the list's width (2.3.0: Settings, Look, and Edit Mode's panel)
   showActive  = true,   -- "Active Quests" section
@@ -186,6 +183,8 @@ function ns.LoadDB()
   end
   -- 2.1.0: the border colour setting is gone (each style draws its own border)
   HereaboutsDB.borderColor, HereaboutsDB.borderVersion = nil, nil
+  -- 3.0.0: one look of our own (the bronze frame): the classic look and its border and headings are gone
+  HereaboutsDB.classicLook, HereaboutsDB.showBorder, HereaboutsDB.classicHeaders = nil, nil, nil
   HereaboutsDB.ignoredQuests = HereaboutsDB.ignoredQuests or {}
   -- 2.0.0: the session's separate stats folded into its XP and gold bars (here and in saved layouts)
   ns.Session.FoldStats(HereaboutsDB.sessionStats)

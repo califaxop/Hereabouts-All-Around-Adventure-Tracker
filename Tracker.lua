@@ -313,12 +313,10 @@ if type(MinimapCluster) == "table" and type(MinimapCluster.SetEditModeScale) == 
   end)
 end
 
--- The bronze look (3.0.0, Theme.lua): the default with our own look. "Classic look" (Settings,
--- Tracker): the earlier look (the tooltip border or soft edges, the red buttons, [level] and dashes);
--- attached under Siobi Minimap, the list keeps the minimap's frame either way.
+-- The bronze look (3.0.0, Theme.lua): our own look (FlareUI and EllesmereUI draw theirs). (3.0.0
+-- test 9: the classic look is gone: the bronze one is Forever's and Classic's both.)
 function ns.Framed()
-  if not ns.db or not ns.OwnLook() then return false end
-  return not ns.db.classicLook
+  return ns.db ~= nil and ns.OwnLook() and true or false
 end
 
 local function ApplyStyle()
@@ -361,7 +359,6 @@ end
 function ns.ApplyBackdrop()
   ApplyStyle()
   local a = ns.db.bgAlpha or 0
-  local border = ns.db.showBorder
   local S = ns.UsingEUI()
   if S then
     -- EllesmereUI: its flat panel colour, a thin grey border
@@ -375,7 +372,7 @@ function ns.ApplyBackdrop()
     local okP, r, g, b = pcall(S.GetPanelColor)
     if not (okP and r) then r, g, b = 0.07, 0.07, 0.08 end
     boxed:SetBackdropColor(r, g, b, a)
-    boxed:SetBackdropBorderColor(0.28, 0.28, 0.28, border and 1 or 0)
+    boxed:SetBackdropBorderColor(0.28, 0.28, 0.28, 1)
     boxed:Show()
     return
   end
@@ -411,30 +408,13 @@ function ns.ApplyBackdrop()
     return
   end
   AttachBorder(false)
-  if framedLook then
-    -- (3.0.0) the bronze frame: the player frame's border round the Game Menu's dark background (as
-    -- under the minimap), no fade
-    boxed:SetBackdrop({ bgFile = DIALOG_BG, tile = true, tileSize = 32, insets = { left = 1, right = 1, top = 1, bottom = 1 } })
-    for _, t in ipairs(pieces) do t:Hide() end
-    boxed:SetBackdropColor(1, 1, 1, a)
-    OwnBorder(true)
-    boxed:Show()
-    return
-  end
-  OwnBorder(false)
-  boxed:SetBackdrop({ bgFile = BLIZZ_BG, edgeFile = BLIZZ_EDGE, tile = true, tileSize = 16, edgeSize = 16,
-    insets = { left = 4, right = 4, top = 4, bottom = 4 } })
-  -- soft fade only when there's no border
-  for _, t in ipairs(pieces) do
-    t:SetVertexColor(0, 0, 0, a)
-    t:SetShown(a > 0 and not border)
-  end
-  boxed:SetShown(border)
-  if border then
-    boxed:SetBackdropColor(0, 0, 0, a)
-    local c = ns.BLIZZ_BORDER_COLOR
-    boxed:SetBackdropBorderColor(c[1], c[2], c[3], 1)
-  end
+  -- (3.0.0) the bronze frame: the player frame's border round the Game Menu's dark background (as
+  -- under the minimap), no fade
+  boxed:SetBackdrop({ bgFile = DIALOG_BG, tile = true, tileSize = 32, insets = { left = 1, right = 1, top = 1, bottom = 1 } })
+  for _, t in ipairs(pieces) do t:Hide() end
+  boxed:SetBackdropColor(1, 1, 1, a)
+  OwnBorder(true)
+  boxed:Show()
 end
 
 -- The tracker's look, for the session bars under it: which style, its accent, the line font and
@@ -553,9 +533,9 @@ local function GetHeader()
     h.text:SetTextColor(1, 0.82, 0)
     h.toggle = h:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     h.toggle:SetPoint("RIGHT", -4, 0)
-    -- "Zone" / "All": the section's current-zone filter, one click away. Three looks, one per style:
-    -- FlareUI's small bronze box (h.zone), the game's red button (h.zoneBtn: Blizzard's headings,
-    -- clean or classic) and EllesmereUI's flat button (h.euiBtn, made the first time it's needed)
+    -- "Zone" / "All": the section's current-zone filter, one click away: h.zone (the damage meter's
+    -- box in the bronze look, FlareUI's small bronze box with FlareUI) or EllesmereUI's flat button
+    -- (h.euiBtn, made the first time it's needed). (3.0.0 test 9: the classic look's red button is gone.)
     h.zone = CreateFrame("Button", nil, h, "BackdropTemplate")
     h.zone:SetSize(34, 14); h.zone:SetPoint("RIGHT", h.toggle, "LEFT", -8, 0)
     h.zone:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
@@ -619,8 +599,6 @@ local function GetHeader()
     h.plus:SetSize(14, 14); h.plus:SetPoint("RIGHT", -2, 0)
     h.plusHi = h:CreateTexture(nil, "HIGHLIGHT")
     h.plusHi:SetAllPoints(h.plus); h.plusHi:SetBlendMode("ADD")
-    -- ...and the game's standard red button for Zone / All, so it reads as a button
-    h.zoneBtn = ZoneButton(h)
     -- the bronze frame (3.0.0): a small bronze +/- instead (Theme.lua), lit with the heading
     h.fold = ns.UI.FoldButton(h, 13)
     h.fold:SetPoint("RIGHT", -2, 0)
@@ -651,7 +629,7 @@ local function GetHeader()
   h.text:ClearAllPoints(); h.text:SetPoint("LEFT", 4, 0); h.text:Show()
   local flare = ns.UsingFlare()
   local framed = framedLook
-  local clean = not flare and (framed or not ns.db.classicHeaders)
+  local clean = not flare
   h.bg:SetShown(not flare and not clean)
   h.divider:SetShown(flare)
   h.line:SetShown(clean)
@@ -1256,7 +1234,7 @@ local function TopBar()
     h:SetScript("OnLeave", function() GameTooltip:Hide() end)
     h.fold.OnHover = function(self, on) if on then tip(self) else GameTooltip:Hide() end end
     h.gear = ns.UI.GearButton(h, 16)   -- (22 with the damage meter's settings art)
-    h.gear:SetPoint("RIGHT", h.fold, "LEFT", -6, 0)
+    h.gear:SetPoint("RIGHT", h.fold, "LEFT", -6, h.gear.yNudge or 0)
     h.gear:SetScript("OnClick", function() GameTooltip:Hide(); if ns.OpenOptions then ns.OpenOptions() end end)
     h.gear:SetScript("OnEnter", function(self)
       self.Paint(true)
@@ -1316,11 +1294,12 @@ local function Section(name, count, key, zoneKey)
     h.euiBtn = ZoneButton(h)
     pcall(eui.Button, h.euiBtn); pcall(eui.StateButtonLabel, h.euiBtn); pcall(eui.Font, h.euiBtn:GetFontString())
   end
-  local z = (eui and h.euiBtn) or ((ns.UsingFlare() or framedLook) and h.zone) or h.zoneBtn
+  local z = (eui and h.euiBtn) or h.zone
   -- (the small bronze box: left of the bronze +/- in the bronze frame, of FlareUI's +/- text otherwise)
   h.zone:ClearAllPoints()
   if framedLook then h.zone:SetPoint("RIGHT", h.fold, "LEFT", -6, 0) else h.zone:SetPoint("RIGHT", h.toggle, "LEFT", -8, 0) end
-  for _, b in ipairs({ h.zone, h.zoneBtn, h.euiBtn }) do if b ~= z then b:Hide() end end
+  if h.zone ~= z then h.zone:Hide() end
+  if h.euiBtn and h.euiBtn ~= z then h.euiBtn:Hide() end
   z.key = zoneKey
   z:SetShown(zoneKey ~= nil)
   if zoneKey then z.Paint() end
@@ -1516,11 +1495,13 @@ function ns.Render(s)
     local dElse = ns.db.dungeonZoneOnly and (s.dungeonsElsewhere or 0) or 0
     if not SectionHidden("dungeons") and (#s.dungeons > 0 or dElse > 0) and Section("Dungeons", #s.dungeons, "dungeons", "dungeonZoneOnly") then
       for _, d in ipairs(s.dungeons) do
-        local sub = { { text = format("Levels %d-%d", d.min, d.max) }, { text = d.zone } }
+        local lv = format("Levels %d-%d", d.min, d.max)
+        if d.soon then lv = lv .. format(" (%d level%s to go)", d.soon, d.soon == 1 and "" or "s") end
+        local sub = { { text = lv }, { text = d.zone } }
         if (d.quests or 0) > 0 then sub[#sub + 1] = { text = format("%d of your quests", d.quests), color = { 0.4, 0.8, 1 } } end
         AddEntry(d.name, nil, sub, function()
           ns.Print(d.name .. ": " .. d.zone .. format(" (levels %d-%d)", d.min, d.max))
-        end)
+        end, d.soon and { dim = true } or nil)
       end
     end
     if not SectionHidden("dungeons") and #s.dungeons == 0 and dElse > 0 and not (ns.db.collapsedSections and ns.db.collapsedSections.dungeons) then

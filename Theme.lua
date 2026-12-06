@@ -224,6 +224,9 @@ function UI.GearButton(parent, size)
   if SetAtlasOK(b.icon, UI.ATLAS.gear) then
     b.art = "settings"
     b:SetSize(22, 22)
+    -- (test 9) its box sits high in its art (rows 2..46 of 54): in game it stood 2.5 above the +/-
+    -- beside it; this much lower lines the two up
+    b.yNudge = -2.5
     function b.Paint(hover)
       local A = UI.ATLAS
       SetAtlasOK(b.icon, (b.down and hover and A.gearPressedHover) or (b.down and A.gearPressed) or (hover and A.gearHover) or A.gear)

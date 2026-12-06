@@ -41,5 +41,6 @@ ns.DUNGEONS = {
   forever("Krol'dok Stronghold",       "Riverglades",      40),
   forever("Alcaz Prison",              "Dustwallow Marsh", 48),   -- (Alcaz Island)
   forever("Blackmaw Hold",             "Azshara",          55),
-  forever("The Shaper's Terrace",      "Un'Goro Crater",   60),
+  -- (3.0.0) the game's map shows 58-60 (seen in game): its table level (60) is its top here, not its minimum
+  { name = "The Shaper's Terrace", zone = "Un'Goro Crater", min = 58, max = 60, forever = true },
 }

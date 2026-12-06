@@ -708,6 +708,29 @@ def _():
     """
 
 
+@test("dungeons (3.0.0): one in your zone you're not level for yet shows, dimmed, after the rest; not 'none in this zone'")
+def _():
+    """
+    NS.db.sortByLevel = false; NS.db.maxDungeons = 3; NS.db.showDungeons = true; NS.db.dungeonZoneOnly = true
+    local zone = GetRealZoneText
+    GetRealZoneText = function() return "Un'Goro Crater" end
+    MOCK.level = 54
+    local s = NS.BuildSuggestions({})
+    assert(#s.dungeons == 1 and s.dungeons[1].name == "The Shaper's Terrace" and s.dungeons[1].soon == 4, tostring(s.dungeons[1] and s.dungeons[1].name))
+    MOCK.level = 45   -- (more than 10 levels before it: not yet)
+    s = NS.BuildSuggestions({})
+    assert(#s.dungeons == 0)
+    MOCK.level = 58
+    s = NS.BuildSuggestions({})
+    assert(s.dungeons[1].name == "The Shaper's Terrace" and s.dungeons[1].soon == nil, "in range: as before")
+    -- not zone-only: the ones you're level for come first
+    NS.db.dungeonZoneOnly = false; MOCK.level = 55
+    s = NS.BuildSuggestions({})
+    assert(s.dungeons[1].soon == nil and s.dungeons[#s.dungeons].name == "The Shaper's Terrace" or #s.dungeons == 3)
+    GetRealZoneText = zone
+    """
+
+
 @test("changelogs: the last tab opens one window with each addon's latest 2 versions, in our words")
 def _():
     """
@@ -789,7 +812,9 @@ def _():
       local d = by[n]
       assert(d and d.forever and d.zone == v[1] and d.min == v[2] and d.max == v[3], n)
     end
-    for _, n in ipairs({ "Ruins of Lordaeron", "Excavation Site: Wetlands", "Krol'dok Stronghold", "Blackmaw Hold", "The Shaper's Terrace" }) do
+    -- (3.0.0) seen on the game's map: 58-60
+    assert(by["The Shaper's Terrace"].zone == "Un'Goro Crater" and by["The Shaper's Terrace"].min == 58 and by["The Shaper's Terrace"].max == 60)
+    for _, n in ipairs({ "Ruins of Lordaeron", "Excavation Site: Wetlands", "Krol'dok Stronghold", "Blackmaw Hold" }) do
       assert(by[n] and by[n].zone and by[n].max == math.min(60, by[n].min + 7), n)
     end
     for _, d in ipairs(NS.DUNGEONS) do assert(d.zone, d.name .. ": a zone") end
@@ -1016,37 +1041,33 @@ def _():
     NS.RefreshOptions()
     """
 
-@test("Zone / All (2.1.0; 3.0.0): a small bronze box and +/- in the bronze frame; the game's red button with the classic look; FlareUI's box with FlareUI")
+@test("Zone / All (2.1.0; 3.0.0): a box and +/- in the bronze frame; FlareUI's box with FlareUI; the classic look's settings gone")
 def _():
     """
     local function zoneHeader()
-      for _, h in ipairs(NS._headers) do if h._shown and (h.zoneBtn.key == "activeZoneOnly" or h.zone.key == "activeZoneOnly") then return h end end
+      for _, h in ipairs(NS._headers) do if h._shown and h.zone.key == "activeZoneOnly" then return h end end
     end
     MOCK.quests = { { questID = 1, title = "Q", level = 20 } }
     NS.db.showActive = true
     NS.Refresh(); MOCK.RunTimers()
     local h = zoneHeader()
-    assert(h and h.zone._shown and not h.zoneBtn._shown and h.fold._shown and not h.plus._shown, "the bronze frame: box and bronze +/-")
+    assert(h and h.zone._shown and h.zoneBtn == nil and h.fold._shown and not h.plus._shown, "the bronze frame: box and bronze +/-")
     -- test 6: a button like the +/- beside it: its dark fill, the gold word, 13 high
     assert(h.zone._bg[1] == NS.UI.BUTTON_BG[1] and h.zone._bg[4] == 0.85 and h.zone.text._color[2] == 0.82, "the +/-'s look")
     h.zone._scripts.OnEnter(h.zone)
     assert(h.zone._bg[4] == 1 and h.zone.text._color[2] == 0.86, "brighter on hover")
     h.zone._scripts.OnLeave(h.zone)
     assert(h.zone._points[2] == h.fold, "the box left of the +/-")
-    NS.db.classicLook = true
-    for _, classic in ipairs({ false, true }) do
-      NS.db.classicHeaders = classic
-      NS.Refresh(); MOCK.RunTimers()
-      local h = zoneHeader()
-      assert(h and h.zoneBtn._shown and not h.zone._shown, "red button, classic=" .. tostring(classic))
-    end
+    -- test 9: the classic look is gone: old saved settings are dropped and change nothing
+    HereaboutsDB.classicLook, HereaboutsDB.showBorder, HereaboutsDB.classicHeaders = true, false, true
+    NS.LoadDB()
+    assert(NS.db.classicLook == nil and NS.db.showBorder == nil and NS.db.classicHeaders == nil and NS.Framed(), "dropped")
     local flare = NS.UsingFlare
     NS.UsingFlare = function() return true end
     NS.Refresh(); MOCK.RunTimers()
     local h = zoneHeader()
-    assert(h and h.zone._shown and not h.zoneBtn._shown, "FlareUI's box")
+    assert(h and h.zone._shown, "FlareUI's box")
     NS.UsingFlare = flare
-    NS.db.classicHeaders = false; NS.db.classicLook = false
     NS.Refresh()
     """
 
@@ -1274,7 +1295,7 @@ def _():
     """
 
 
-@test("top bar (3.0.0): in the bronze look or under Siobi Minimap: your zone, one settings button, a +/- folding the whole list (and session bars) into the bar; off or the classic look: the plain list")
+@test("top bar (3.0.0): in the bronze look or under Siobi Minimap: your zone, one settings button, a +/- folding the whole list (and session bars) into the bar; off: the plain list")
 def _():
     """
     MOCK.quests = { { questID = 1, title = "Q1", level = 20 }, { questID = 2, title = "Q2", level = 21 } }
@@ -1311,20 +1332,16 @@ def _():
     NS.db.collapsed = true; NS.db.siobiBar = false
     NS.Refresh(); MOCK.RunTimers()
     assert(NS.topBar == nil and NS.HeaderCount() == plain and not NS.Collapsed() and not HereaboutsBar._shown, "off: the plain list")
-    -- the classic look: no bar, the earlier backdrop, bars under the box
-    NS.db.collapsed = false; NS.db.siobiBar = true; NS.db.classicLook = true
-    NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
-    assert(NS.topBar == nil and not NS.framed and not NS.Session.bars[1].rule._shown, "classic: the plain list")
-    -- attached under Siobi Minimap with the classic look: the minimap's frame and the bar, the classic look inside
+    NS.db.collapsed = false; NS.db.siobiBar = true
+    -- attached under Siobi Minimap: the minimap's frame and the bar
     C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
     local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
     SiobiMinimap = { API = 4, GetFrame = function() return sf end, SetJoinedBelow = function() end,
       SetZoneShown = function(on) SIOBI_ZONE = on end,
       GetBorder = function() return { kind = "unitframe", line = 3.5, inset = 3, size = 6 } end }
     NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
-    assert(NS.attached and NS.framed and NS.topBar and NS.HeaderCount() == plain and not NS.Framed(), "attached: the bar")
-    local h = NS._headers[1]
-    assert(h.zoneBtn._shown and not h.fold._shown, "attached, classic look: the red buttons (test 2: the classic look works attached)")
+    assert(NS.attached and NS.framed and NS.topBar and NS.HeaderCount() == plain and NS.Framed(), "attached: the bar")
+    assert(NS._headers[1].fold._shown, "the bronze look's +/-")
     -- test 4: the bar names the zone; Siobi Minimap (API 4) drops its own while the bar's there
     assert(NS.topBar.zoneText._text == "Goldshire", tostring(NS.topBar.zoneText._text))
     assert(SIOBI_ZONE == false and NS._siobiZoneOff(), "the minimap's zone off")
@@ -1335,7 +1352,7 @@ def _():
     assert(NS.topBar == nil and SIOBI_ZONE == true and not NS._siobiZoneOff(), "the minimap's zone back")
     NS.db.siobiBar = true; NS.Refresh(); MOCK.RunTimers()
     assert(SIOBI_ZONE == false)
-    SiobiMinimap = nil; NS.db.classicLook = false
+    SiobiMinimap = nil
     """
 
 
@@ -1373,6 +1390,7 @@ def _():
     local bar = NS.topBar
     assert(bar.fold.kind == "atlas" and bar.fold.icon._atlas == "ui-questtrackerbutton-collapse-all", tostring(bar.fold.icon._atlas))
     assert(bar.gear.art == "settings" and bar.gear.icon._atlas == "common-dropdown-a-button-settings-shadowless")
+    assert(bar.gear._points[2] == bar.fold and bar.gear._points[5] == -2.5, "test 9: level with the +/-")
     assert(bar.labelW == (235 + 14 - 2) - (17 + 6) - (22 + 8), tostring(bar.labelW))
     bar.gear._scripts.OnEnter(bar.gear)
     assert(bar.gear.icon._atlas == "common-dropdown-a-button-settings-hover-shadowless", "lit on hover")
@@ -1420,14 +1438,6 @@ def _():
     local o = NS.UI.NewBorder(MOCK.obj())
     assert(o and o.kind == "drawn", "the drawn border")
     C_Texture = tex
-    -- the classic look: no bronze frame, brackets and dashes back
-    NS.db.classicLook = true
-    NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
-    assert(not NS.framed and not B.pieces.TL._shown, "classic: the border hidden")
-    title = find(NS._titles, function(t) return type(t) == "string" and t:find("Q1") end)
-    assert(title and title._text == "[20] Q1", tostring(title and title._text))
-    assert(find(NS._lines, function(t) return t == "- Wolf: 1/5" end), "the dash back")
-    NS.db.classicLook = false
     -- FlareUI: its own look, never the bronze frame
     local flare = NS.UsingFlare
     NS.UsingFlare = function() return true end
