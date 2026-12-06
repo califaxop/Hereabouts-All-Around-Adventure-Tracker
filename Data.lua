@@ -66,11 +66,15 @@ function D.Report()
     if ok and type(acts) == "table" then
       for _, id in ipairs(acts) do
         local ok2, t = pcall(LL.GetActivityInfoTable, id)
-        if ok2 and type(t) == "table" and tostring(t.fullName or ""):find("Shaper", 1, true) then
+        local name = ok2 and type(t) == "table" and tostring(t.fullName or "") or ""
+        if name:find("Shaper", 1, true) or name:find("Shadowfang", 1, true) then
+          -- (test 2) only the fields about levels and size: test 1's whole list was cut off before them
           local f = {}
-          for k, v in pairs(t) do if type(v) ~= "table" then f[#f + 1] = k .. "=" .. tostring(v) end end
+          for k, v in pairs(t) do
+            if type(v) ~= "table" and (k:lower():find("level") or k:lower():find("player")) then f[#f + 1] = k .. "=" .. tostring(v) end
+          end
           table.sort(f)
-          L[#L + 1] = "  " .. id .. ": " .. table.concat(f, " "):sub(1, 220)
+          L[#L + 1] = "  " .. name .. ": " .. (#f > 0 and table.concat(f, " ") or "(no level fields)")
         end
       end
     end
@@ -97,5 +101,54 @@ function D.Report()
   else
     L[#L + 1] = "C_EncounterJournal.GetDungeonEntrancesForMap: not in this client"
   end
+  L[#L + 1] = "/hab data pin, then hover a dungeon on the world map: shows what draws its tooltip"
   return L
+end
+
+-- (test 2) Who draws the world map's dungeon tooltip ("The Shaper's Terrace 58-60, 11 bosses")? The
+-- game's API has no entrances there and only one level per dungeon, so it may be another add-on's:
+-- the next tooltip (within a minute) whose first line is a dungeon's name reports the add-ons in the
+-- call stack that showed it, and its lines.
+local DUNGEON_NAMES
+local function IsDungeon(text)
+  if not DUNGEON_NAMES then
+    DUNGEON_NAMES = {}
+    for _, d in pairs(ns.CLIENT and ns.CLIENT.dungeons or {}) do DUNGEON_NAMES[d.name] = true end
+    for _, d in ipairs(ns.DUNGEONS or {}) do DUNGEON_NAMES[d.name] = true end
+  end
+  return DUNGEON_NAMES[text] == true
+end
+
+-- the add-ons in a stack (Interface/AddOns/<name>/...), in order, ours left out
+function D.StackAddOns(stack)
+  local seen, out = {}, {}
+  for name, file in tostring(stack):gmatch("AddOns[/\\]([^/\\]+)[/\\]([^:\"%]]+)") do
+    if name ~= ns.name and not seen[name] then seen[name] = true; out[#out + 1] = name .. " (" .. file .. ")" end
+  end
+  return out
+end
+
+function D.WatchPin(print)
+  print = print or ns.Print
+  D.watching = GetTime and GetTime() or 0
+  if not D.hooked and GameTooltip and hooksecurefunc then
+    D.hooked = true
+    hooksecurefunc(GameTooltip, "Show", function(tt)
+      if not D.watching or (GetTime and GetTime() - D.watching > 60) then D.watching = nil; return end
+      local l1 = _G.GameTooltipTextLeft1 and _G.GameTooltipTextLeft1:GetText()
+      if not (l1 and IsDungeon(l1)) then return end
+      D.watching = nil
+      local who = D.StackAddOns(debugstack and debugstack(2, 20, 0) or "")
+      D.print(format("%s's tooltip: shown by %s", l1, #who > 0 and table.concat(who, " <- ") or "the game alone (no add-on in the stack)"))
+      local lines = {}
+      for i = 2, math.min(6, tt.NumLines and tt:NumLines() or 1) do
+        local fs = _G["GameTooltipTextLeft" .. i]
+        local t = fs and fs:GetText()
+        if t then lines[#lines + 1] = t end
+      end
+      if #lines > 0 then D.print("  its lines: " .. table.concat(lines, " / ")) end
+    end)
+  end
+  D.print = print
+  print("watching: hover a dungeon on the world map within a minute.")
 end

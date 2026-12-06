@@ -36,7 +36,7 @@ its README's source table:
 Every quest row also carries a Wowhead link. So Hereabouts uses none of it, and reads the client
 tables directly.
 
-## What the client tables hold (build 1.60.1.71139)
+## What the client tables hold (build 1.60.1.71309; unchanged from 71139)
 
 | Table | Rows | Use |
 |---|---|---|

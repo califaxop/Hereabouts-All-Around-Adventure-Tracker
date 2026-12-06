@@ -735,7 +735,7 @@ def _():
 def _():
     """
     local C = NS.CLIENT
-    assert(C and C.build == "1.60.1.71139" and C.source:find("client tables", 1, true))
+    assert(C and C.build == "1.60.1.71309" and C.source:find("client tables", 1, true))
     assert(C.dungeons[3267].name == "The Shaper's Terrace" and C.dungeons[3267].level == 60)
     assert(C.dungeons[3].faction == "Horde" and C.dungeons[1].faction == nil)
     assert(C.maps[1449].name == "Un'Goro Crater" and C.maps[1449].type == 3)
@@ -750,6 +750,21 @@ def _():
     L = NS.Data.Report(); text = table.concat(L, " | ")
     assert(text:find("3267 (client 60, map seen 58-60): N3267, 1, 0, 58, 60", 1, true), text)
     GetLFGDungeonInfo = nil
+    -- (test 2) the map pin's tooltip: which add-ons showed it
+    local NL = string.char(10)
+    local who = NS.Data.StackAddOns('[string "@Interface/AddOns/Hereabouts/Data.lua"]:9: in f' .. NL .. '[string "@Interface/AddOns/MapPins/Pins.lua"]:40: in g' .. NL .. 'Interface/AddOns/Blizzard_WorldMap/Pin.lua:5: in h')
+    assert(#who == 2 and who[1] == "MapPins (Pins.lua)" and who[2] == "Blizzard_WorldMap (Pin.lua)", table.concat(who, ","))
+    local out = {}
+    GameTooltipTextLeft1 = { GetText = function() return "The Shaper's Terrace" end }
+    GameTooltipTextLeft2 = { GetText = function() return "58-60" end }
+    GameTooltip.NumLines = function() return 2 end
+    debugstack = function() return '[string "@Interface/AddOns/MapPins/Pins.lua"]:40: in g' end
+    NS.Data.WatchPin(function(s) out[#out + 1] = s end)
+    GameTooltip:Show()
+    assert(out[2] == "The Shaper's Terrace's tooltip: shown by MapPins (Pins.lua)" and out[3] == "  its lines: 58-60", table.concat(out, " | "))
+    GameTooltip:Show()
+    assert(#out == 3, "once")
+    GameTooltipTextLeft1, GameTooltipTextLeft2, debugstack = nil, nil, nil
     """
 
 

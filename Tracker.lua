@@ -1957,6 +1957,9 @@ SlashCmdList.XPPLANNER = function(msg)
     if not id or id == 0 then ns.Print("/hab where <questID> (or focus a quest)"); return end
     for _, l in ipairs(ns.WhereReport(id)) do ns.Print(l) end
     return
+  elseif cmd == "data" and arg == "pin" then
+    ns.Data.WatchPin()
+    return
   elseif cmd == "data" then
     for _, l in ipairs(ns.Data.Report()) do ns.Print(l) end
     return
