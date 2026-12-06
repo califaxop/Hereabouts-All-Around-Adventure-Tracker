@@ -809,6 +809,17 @@ def _():
     assert(z == "Northern Barrens" and src == "seen")
     local text = table.concat(NS.Data.Report(), " | ")
     assert(text:find("1 seen in game", 1, true) and text:find("differs: Wailing Caverns: seen Northern Barrens, unverified The Barrens", 1, true), text)
+    -- (test 6) as in game: no map for you by the time you leave the world; the zone kept from before
+    HereaboutsDB.seen.entrances[43] = nil
+    IsInInstance = function() return false end
+    MOCK.Fire("ZONE_CHANGED_NEW_AREA")
+    C_Map.GetBestMapForUnit = function() return nil end
+    MOCK.Fire("PLAYER_LEAVING_WORLD")
+    IsInInstance = function() return true end
+    MOCK.Fire("PLAYER_ENTERING_WORLD", false, false)
+    assert(HereaboutsDB.seen.entrances[43] and HereaboutsDB.seen.entrances[43].zone == "Northern Barrens", "kept zone")
+    assert(NS.Data.trace[#NS.Data.trace - 1]:find("zone Northern Barrens (kept)", 1, true), NS.Data.trace[#NS.Data.trace - 1])
+    C_Map.GetBestMapForUnit = function() return 1 end
     -- kept through "Reset to defaults"
     NS.ResetDB()
     assert(NS.DungeonZone(wc) == "Northern Barrens")
@@ -824,6 +835,7 @@ def _():
     MOCK.now = MOCK.now + 600
     C_Map.GetBestMapForUnit = function() return 1414 end
     IsInInstance = function() return false end
+    MOCK.Fire("PLAYER_ENTERING_WORLD", false, false)   -- (inside: the kept zone is let go)
     MOCK.Fire("PLAYER_LEAVING_WORLD")
     IsInInstance = function() return true end
     MOCK.Fire("PLAYER_ENTERING_WORLD", false, false)

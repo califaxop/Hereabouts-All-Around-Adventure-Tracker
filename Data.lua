@@ -35,7 +35,7 @@ local function ZoneMap()
   return nil
 end
 
-local leftFrom, summonedAt
+local leftFrom, summonedAt, lastZone
 
 -- (test 5) what the last zone-ins looked like (in game test 4 noted nothing going into Ragefire
 -- Chasm): the last 4 steps, for /hab data
@@ -54,16 +54,25 @@ local function Seen()
   return s
 end
 
+-- (test 6) the zone you're in, kept whenever it changes: in game (test 5) the game has no map for
+-- you any more by PLAYER_LEAVING_WORLD ("map nil" going into Ragefire Chasm)
+function D.NoteZone()
+  if IsInInstance and IsInInstance() then lastZone = nil; return end
+  local _, info = ZoneMap()
+  if info and info.name then lastZone = info.name
+  elseif C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player") then lastZone = nil end -- (a map, no zone)
+end
+
 function D.OnLeavingWorld()
   leftFrom = nil
   local inst = IsInInstance and IsInInstance()
-  local raw = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
-  local _, info = ZoneMap()
-  Trace(format("leaving: in instance %s, map %s, zone %s, summoned %s", tostring(inst), tostring(raw),
-    tostring(info and info.name), summonedAt and format("%.0fs ago", GetTime() - summonedAt) or "no"))
+  local _, info = ZoneMap()   -- (if the game still has it; else the one kept)
+  local zone = info and info.name or lastZone
+  Trace(format("leaving: in instance %s, zone %s%s, summoned %s", tostring(inst), tostring(zone),
+    info and "" or " (kept)", summonedAt and format("%.0fs ago", GetTime() - summonedAt) or "no"))
   if inst then return end
   if summonedAt and GetTime() - summonedAt < SUMMON_WINDOW then return end
-  if info and info.name then leftFrom = info.name end
+  leftFrom = zone
 end
 
 function D.OnEnteringWorld()
@@ -97,12 +106,16 @@ end
 
 do
   local f = CreateFrame("Frame")
-  for _, e in ipairs({ "PLAYER_LEAVING_WORLD", "PLAYER_ENTERING_WORLD", "CONFIRM_SUMMON" }) do pcall(f.RegisterEvent, f, e) end
+  for _, e in ipairs({ "PLAYER_LEAVING_WORLD", "PLAYER_ENTERING_WORLD", "CONFIRM_SUMMON", "ZONE_CHANGED_NEW_AREA",
+    "ZONE_CHANGED", "ZONE_CHANGED_INDOORS" }) do pcall(f.RegisterEvent, f, e) end
   f:SetScript("OnEvent", function(_, event)
     local ok, err = true, nil
     if event == "CONFIRM_SUMMON" then summonedAt = GetTime()
     elseif event == "PLAYER_LEAVING_WORLD" then ok, err = pcall(D.OnLeavingWorld)
-    else ok, err = pcall(D.OnEnteringWorld) end
+    elseif event == "PLAYER_ENTERING_WORLD" then
+      ok, err = pcall(D.OnEnteringWorld)
+      if ok then ok, err = pcall(D.NoteZone) end
+    else ok, err = pcall(D.NoteZone) end
     if not ok then ns.NoteError("seen", err) end
   end)
 end
