@@ -1512,6 +1512,22 @@ function ns.Render(s)
       AddNote(format("None in this zone (%d elsewhere)", dElse))
     end
   end
+  -- Progression (3.1.0): each track you follow and what to do next; click: the Progression window
+  DRAW.progress = function()
+    local list = s.progress or {}
+    if not SectionHidden("progress") and #list > 0 and Section("Progression", #list, "progress") then
+      local PR = ns.Progression
+      for _, e in ipairs(list) do
+        local r = e.r
+        local sub = { { text = PR.NextLine(e.track, r) } }
+        local st = PR.STATUS[r.status] or r.status
+        if r.total > 1 then st = st .. format(" (%d/%d)", r.done, r.total) end
+        table.insert(sub, 1, { text = st, color = PR.COLOR[r.status] })
+        AddEntry(e.instance.name .. ": " .. e.track.name, nil, sub, function() ns.OpenProgression(e.instance.key) end,
+          r.status == "prereq" and { dim = true } or nil)
+      end
+    end
+  end
   if not (bar and ns.db.collapsed) then
     for _, key in ipairs(ns.SectionOrder()) do DRAW[key]() end
   end
@@ -1964,12 +1980,15 @@ SlashCmdList.XPPLANNER = function(msg)
   elseif cmd == "progress" then
     for _, l in ipairs(ns.Progress.Report()) do ns.Print(l) end
     return
+  elseif cmd == "progression" or cmd == "attune" or cmd == "attunements" then
+    ns.OpenProgression()
+    return
   elseif cmd == "focus" then
     -- what combat focus sees right now: who you're fighting, how it was found, and their quests
     for _, l in ipairs(ns.CombatFocusReport()) do ns.Print(l) end
     return
   else
-    ns.Print("/hab (settings)  -  /hab lock | unlock  -  /hab replace  -  /hab toggle  -  /hab reset (position)  -  /hab quests <n>  -  /hab session (reset)  -  /hab dungeons  -  /hab zone  -  /hab where <quest>  -  /hab progress  -  /hab focus  -  /hab questie  -  /hab status  -  /hab errors  -  /hab perf  -  /hab report")
+    ns.Print("/hab (settings)  -  /hab lock | unlock  -  /hab replace  -  /hab toggle  -  /hab reset (position)  -  /hab quests <n>  -  /hab session (reset)  -  /hab dungeons  -  /hab zone  -  /hab where <quest>  -  /hab progress  -  /hab progression  -  /hab focus  -  /hab questie  -  /hab status  -  /hab errors  -  /hab perf  -  /hab report")
     return
   end
   ns.Refresh()

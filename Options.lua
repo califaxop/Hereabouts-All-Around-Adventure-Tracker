@@ -398,7 +398,7 @@ local function PageTracker(p)
       function(v) ns.db[tbl] = ns.db[tbl] or {}; ns.db[tbl][key] = (not v) or nil end }
   end
   for _, sec in ipairs({ { "quests", "Active Quests" }, { "turnin", "Quests to Turn In" }, { "pickup", "Quests Nearby" },
-      { "training", "Training" }, { "dungeons", "Dungeons" } }) do
+      { "training", "Training" }, { "dungeons", "Dungeons" }, { "progress", "Progression" } }) do
     local row = R:Row(sec[2], "Ticked: this section shows in dungeons / in combat.")
     local a = track(BCheck(row, Shown("hideInInstance", sec[1]))); a:SetPoint("LEFT", CTRL_X, 0)
     local b = track(BCheck(row, Shown("hideInCombat", sec[1]))); b:SetPoint("LEFT", CTRL_X + 110, 0)
@@ -436,6 +436,8 @@ local function PageLists(p)
   Sub("Only dungeons in my current zone", "dungeonZoneOnly", "showDungeons")
   Row("Training (What's Training)", "showTraining", "maxTraining", 30)
   Sub("Also spells at my next level", "showNextLevel", "showTraining")
+  Row("Progression (attunements, keys)", "showProgression", "maxProgression", 10)
+  R:Button("Which to follow", "Progression...", 120, function() ns.OpenProgression() end)
 
   R:Section("Details")
   R:Check("Sort by level (highest first)", Setting("sortByLevel"))
@@ -884,3 +886,6 @@ function ns.OpenIgnored()
   ignWin:Show()
   ns.RefreshIgnored()
 end
+
+-- the window parts, for the Progression window (ProgressionUI.lua, 3.1.0)
+ns.Kit = { Window = Window, BButton = BButton, Font = Font, Divider = Divider }

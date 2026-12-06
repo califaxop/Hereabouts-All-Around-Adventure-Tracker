@@ -709,3 +709,35 @@ function Q.QuestLocations(id)
   end
   return out
 end
+
+-- One quest as Questie's database has it (Dungeon & Raid Progression, 3.1.0): its name, who starts
+-- and ends it (and where), its levels, its prerequisites and objective text. nil when Questie isn't
+-- there or doesn't know the quest. Read-only, like everything here.
+local function Who(fb, prefix)
+  if type(fb) ~= "table" then return nil, nil end
+  local npc = type(fb[1]) == "table" and fb[1][1]
+  if npc then return Query("npc", npc, "name"), ZoneName(Query("npc", npc, "zoneID")) end
+  local obj = type(fb[2]) == "table" and fb[2][1]
+  if obj then return Query("object", obj, "name"), ZoneName(Query("object", obj, "zoneID")) end
+  local item = type(fb[3]) == "table" and fb[3][1]
+  if item then
+    local n = Query("item", item, "name")
+    return (prefix or "") .. (type(n) == "string" and n or "an item"), nil
+  end
+  return nil, nil
+end
+function Q.QuestInfo(id)
+  if not (QDB and QDB.QueryQuestSingle and id) then return nil end
+  local name = Field(id, "name")
+  if type(name) ~= "string" then return nil end
+  local starter, starterZone = Who(Field(id, "startedBy"), "Starts from ")
+  local ender, enderZone = Who(Field(id, "finishedBy"))
+  local function list(v) return type(v) == "table" and v or {} end
+  local text = Field(id, "objectivesText")
+  return {
+    name = name, starter = starter, starterZone = starterZone, ender = ender, enderZone = enderZone,
+    reqLevel = tonumber(Field(id, "requiredLevel")), level = tonumber(Field(id, "questLevel")),
+    preAll = list(Field(id, "preQuestGroup")), preOne = list(Field(id, "preQuestSingle")),
+    text = type(text) == "table" and type(text[1]) == "string" and text[1] or nil,
+  }
+end

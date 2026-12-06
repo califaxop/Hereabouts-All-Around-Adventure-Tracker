@@ -1,0 +1,225 @@
+-- The Progression window (3.1.0): every dungeon and raid in ProgressionData.lua, each opening onto
+-- its tracks (attunement, key, quest chain) and their steps. Per track: follow it in the tracker,
+-- or track it by hand. Per quest: mark it done when the game can't tell. /hab progression, the
+-- settings' Lists page, or a click on the tracker's Progression section.
+local _, ns = ...
+local PR = ns.Progression
+
+local win, rows = nil, {}
+local ROW_H, WIDTH = 20, 470
+local ICON = {
+  done = "|TInterface\\RaidFrame\\ReadyCheck-Ready:14|t",
+  log = "|TInterface\\RaidFrame\\ReadyCheck-Waiting:14|t",
+  unknown = "|cff999999?|r",
+}
+local function Hex(c) return format("%02x%02x%02x", math.floor(c[1] * 255), math.floor(c[2] * 255), math.floor(c[3] * 255)) end
+local function Colored(text, c) return c and ("|cff" .. Hex(c) .. text .. "|r") or text end
+local DIM, WARN = { 0.62, 0.62, 0.62 }, { 1, 0.35, 0.3 }
+
+local function Row(i)
+  local r = rows[i]
+  if r then return r end
+  local K = ns.Kit
+  r = CreateFrame("Frame", nil, win.content)
+  r:SetSize(WIDTH, ROW_H)
+  -- expand / collapse (an instance)
+  r.fold = CreateFrame("Button", nil, r)
+  r.fold:SetSize(16, 16); r.fold:SetPoint("LEFT", 0, 0)
+  r.fold.tex = r.fold:CreateTexture(nil, "ARTWORK"); r.fold.tex:SetAllPoints()
+  r.fold:SetHighlightTexture("Interface\\Buttons\\UI-PlusButton-Hilight")
+  -- follow in the tracker (a track)
+  r.check = CreateFrame("CheckButton", nil, r, "UICheckButtonTemplate")
+  r.check:SetSize(22, 22)
+  r.text = K.Font(r, "GameFontHighlight")
+  r.text:SetWordWrap(false)
+  r.right = K.Font(r, "GameFontHighlightSmall")
+  r.right:SetJustifyH("RIGHT")
+  r.btn = K.BButton(r, "", 90, nil)
+  r.btn:SetHeight(18)
+  r.btn:SetPoint("RIGHT", 0, 0)
+  rows[i] = r
+  return r
+end
+
+-- one row: indent (px), text, and what's on it ({ fold, check, right, button })
+local n
+local function Add(indent, text, opts)
+  n = n + 1
+  local r = Row(n)
+  opts = opts or {}
+  r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -(n - 1) * ROW_H)
+  local x = indent
+  r.fold:SetShown(opts.fold ~= nil)
+  if opts.fold ~= nil then
+    r.fold:ClearAllPoints(); r.fold:SetPoint("LEFT", x, 0)
+    r.fold.tex:SetTexture("Interface\\Buttons\\UI-" .. (opts.fold and "Minus" or "Plus") .. "Button-Up")
+    r.fold:SetScript("OnClick", opts.onFold)
+    x = x + 20
+  end
+  r.check:SetShown(opts.check ~= nil)
+  if opts.check ~= nil then
+    r.check:ClearAllPoints(); r.check:SetPoint("LEFT", x - 3, 0)
+    r.check:SetChecked(opts.check)
+    r.check:SetScript("OnClick", opts.onCheck)
+    x = x + 22
+  end
+  r.btn:SetShown(opts.button ~= nil)
+  if opts.button then r.btn:SetText(opts.button); r.btn:SetScript("OnClick", opts.onButton) end
+  local rightEdge = opts.button and -96 or 0
+  r.right:SetShown(opts.right ~= nil)
+  r.right:ClearAllPoints(); r.right:SetPoint("RIGHT", rightEdge, 0)
+  r.right:SetText(opts.right or "")
+  r.text:ClearAllPoints(); r.text:SetPoint("LEFT", x, 0)
+  r.text:SetPoint("RIGHT", opts.right and (rightEdge - (r.right:GetStringWidth() or 0) - 8) or rightEdge - 4, 0)
+  r.text:SetFontObject(opts.font or "GameFontHighlight")
+  r.text:SetText(text)
+  r:Show()
+  return r
+end
+
+local function Where(name, zone) return name and (name .. (zone and (" (" .. zone .. ")") or "")) or nil end
+
+-- one quest of a step: its line, then (dimmed) who gives it or what's left of it
+local function Quest(q, indent, manualOnly, flags, prefix)
+  local info = PR.Info(q.id)
+  local icon = ICON[q.state] or "|cff666666-|r"
+  local name = PR.Name(q.id)
+  local txt = (prefix or "") .. icon .. " " .. name
+  if q.state == "log" then txt = txt .. Colored(q.extra and q.extra.complete and "  ready to turn in" or "  in your log", PR.COLOR.active) end
+  if q.extra and q.extra.marked then txt = txt .. Colored("  (marked)", PR.COLOR.manual) end
+  -- marks: always when tracking by hand; otherwise only where the game doesn't say it's done
+  local button, onButton
+  if manualOnly or q.state ~= "done" or PR.IsMarked(q.id) then
+    local marked = PR.IsMarked(q.id)
+    button = marked and "Unmark" or "Mark done"
+    onButton = function() PR.SetMarked(q.id, not marked); ns.Refresh(); ns.RefreshProgression() end
+  end
+  Add(indent, txt, { button = button, onButton = onButton, font = "GameFontHighlightSmall" })
+  local detail = {}
+  if q.state == "log" and q.extra then
+    if q.extra.complete then
+      local w = info and Where(info.ender, info.enderZone)
+      if w then detail[#detail + 1] = "turn in: " .. w end
+    else
+      for _, o in ipairs(q.extra.objectives) do
+        if type(o) == "table" and o.text and o.text ~= "" and not o.finished then detail[#detail + 1] = o.text end
+      end
+    end
+  elseif q.state ~= "done" and info then
+    local w = Where(info.starter, info.starterZone)
+    if w then detail[#detail + 1] = (w:find("^Starts from") and w or ("from " .. w)) end
+    if info.reqLevel then detail[#detail + 1] = "level " .. info.reqLevel end
+  end
+  indent = prefix and indent + 18 or indent
+  if #detail > 0 then Add(indent + 18, Colored(table.concat(detail, "  ·  "), DIM), { font = "GameFontHighlightSmall" }) end
+  if flags and flags[q.id] then Add(indent + 18, Colored("! " .. flags[q.id], WARN), { font = "GameFontHighlightSmall" }) end
+  if not info then Add(indent + 18, Colored("Questie doesn't answer for this quest: no giver or level shown", DIM), { font = "GameFontHighlightSmall" }) end
+end
+
+function ns.RefreshProgression()
+  if not (win and win:IsShown()) then return end
+  n = 0
+  local saved = PR.Saved()
+  local flags, itemFlags = PR.Verify()
+  for _, inst in ipairs(ns.PROGRESSION or {}) do
+    local mine = {}
+    for _, t in ipairs(inst.tracks) do if PR.Mine(t) then mine[#mine + 1] = t end end
+    if #mine > 0 then
+      local open = saved.open[inst.key] == true
+      local results = {}
+      local summary = {}
+      for _, t in ipairs(mine) do
+        local ok, r = pcall(PR.Evaluate, t)
+        results[t.key] = ok and r or nil
+        if not ok and ns.NoteError then ns.NoteError("Progression " .. t.key, r) end
+        if ok then summary[#summary + 1] = Colored(PR.STATUS[r.status], PR.COLOR[r.status]) end
+      end
+      Add(0, inst.name .. Colored(inst.kind == "raid" and "  Raid" or "  Dungeon", DIM),
+        { fold = open, onFold = function() saved.open[inst.key] = not open or nil; ns.RefreshProgression() end,
+          right = table.concat(summary, ", "), font = "GameFontNormal" })
+      if open then
+        for _, t in ipairs(mine) do
+          local r = results[t.key]
+          local manualOnly = PR.IsManual(t.key)
+          local kind = ns.PROG_KINDS[t.kind] or t.kind
+          local st = r and Colored(PR.STATUS[r.status] .. ((r.total > 1) and format(" %d/%d", r.done, r.total) or ""), PR.COLOR[r.status]) or Colored("error", WARN)
+          Add(18, t.name .. Colored("  " .. kind, DIM), {
+            check = PR.IsEnabled(t.key), onCheck = function(self) PR.SetEnabled(t.key, self:GetChecked()); ns.Refresh() end,
+            button = manualOnly and "Detect" or "By hand",
+            onButton = function() PR.SetManual(t.key, not manualOnly); ns.Refresh(); ns.RefreshProgression() end,
+            right = st })
+          if r then
+            Add(58, Colored(PR.NextLine(t, r), DIM), { font = "GameFontHighlightSmall" })
+            if t.item then
+              local have = PR.HasItem(t)
+              local itemLine = (ns.PROG_ITEMS[t.item] or ("item " .. t.item)) .. ": "
+                .. (have == true and "in your bags or bank" or have == false and "not in your bags or bank" or "the game can't say")
+              if itemFlags[t.item] then itemLine = itemLine .. Colored("  ! " .. itemFlags[t.item], WARN) end
+              Add(58, Colored(itemLine, DIM), { font = "GameFontHighlightSmall" })
+            end
+            for i, s in ipairs(r.steps) do
+              local _, how = PR.StepQuests(s.step)
+              local mark = (r.next == i) and Colored("> ", PR.COLOR.active) or ""
+              if how == "one" then
+                Quest(s.quests[1], 40, manualOnly, flags,
+                  mark .. Colored(format("%d.", i), DIM) .. (s.optional and Colored(" (optional)", DIM) or "") .. " ")
+              else
+                Add(40, mark .. Colored(format("%d.", i), DIM) .. " " .. (how == "all" and "All of these, in any order:" or "One of these:"),
+                  { font = "GameFontHighlightSmall" })
+                for _, q in ipairs(s.quests) do Quest(q, 58, manualOnly, flags) end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+  if n == 0 then Add(0, Colored("Nothing for your faction here yet.", DIM)) end
+  for i = n + 1, #rows do rows[i]:Hide() end
+  win.content:SetHeight(math.max(1, n * ROW_H))
+  local Q = ns.Questie
+  win.status:SetText(Q and Q.Available and Q.Available() and "Quest givers, levels and names: Questie."
+    or "Questie isn't loaded: names from Hereabouts, no givers or levels.")
+end
+
+local function Build()
+  local K = ns.Kit
+  win = K.Window("HereaboutsProgressionWindow", WIDTH + 70, 560, "Dungeon & Raid Progression")
+  win:SetPoint("CENTER", 0, 20)
+  local note = K.Font(win, "GameFontHighlightSmall",
+    "Ticked: followed in the tracker. Open a dungeon or raid for its steps. \"By hand\": only your marks count.")
+  note:SetPoint("TOPLEFT", 22, -36); note:SetWidth(WIDTH + 20)
+  K.Divider(win, -62, 18, 18)
+  local scroll = CreateFrame("ScrollFrame", nil, win, "ScrollFrameTemplate")
+  scroll:SetPoint("TOPLEFT", 22, -72)
+  scroll:SetPoint("BOTTOMRIGHT", -34, 50)
+  local content = CreateFrame("Frame", nil, scroll)
+  content:SetSize(WIDTH, 1)
+  scroll:SetScrollChild(content)
+  win.content = content
+  win.status = K.Font(win, "GameFontDisableSmall", "")
+  win.status:SetPoint("BOTTOMLEFT", 22, 22)
+  local close = K.BButton(win, CLOSE or "Close", 96, function() win:Hide() end)
+  close:SetPoint("BOTTOMRIGHT", -16, 16)
+  win:HookScript("OnShow", function() ns.RefreshProgression() end)
+end
+
+-- open the window; instanceKey: that dungeon or raid opened and the rest as they were
+function ns.OpenProgression(instanceKey)
+  if not win then Build() end
+  if instanceKey then PR.Saved().open[instanceKey] = true end
+  win:Show()
+  ns.RefreshProgression()
+end
+
+-- open: follows the quest log and your bags (at most twice a second)
+local pending = false
+local watch = CreateFrame("Frame")
+for _, e in ipairs({ "QUEST_LOG_UPDATE", "QUEST_TURNED_IN", "QUEST_ACCEPTED", "QUEST_REMOVED", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP" }) do
+  pcall(watch.RegisterEvent, watch, e)
+end
+watch:SetScript("OnEvent", function()
+  if pending or not (win and win:IsShown()) then return end
+  pending = true
+  C_Timer.After(0.5, function() pending = false; ns.RefreshProgression() end)
+end)

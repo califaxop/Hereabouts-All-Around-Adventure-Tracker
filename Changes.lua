@@ -2,6 +2,10 @@
 -- first, in players' words ("We've fixed...", "We've added..."). Updated with each release.
 local _, ns = ...
 ns.Suite.Changes("Hereabouts", {
+  { "3.1.0", {
+    "We've added Dungeon & Raid Progression (/hab progression, or Settings, Lists): Onyxia's Drakefire Amulet (Alliance and Horde), Molten Core and Blackwing Lair attunement, the Seal of Ascension and the Scholomance Skeleton Key. Open a dungeon or raid for every step, who gives it, what's left and what comes next.",
+    "We've added a Progression section to the tracker: tick a track in the window to follow it there, with its status and next step. Where the game can't tell, mark steps done by hand, or set a whole track to By hand.",
+  } },
   { "3.0.2", {
     "We've switched WoW: Forever's own dungeons to the level ranges the game's group finder suggests (the numbers you see stay the same).",
   } },

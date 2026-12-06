@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: Hereabouts
-## Notes: A quest tracker filtered to where you are: active quests, turn-ins, nearby quests, training and dungeons.
+## Notes: A quest tracker filtered to where you are: active quests, turn-ins, nearby quests, training, dungeons, and your raid attunements and dungeon keys.
 ## IconTexture: Interface\AddOns\Hereabouts\media\Logo
 ## Author: You
-## Version: 3.0.2
+## Version: 3.1.0
 ## X-Curse-Project-ID: 1811757
 ## SavedVariables: HereaboutsDB
 ## SavedVariablesPerCharacter: HereaboutsCharDB
@@ -12,6 +12,7 @@
 Core.lua
 Theme.lua
 Dungeons.lua
+ProgressionData.lua
 Locations.lua
 QuestieSource.lua
 TrainerData.lua
@@ -19,6 +20,7 @@ Training.lua
 Suggest.lua
 Session.lua
 Progress.lua
+Progression.lua
 QuestItems.lua
 Tracker.lua
 EditMode.lua
@@ -26,4 +28,5 @@ Integrations.lua
 Suite.lua
 Changes.lua
 Options.lua
+ProgressionUI.lua
 Replace.lua

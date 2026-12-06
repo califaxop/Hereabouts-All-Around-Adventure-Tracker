@@ -15,6 +15,7 @@ Hereabouts shows only the quests you can work on in the zone you're in, judged b
 - **Waypoints:** right-click an active quest for a waypoint to its nearest objective left, or to its turn-in once it's done (with Questie; TomTom's arrow too).
 - **Combat focus:** in a fight, the quest of what you're fighting lights up where it is in the list.
 - **Dungeons:** the ones that fit your level, here or everywhere, and how many of your quests are for each.
+- **Dungeon & Raid Progression:** Onyxia, Molten Core and Blackwing Lair attunements, the Seal of Ascension and the Scholomance key: every step, what's next, and the ones you follow in the tracker. Mark steps by hand where the game can't tell.
 - **Your way:** order the sections, presets (Questing, This zone, Dungeons, Minimal, Leveling) and your own saved layouts; hide sections in dungeons or combat, replace Blizzard's tracker, FlareUI style.
 
 ## What each add-on unlocks
@@ -22,6 +23,7 @@ Hereabouts shows only the quests you can work on in the zone you're in, judged b
 |---|---|---|---|
 | Active Quests, Quests to Turn In | Yes, via the game's quest map | Sharper zone matching | |
 | Dungeons | Yes | | |
+| Progression | Your progress, from the game | Quest givers, levels, prerequisites | |
 | Quests Nearby | | Yes | |
 | Training | | | Yes |
 
@@ -38,6 +40,7 @@ Hereabouts shows only the quests you can work on in the zone you're in, judged b
 | `/hab zone` | Why each quest counts as in this zone, elsewhere, or can't tell, and how sure |
 | `/hab focus` | In a fight: what combat focus sees and how it found it |
 | `/hab where <quest>` | Every place known for a quest (or the focused one), nearest first |
+| `/hab progression` | Dungeon & Raid Progression: attunements, keys, their steps |
 | `/hab progress` | Your level, this and past sessions, professions and weapon skills |
 | `/hab session` | Reset the session bar's numbers |
 | `/hab questie` | What Hereabouts sees of Questie |
@@ -61,6 +64,7 @@ Found a bug, have feedback or want a feature? Click **Bugs & Feedback** at the t
 
 ## Recent changes
 - **3.0.2:** Forever's own dungeons use the level ranges the game's group finder suggests (the same numbers as before).
+- **3.1.0:** Dungeon & Raid Progression (`/hab progression`): Onyxia's Drakefire Amulet (both factions), Molten Core and Blackwing Lair attunement, the Seal of Ascension and the Scholomance Skeleton Key, step by step; follow any of them in the tracker's new Progression section. Steps can be marked by hand where the game can't tell.
 - **3.0.1:** Dungeons shows every dungeon in your zone, whatever your level: red while it's above you (with how many levels to go), grey once you're past it. With All, the best fits come first.
 - **3.0.0:** One look of our own: the bronze frame of Forever's player frame, shared with Siobi Minimap (the Classic look is gone; FlareUI and EllesmereUI keep theirs). Buttons styled after the damage meter's (Zone / All, collapse / expand, the settings gear). The top bar names your zone, and Siobi Minimap 1.1.0 drops its own while it shows. Dungeons in your zone show up to 10 levels early, dimmed; The Shaper's Terrace is 58-60. No Zone / All on Quests Nearby; larger quest item buttons.
 - **2.4.0:** We've made right-clicking a session bar ask "Do you want to reset your current session stats?" (Yes / No) before it resets, so a stray click no longer clears your session.

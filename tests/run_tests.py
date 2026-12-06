@@ -34,13 +34,13 @@ def load(saved=None, start=True):
 failures, count = [], 0
 
 
-def test(name, saved=None):
+def test(name, saved=None, pre=""):
     def wrap(fn):
         global count
         count += 1
         try:
             L = load(saved)
-            L.execute(fn.__doc__)
+            L.execute(pre + fn.__doc__)
             print('ok   ', name)
         except Exception as e:  # noqa
             failures.append(name); print('FAIL ', name, '\n     ', str(e).replace('\n', '\n      '))
@@ -853,11 +853,11 @@ def _():
     """
     NS.db.sectionOrder = { "dungeons", "bogus", "quests", "quests" }
     local o = NS.SectionOrder()
-    assert(table.concat(o, ",") == "dungeons,quests,turnin,pickup,training", table.concat(o, ","))
+    assert(table.concat(o, ",") == "dungeons,quests,turnin,pickup,training,progress", table.concat(o, ","))
     NS.db.sectionOrder = nil
-    assert(table.concat(NS.SectionOrder(), ",") == "quests,turnin,pickup,training,dungeons")
+    assert(table.concat(NS.SectionOrder(), ",") == "quests,turnin,pickup,training,dungeons,progress")
     NS.MoveSection("training", -1); NS.MoveSection("dungeons", 1); NS.MoveSection("quests", -1)
-    assert(table.concat(NS.db.sectionOrder, ",") == "quests,turnin,training,pickup,dungeons", table.concat(NS.db.sectionOrder, ","))
+    assert(table.concat(NS.db.sectionOrder, ",") == "quests,turnin,training,pickup,progress,dungeons", table.concat(NS.db.sectionOrder, ","))
     -- the list draws in any order without errors
     NS.db.sectionOrder = { "dungeons", "training", "pickup", "turnin", "quests" }
     MOCK.quests = { { questID = 1, title = "Q", level = 20 } }
@@ -1566,6 +1566,196 @@ def _():
     -- without Siobi Minimap's API (an older version): placed as before
     SiobiMinimap = nil; NS.PlaceFrame()
     assert(not NS.attached)
+    """
+
+
+PROG_WORLD = """
+-- Questie with a few of the progression quests (Horde Onyxia, the Alliance Skeleton Key start)
+PQ = {
+  [4903] = { name = "Warlord's Command", startedBy = { { 9077 } }, finishedBy = { { 9077 } }, requiredLevel = 55, objectivesText = { "Slay Highlord Omokk." } },
+  [4941] = { name = "Eitrigg's Wisdom", startedBy = { { 9077 } }, finishedBy = { { 3144 } }, requiredLevel = 55, preQuestSingle = { 4903 } },
+  [4974] = { name = "For The Horde!", startedBy = { { 4949 } }, finishedBy = { { 4949 } }, requiredLevel = 55, preQuestSingle = { 4941 } },
+  [6566] = { name = "What the Wind Carries", startedBy = { { 4949 } }, finishedBy = { { 4949 } }, requiredLevel = 55, preQuestSingle = { 4974 } },
+  [6582] = { name = "The Test of Skulls, Scryer", startedBy = { { 10321 } }, finishedBy = { { 10321 } }, requiredLevel = 60 },
+  [6583] = { name = "The Test of Skulls, Somnus", startedBy = { { 10321 } }, finishedBy = { { 10321 } }, requiredLevel = 60 },
+  [6584] = { name = "The Test of Skulls, Chronalis", startedBy = { { 10321 } }, finishedBy = { { 10321 } }, requiredLevel = 60 },
+  [5066] = { name = "A Call to Arms: The Plaguelands!", startedBy = { { 2198 } }, finishedBy = { { 10838 } }, requiredLevel = 50 },
+  [5092] = { name = "Clear the Way", startedBy = { { 10838 } }, finishedBy = { { 10838 } }, requiredLevel = 50, preQuestSingle = { 5066, 5090, 5091 } },
+  [7848] = { name = "Attunement to the Core (old)", startedBy = { { 14387 } }, finishedBy = { { 14387 } }, requiredLevel = 55 },
+}
+PN = { [9077] = { name = "Warlord Goretooth", zoneID = 46 }, [3144] = { name = "Eitrigg", zoneID = 1637 },
+  [4949] = { name = "Thrall", zoneID = 1637 }, [10321] = { name = "Emberstrife", zoneID = 15 },
+  [2198] = { name = "Crier Goodman", zoneID = 1519 }, [10838] = { name = "Commander Ashlam Valorfist", zoneID = 28 } }
+ZONES = { [46] = "Burning Steppes", [1637] = "Orgrimmar", [15] = "Dustwallow Marsh", [1519] = "Stormwind City", [28] = "Western Plaguelands" }
+MODULES = {
+  QuestieDB = { IsDoable = function() return false end, QuestPointers = {},
+    GetQuest = function(id) return PQ[id] and { name = PQ[id].name, Starts = {} } end,
+    QueryNPCSingle = function(id, k) return PN[id] and PN[id][k] end, QueryObjectSingle = function() return nil end,
+    QueryItemSingle = function() return nil end,
+    QueryQuestSingle = function(id, k) return PQ[id] and PQ[id][k] end },
+  QuestXP = { GetQuestLogRewardXP = function() return 0 end },
+  TrackerUtils = { GetZoneNameByID = function(_, id) return ZONES[id] end },
+}
+QuestieLoader = { ImportModule = function(_, name) return MODULES[name] end }
+Questie = { API = { RegisterOnReady = function(fn) fn() end } }
+FACTION = "Horde"
+UnitFactionGroup = function() return FACTION end
+DONE = {}
+C_QuestLog_done = function(id) return DONE[id] == true end
+ITEMS = {}
+"""
+PROG_SETUP = """
+NS.Questie.Init(); MOCK.RunTimers()
+C_QuestLog.IsQuestFlaggedCompleted = C_QuestLog_done
+C_Item.GetItemCount = function(id) return ITEMS[id] or 0 end
+MOCK.level = 60
+local PR = NS.Progression
+local function T(key) return (PR.Track(key)) end
+"""
+
+@test("progression data: every quest of every track is defined once, every defined quest is used, track keys unique, items named")
+def _():
+    """
+    local used, keys = {}, {}
+    for _, inst in ipairs(NS.PROGRESSION) do
+      for _, t in ipairs(inst.tracks) do
+        assert(not keys[t.key], "track key twice: " .. t.key); keys[t.key] = true
+        assert(NS.PROG_KINDS[t.kind], t.key .. ": kind " .. tostring(t.kind))
+        if t.item then assert(NS.PROG_ITEMS[t.item], t.key .. ": item not named") end
+        for _, step in ipairs(t.steps) do
+          for _, id in ipairs((NS.Progression.StepQuests(step))) do
+            assert(NS.PROG_QUESTS[id], t.key .. ": quest " .. id .. " not in PROG_QUESTS")
+            used[id] = true
+          end
+        end
+      end
+    end
+    for id in pairs(NS.PROG_QUESTS) do assert(used[id], "quest " .. id .. " defined but in no track") end
+    """
+
+@test("progression: not started, needs a level, ready to continue, in progress (its objective), a branch, completed", saved=PROG_WORLD, pre=PROG_SETUP)
+def _():
+    """
+    local t = T("onyxia-horde")
+    local r = PR.Evaluate(t)
+    assert(r.status == "notstarted" and r.next == 1 and r.done == 0 and r.total == 12, r.status)
+    local line = PR.NextLine(t, r)
+    assert(line == "Next: Warlord's Command from Warlord Goretooth (Burning Steppes)", line)
+    MOCK.level = 50
+    r = PR.Evaluate(t)
+    assert(r.status == "prereq" and r.level == 55, r.status)
+    assert(PR.NextLine(t, r) == "Needs level 55: Warlord's Command", PR.NextLine(t, r))
+    MOCK.level = 60
+    DONE[4903] = true; DONE[4941] = true
+    r = PR.Evaluate(t)
+    assert(r.status == "ready" and r.next == 3 and r.done == 2, r.status)
+    assert(PR.NextLine(t, r) == "Next: For The Horde! from Thrall (Orgrimmar)", PR.NextLine(t, r))
+    -- in the log, with an objective left; then ready to turn in
+    MOCK.quests = { { questID = 4974, title = "For The Horde!", level = 60, complete = false } }
+    C_QuestLog.GetQuestObjectives = function() return { { text = "Rend Blackhand's head: 0/1", finished = false } } end
+    r = PR.Evaluate(t)
+    assert(r.status == "active", r.status)
+    assert(PR.NextLine(t, r) == "For The Horde!: Rend Blackhand's head: 0/1", PR.NextLine(t, r))
+    MOCK.quests[1].complete = true
+    r = PR.Evaluate(t)
+    assert(PR.NextLine(t, r) == "Turn in For The Horde!: Thrall (Orgrimmar)", PR.NextLine(t, r))
+    MOCK.quests = {}
+    -- the three Tests of Skulls: all needed, in any order
+    for _, id in ipairs({ 4974, 6566, 6567, 6568, 6569, 6570, 6582 }) do DONE[id] = true end
+    r = PR.Evaluate(t)
+    assert(r.next == 9 and r.steps[9].state == "partial" and r.status == "ready", tostring(r.next) .. " " .. r.status)
+    assert(PR.NextLine(t, r):find("Somnus (+1 more) from Emberstrife", 1, true), PR.NextLine(t, r))
+    for _, id in ipairs({ 6583, 6584, 6585, 6601 }) do DONE[id] = true end
+    r = PR.Evaluate(t)
+    assert(r.status == "ready" and r.next == 12 and r.done == 11, r.status)
+    DONE[6602] = true
+    r = PR.Evaluate(t)
+    assert(r.status == "done" and r.complete and r.next == nil and r.done == 12, r.status)
+    """
+
+@test("progression: alternatives (one of three), a prerequisite missing, a key in your bags, the other faction's tracks hidden", saved=PROG_WORLD, pre=PROG_SETUP)
+def _():
+    """
+    FACTION = "Alliance"
+    local t = T("scholomance-key-alliance")
+    assert(PR.Mine(t) and not PR.Mine(T("scholomance-key-horde")))
+    local r = PR.Evaluate(t)
+    assert(r.status == "notstarted" and r.next == 1, r.status)
+    assert(PR.NextLine(t, r):find("A Call to Arms: The Plaguelands! (or another) from Crier Goodman", 1, true), PR.NextLine(t, r))
+    DONE[5090] = true -- (the Ironforge one)
+    r = PR.Evaluate(t)
+    assert(r.steps[1].state == "done" and r.next == 2 and r.status == "ready", r.status)
+    -- a quest you skipped ahead of: the next step is after the furthest one done
+    DONE[5090] = nil; DONE[5097] = true
+    r = PR.Evaluate(t)
+    assert(r.next == 4, tostring(r.next))
+    -- Clear the Way needs one of the three: none done, so it's blocked
+    DONE[5097] = nil
+    local ok, missing = PR.PrereqsDone(5092)
+    assert(ok == false and #missing == 3)
+    -- the key itself in your bags: done, whatever the quests say
+    ITEMS[13704] = 1
+    r = PR.Evaluate(t)
+    assert(r.status == "done" and r.hasItem == true, r.status)
+    assert(PR.NextLine(t, r) == "Skeleton Key in your bags")
+    """
+
+@test("progression: unknown when the game can't tell (never done or not done); marks by hand; By hand counts only marks", saved=PROG_WORLD, pre=PROG_SETUP)
+def _():
+    """
+    local t = T("moltencore-attunement")
+    C_QuestLog.IsQuestFlaggedCompleted = nil
+    local r = PR.Evaluate(t)
+    assert(r.status == "unknown" and not r.complete, r.status)
+    assert(PR.QuestState(7848) == "unknown")
+    PR.SetMarked(7848, true)
+    r = PR.Evaluate(t)
+    assert(r.status == "done", r.status)
+    PR.SetMarked(7848, false)
+    -- By hand: the game says done, but only your marks count
+    C_QuestLog.IsQuestFlaggedCompleted = C_QuestLog_done
+    DONE[7848] = true
+    PR.SetManual("moltencore-attunement", true)
+    r = PR.Evaluate(t)
+    assert(r.status == "manual" and r.done == 0, r.status)
+    assert(PR.NextLine(t, r) == "0/1 steps marked done", PR.NextLine(t, r))
+    PR.SetMarked(7848, true)
+    assert(PR.Evaluate(t).status == "done")
+    -- per character
+    assert(HereaboutsCharDB.progression.manual["moltencore-attunement"] and HereaboutsCharDB.progression.marks[7848])
+    """
+
+@test("progression: checked against Questie (a renamed quest is flagged); the tracker's section; the window; kept by Reset", saved=PROG_WORLD, pre=PROG_SETUP)
+def _():
+    """
+    local flags = PR.Verify()
+    assert(flags[7848] and flags[7848]:find("Attunement to the Core (old)", 1, true), "Questie's name differs")
+    assert(flags[4903] == nil, "the same name: no flag")
+    assert(flags[7761] == "Questie doesn't know this quest")
+    -- nothing followed: no section
+    NS.db.hidden = false; NS.db.collapsedSections = {}
+    NS.Refresh("full"); MOCK.RunTimers()
+    local function shown(txt)
+      for _, x in ipairs(NS._titles) do if x:IsShown() and x.text and x.text._text == txt then return true end end
+      for _, x in ipairs(NS._headers) do if x:IsShown() and x.text and x.text._text and x.text._text:find(txt, 1, true) then return true end end
+    end
+    assert(not shown("Progression"))
+    PR.SetEnabled("onyxia-horde", true); PR.SetEnabled("moltencore-attunement", true)
+    NS.Refresh("full"); MOCK.RunTimers()
+    assert(shown("Progression") and shown("Onyxia's Lair: Drakefire Amulet") and shown("Molten Core: Attunement to the Core"))
+    -- completed: off the tracker
+    DONE[7848] = true
+    NS.Refresh("full"); MOCK.RunTimers()
+    assert(not shown("Molten Core: Attunement to the Core") and shown("Onyxia's Lair: Drakefire Amulet"))
+    -- the window: built and filled without errors, every instance open
+    for _, inst in ipairs(NS.PROGRESSION) do PR.Saved().open[inst.key] = true end
+    NS.OpenProgression("onyxia")
+    assert(#NS.errors == 0, NS.errors[1] and NS.errors[1].msg)
+    -- Reset keeps what you follow
+    NS.ResetDB()
+    assert(PR.IsEnabled("onyxia-horde"))
+    SlashCmdList.XPPLANNER("progression")
+    assert(#NS.errors == 0, NS.errors[1] and NS.errors[1].msg)
     """
 
 

@@ -18,6 +18,8 @@ ns.DEFAULTS = {
   hideInCombat = {},
   sortByLevel = true,   -- list every section by level, highest first (off: XP / best-fit order)
   showDungeons = true,
+  showProgression = true, -- "Progression" section (3.1.0): the attunements, keys and chains you follow
+  maxProgression = 5,
   showTraining = true,  -- "Training" section (needs What's Training)
   maxTraining = 10,     -- spells shown in it
   showCityPrices = true, -- training: base cost plus each city's price with your reputation
@@ -49,7 +51,7 @@ ns.DEFAULTS = {
   maxTurnIn = 20,
   turninZoneOnly = false, -- ...only the ones turned in where you are
   pos         = nil,    -- nil = sit under the quest tracker
-  sectionOrder = { "quests", "turnin", "pickup", "training", "dungeons" }, -- top to bottom (1.12.0)
+  sectionOrder = { "quests", "turnin", "pickup", "training", "dungeons", "progress" }, -- top to bottom (1.12.0)
 }
 
 -- The tracker's sections as modules (1.12.0): each with its own settings (shown, how many, only
@@ -60,6 +62,7 @@ ns.MODULES = {
   { key = "pickup", name = "Quests Nearby", show = "showPickup", max = "maxPickup", zone = "pickupZoneOnly" },
   { key = "training", name = "Training", show = "showTraining", max = "maxTraining" },
   { key = "dungeons", name = "Dungeons", show = "showDungeons", max = "maxDungeons", zone = "dungeonZoneOnly" },
+  { key = "progress", name = "Progression", show = "showProgression", max = "maxProgression" },
 }
 
 -- The sections' order: the saved one, with any section it lacks added at the end and anything
@@ -100,10 +103,10 @@ ns.PRESETS = {
   { "zone", "This zone", "Only what's here: active quests, turn-ins and quests to pick up in your zone; no training or dungeons.",
     { activeZoneOnly = true, turninZoneOnly = true, pickupZoneOnly = true, showTraining = false, showDungeons = false } },
   { "dungeon", "Dungeons", "Dungeons and your quests first; nothing to pick up; turn-ins and training hidden inside dungeons.",
-    { sectionOrder = { "dungeons", "quests", "turnin", "pickup", "training" }, showPickup = false,
+    { sectionOrder = { "dungeons", "progress", "quests", "turnin", "pickup", "training" }, showPickup = false,
       hideInInstance = { turnin = true, training = true, dungeons = true } } },
   { "minimal", "Minimal", "Active quests only (5), what's left to do, no XP lines, no session bar.",
-    { showTurnIn = false, showPickup = false, showTraining = false, showDungeons = false, maxQuests = 5,
+    { showTurnIn = false, showPickup = false, showTraining = false, showDungeons = false, showProgression = false, maxQuests = 5,
       showXP = false, showSession = false, hideDoneObjectives = true } },
   { "leveling", "Leveling", "Quests first, XP lines and the session's XP rate; training at your next level too.",
     { showXP = true, showNextLevel = true, sessionStats = { xph = true, xp = true, rested = true } } },
@@ -152,12 +155,14 @@ ns.Copy = Copy
 
 function ns.ResetDB()
   -- "Reset to defaults" keeps where the list is, the quests you've ignored and your saved layouts
-  local pos, ignored, layouts = HereaboutsDB.pos, HereaboutsDB.ignoredQuests, HereaboutsDB.layouts
+  -- (3.1.0: and what you follow in Progression)
+  local pos, ignored, layouts, progression = HereaboutsDB.pos, HereaboutsDB.ignoredQuests, HereaboutsDB.layouts, HereaboutsDB.progression
   wipe(HereaboutsDB)
   ns.LoadDB()
   HereaboutsDB.pos = pos
   HereaboutsDB.ignoredQuests = ignored or {}
   HereaboutsDB.layouts = layouts
+  HereaboutsDB.progression = progression
 end
 
 -- Ignore list for "Quests to Pick Up": questID -> { name, level }

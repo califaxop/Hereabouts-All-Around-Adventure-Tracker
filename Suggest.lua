@@ -358,7 +358,7 @@ end
 function ns.BuildSuggestions(logQuests)
   local db = ns.db
   local me = UnitLevel("player")
-  local result = { quests = {}, turnin = {}, nearby = {}, pickup = {}, dungeons = {}, training = {} }
+  local result = { quests = {}, turnin = {}, nearby = {}, pickup = {}, dungeons = {}, training = {}, progress = {} }
 
   -- Log quests: ready-to-turn-in first, then most XP. Gray quests are dropped.
   local quests = logQuests or LogQuests()
@@ -472,6 +472,13 @@ function ns.BuildSuggestions(logQuests)
     -- Zone: all of them (a zone has a few); All: the setting's number
     local n = db.dungeonZoneOnly and #d or math.min(db.maxDungeons, #d)
     for i = 1, n do result.dungeons[i] = d[i] end
+  end
+
+  -- Dungeon & Raid Progression (3.1.0): the tracks you follow, what to do next in each
+  if db.showProgression and ns.Progression then
+    local all = ns.Progression.Followed()
+    result.progress = {}
+    for i = 1, math.min(db.maxProgression or 5, #all) do result.progress[i] = all[i] end
   end
 
   -- Spells to train (from What's Training)
