@@ -51,7 +51,9 @@ MOCK.methods = {
   GetLeft = function(s) return s._left end, GetTop = function(s) return s._top end,
   GetBottom = function(s) return s._top and (s._top - (s._h or 16)) end,
   GetRight = function(s) return s._left and (s._left + (s._w or 250)) end,
-  GetFont = function() return "Fonts\\FRIZQT__.TTF", 12, "" end,
+  GetFont = function(s) return "Fonts\\FRIZQT__.TTF", s._fontSize or 12, "" end,
+  SetFont = function(s, _, size) s._fontSize = size end,
+  SetFontObject = function(s, f) s._font = f end,
   SetDesaturated = function(s, v) s._desat = v end,
 }
 MOCK.created = {}

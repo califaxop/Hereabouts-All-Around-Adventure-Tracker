@@ -27,9 +27,17 @@ end
 local HEADER_FONT = CreateFont("HereaboutsHeaderFont")
 local TITLE_FONT  = CreateFont("HereaboutsTitleFont")
 local LINE_FONT   = CreateFont("HereaboutsLineFont")
+-- (3.0.0 test 3) the top bar's: the headings' font, a step larger (the bar heads the whole list)
+local BAR_FONT    = CreateFont("HereaboutsBarFont")
+local BAR_STEP = 2
+local function SizeBar()
+  local path, size, flag = HEADER_FONT:GetFont()
+  if path then BAR_FONT:SetFont(path, (size or 12) + BAR_STEP, flag or "") else BAR_FONT:CopyFontObject(HEADER_FONT) end
+end
 do
   local h, t, l = Bases()
   HEADER_FONT:CopyFontObject(h); TITLE_FONT:CopyFontObject(t); LINE_FONT:CopyFontObject(l)
+  SizeBar()
 end
 
 -- EllesmereUI style: EllesmereUI's skinning API (EllesmereUI.RegisterSkin, its SKINNING_API.md) paints
@@ -334,6 +342,7 @@ local function ApplyStyle()
       pair[1]:CopyFontObject(pair[2])
     end
   end
+  SizeBar()
   Fill(TITLE_COLOR, p.title); Fill(TITLE_HOVER_COLOR, p.hover); Fill(LINE_COLOR, p.line); Fill(DONE_COLOR, p.done)
   Fill(FOCUS_COLOR, p.focus); Fill(DIM_TITLE, p.dimTitle); Fill(DIM_LINE, p.dimLine); Fill(HEADER_COLOR, p.header)
   Fill(MARK_COLOR, framedLook and ns.UI.BRONZE or p.focus)
@@ -1196,8 +1205,11 @@ local function Pin()
   return pin
 end
 
--- (3.0.0) the zone you're in, for the bar: the minimap's zone text (a subzone where you are in one)
+-- (3.0.0) the bar's label: standing on its own, the zone you're in (the minimap's zone text: a
+-- subzone where you are in one); under Siobi Minimap, whose plate right above already names it
+-- (test 3), the list's name
 local function ZoneLabel()
+  if ns.attached then return "Hereabouts" end
   local z = (GetMinimapZoneText and GetMinimapZoneText()) or (GetRealZoneText and GetRealZoneText()) or ""
   return z
 end
@@ -1206,11 +1218,11 @@ local function TopBar()
   local h = Pin()
   local collapsed = ns.db.collapsed and true or false
   -- the row (3.0.0): your zone on the left (like the minimap's zone plate), our addons' settings as
-  -- small round buttons on the right, then a bronze +/- folding the whole list into the bar; a bronze
+  -- on the right, then a bronze +/- folding the whole list into the bar; a bronze
   -- line under it. Clicking the bar folds it too.
   if not h.zoneText then
     h.zoneText = h:CreateFontString(nil, "OVERLAY")
-    h.zoneText:SetFontObject(LINE_FONT)
+    h.zoneText:SetFontObject(BAR_FONT)
     h.zoneText:SetJustifyH("LEFT"); h.zoneText:SetWordWrap(false)
     h.fold = ns.UI.FoldButton(h, 13)
     h.fold:SetPoint("RIGHT", h, "RIGHT", -2, 0)
@@ -1247,7 +1259,7 @@ local function TopBar()
   local B = ns.UI.BRONZE
   h.rule:SetVertexColor(B[1], B[2], B[3], 0.55)
   h.rule:SetShown(not collapsed)
-  local Z = ns.UI.ZONE
+  local Z = ns.attached and HEADER_COLOR or ns.UI.ZONE
   h.zoneText:SetTextColor(Z[1], Z[2], Z[3])
   h.zoneText:SetText(ZoneLabel())
   h.fold.SetOpen(not collapsed)

@@ -1318,6 +1318,10 @@ def _():
     assert(NS.attached and NS.framed and NS.topBar and NS.HeaderCount() == plain and not NS.Framed(), "attached: the bar")
     local h = NS._headers[1]
     assert(h.zoneBtn._shown and not h.fold._shown, "attached, classic look: the red buttons (test 2: the classic look works attached)")
+    -- test 3: the minimap's plate right above names the zone: the bar names the list
+    assert(NS.topBar.zoneText._text == "Hereabouts", tostring(NS.topBar.zoneText._text))
+    assert(NS.topBar.zoneText._font == HereaboutsBarFont and select(2, HereaboutsBarFont:GetFont()) == select(2, HereaboutsHeaderFont:GetFont()) + 2,
+      "the bar's own font, a step above the headings")
     SiobiMinimap = nil; NS.db.classicLook = false
     """
 
