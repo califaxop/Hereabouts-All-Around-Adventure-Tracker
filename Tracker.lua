@@ -1217,7 +1217,7 @@ end
 local function TopBar()
   local h = Pin()
   local collapsed = ns.db.collapsed and true or false
-  -- the row (3.0.0): your zone on the left (like the minimap's zone plate), our addons' settings as
+  -- the row (3.0.0): your zone on the left (under Siobi Minimap: "Hereabouts"), one settings button
   -- on the right, then a bronze +/- folding the whole list into the bar; a bronze
   -- line under it. Clicking the bar folds it too.
   if not h.zoneText then
