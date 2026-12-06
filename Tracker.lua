@@ -1957,6 +1957,9 @@ SlashCmdList.XPPLANNER = function(msg)
     if not id or id == 0 then ns.Print("/hab where <questID> (or focus a quest)"); return end
     for _, l in ipairs(ns.WhereReport(id)) do ns.Print(l) end
     return
+  elseif cmd == "data" then
+    for _, l in ipairs(ns.Data.Report()) do ns.Print(l) end
+    return
   elseif cmd == "progress" then
     for _, l in ipairs(ns.Progress.Report()) do ns.Print(l) end
     return
@@ -1965,7 +1968,7 @@ SlashCmdList.XPPLANNER = function(msg)
     for _, l in ipairs(ns.CombatFocusReport()) do ns.Print(l) end
     return
   else
-    ns.Print("/hab (settings)  -  /hab lock | unlock  -  /hab replace  -  /hab toggle  -  /hab reset (position)  -  /hab quests <n>  -  /hab session (reset)  -  /hab dungeons  -  /hab zone  -  /hab where <quest>  -  /hab progress  -  /hab focus  -  /hab questie  -  /hab status  -  /hab errors  -  /hab perf  -  /hab report")
+    ns.Print("/hab (settings)  -  /hab lock | unlock  -  /hab replace  -  /hab toggle  -  /hab reset (position)  -  /hab quests <n>  -  /hab session (reset)  -  /hab dungeons  -  /hab zone  -  /hab where <quest>  -  /hab progress  -  /hab focus  -  /hab data  -  /hab questie  -  /hab status  -  /hab errors  -  /hab perf  -  /hab report")
     return
   end
   ns.Refresh()

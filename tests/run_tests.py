@@ -731,6 +731,28 @@ def _():
     """
 
 
+@test("data (3.1.0): the client tables' build and dungeons; /hab data only reads, and says what this client lacks")
+def _():
+    """
+    local C = NS.CLIENT
+    assert(C and C.build == "1.60.1.71139" and C.source:find("client tables", 1, true))
+    assert(C.dungeons[3267].name == "The Shaper's Terrace" and C.dungeons[3267].level == 60)
+    assert(C.dungeons[3].faction == "Horde" and C.dungeons[1].faction == nil)
+    assert(C.maps[1449].name == "Un'Goro Crater" and C.maps[1449].type == 3)
+    -- every dungeon has a name; a level is a number or nil (never made up)
+    for id, d in pairs(C.dungeons) do assert(type(d.name) == "string" and (d.level == nil or type(d.level) == "number"), id) end
+    -- nothing of the live APIs in the mock: it says so, and doesn't error
+    local L = NS.Data.Report()
+    local text = table.concat(L, " | ")
+    assert(text:find("GetLFGDungeonInfo: not in this client", 1, true) and text:find("activities: not in this client", 1, true), text)
+    -- with them: it prints what they return
+    GetLFGDungeonInfo = function(id) return "N" .. id, 1, 0, 58, 60 end
+    L = NS.Data.Report(); text = table.concat(L, " | ")
+    assert(text:find("3267 (client 60, map seen 58-60): N3267, 1, 0, 58, 60", 1, true), text)
+    GetLFGDungeonInfo = nil
+    """
+
+
 @test("changelogs: the last tab opens one window with each addon's latest 2 versions, in our words")
 def _():
     """
