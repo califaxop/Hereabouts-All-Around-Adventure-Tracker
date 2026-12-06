@@ -14,7 +14,6 @@ ns.UI = UI
 UI.BRONZE      = { 0.86, 0.66, 0.36 }   -- the accent: lines, focus bar, buttons' rims (Siobi Minimap's)
 UI.BRONZE_DEEP = { 0.50, 0.38, 0.21 }   -- a lit button's fill
 UI.BUTTON_BG   = { 0.12, 0.09, 0.05 }   -- a button's dark fill
-UI.FILL        = { 0.03, 0.03, 0.03 }   -- the frame's dark fill (Siobi Minimap's map background)
 UI.ZONE        = { 0.91, 0.77, 0.47 }   -- the zone name on the top bar
 UI.COUNT       = { 0.54, 0.54, 0.54 }   -- a section's count beside its heading
 
@@ -99,6 +98,13 @@ function UI.NewBorder(parent)
   return ok2 and d or nil
 end
 
+-- A one-pixel line kept whole at any scale (3.0.0: snapped to the screen's pixels, a 1 px line could
+-- vanish at some scales and spots: the +/- showed only its upright)
+function UI.Crisp(t)
+  if t.SetSnapToPixelGrid then pcall(t.SetSnapToPixelGrid, t, false) end
+  if t.SetTexelSnappingBias then pcall(t.SetTexelSnappingBias, t, 0) end
+end
+
 -- A small square button (the headings' +/-, the top bar's fold): a dark fill in a bronze rim, a
 -- bronze minus, the plus's upright shown while folded; brighter while the mouse is over it.
 function UI.FoldButton(parent, size)
@@ -109,6 +115,7 @@ function UI.FoldButton(parent, size)
     local t = b:CreateTexture(nil, "ARTWORK")
     t:SetTexture("Interface\\Buttons\\WHITE8X8")
     t:SetSize(w, h); t:SetPoint("CENTER")
+    UI.Crisp(t)
     return t
   end
   local s = size or 13
@@ -137,4 +144,26 @@ function UI.LevelHex(level)
   local ok, c = pcall(GetQuestDifficultyColor, level)
   if not ok or type(c) ~= "table" or type(c.r) ~= "number" then return nil end
   return format("%02x%02x%02x", math.floor(c.r * 255 + 0.5), math.floor(c.g * 255 + 0.5), math.floor(c.b * 255 + 0.5))
+end
+
+-- (3.0.0) The top bar's settings button: a gear (the game's "gear" art, else its old options
+-- button) in the same bronze rim as the +/-.
+function UI.GearButton(parent, size)
+  local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
+  b:SetSize(size or 15, size or 15)
+  b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+  b.icon = b:CreateTexture(nil, "ARTWORK")
+  b.icon:SetPoint("CENTER")
+  b.icon:SetSize((size or 15) - 4, (size or 15) - 4)
+  if not (pcall(b.icon.SetAtlas, b.icon, "gear", false) and b.icon.GetAtlas and b.icon:GetAtlas()) then
+    b.icon:SetTexture("Interface\\Buttons\\UI-OptionsButton")
+  end
+  function b.Paint(hover)
+    local c, d = UI.BRONZE, UI.BUTTON_BG
+    b:SetBackdropColor(d[1], d[2], d[3], hover and 1 or 0.85)
+    b:SetBackdropBorderColor(c[1], c[2], c[3], hover and 1 or 0.7)
+    b.icon:SetVertexColor(hover and 1 or 0.85, hover and 0.9 or 0.75, hover and 0.7 or 0.55)
+  end
+  b.Paint(false)
+  return b
 end

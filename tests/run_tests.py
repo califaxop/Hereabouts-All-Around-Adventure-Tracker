@@ -1269,7 +1269,7 @@ def _():
     """
 
 
-@test("top bar (3.0.0): in the bronze frame, alone or under Siobi Minimap: your zone, our addons, a +/- folding the whole list (and session bars) into the bar; off or the classic look: the plain list")
+@test("top bar (3.0.0): in the bronze look or under Siobi Minimap: your zone, one settings button, a +/- folding the whole list (and session bars) into the bar; off or the classic look: the plain list")
 def _():
     """
     MOCK.quests = { { questID = 1, title = "Q1", level = 20 }, { questID = 2, title = "Q2", level = 21 } }
@@ -1283,18 +1283,12 @@ def _():
     assert(bar.zoneText._text == "Goldshire" and bar.zoneText._points[1] == "LEFT" and bar.zoneText._points[4] == 4, "the zone, in line with the headings")
     assert(bar.fold._shown and bar.fold._points[1] == "RIGHT", "the +/- at the right end")
     local plain = NS.HeaderCount()
-    -- our addons' settings as small round buttons left of the +/- (each addon's tab; not the Changelogs)
-    local names = {}
-    for _, b in ipairs(bar.round) do if b._shown then names[#names + 1] = b.entry.name end end
-    assert(#names >= 1 and names[1] == "Hereabouts" and not table.concat(names, ","):find("Changelogs"), table.concat(names, ", "))
-    local n = #names
-    assert(bar.roundSize == 24 and bar.round[n]._points[4] == -2 - 13 - 8, tostring(bar.round[n]._points[4]))
-    assert(bar.labelW == (235 + 14 - 2) - (n * 24 + (n - 1) * 4 + 8) - (13 + 8), tostring(bar.labelW))
-    local opened
-    local w = MOCK.obj(); w._shown = false
-    bar.round[1].entry = { name = "X", window = function() opened = true; return w end }
-    bar.round[1]._scripts.OnClick(bar.round[1])
-    assert(opened and w._shown, "a click opens that addon's settings")
+    -- one settings button left of the +/- (test 2: no round button per addon, the zone gets the row)
+    assert(bar.gear and bar.gear._points[2] == bar.fold and bar.round == nil, "one settings button")
+    assert(bar.labelW == (235 + 14 - 2) - (13 + 6) - (15 + 8), tostring(bar.labelW))
+    bar.gear._scripts.OnClick(bar.gear)
+    assert(XPPlannerOptionsWindow and XPPlannerOptionsWindow._shown, "it opens the settings (our addons as tabs)")
+    XPPlannerOptionsWindow:Hide()
     -- the session rows inside the frame, a bronze line over the first
     local s1 = NS.Session.bars[1]
     assert(s1._shown and s1.rule._shown and s1._points[2] == NS.TrackerInner, "session rows inside the frame")
@@ -1315,13 +1309,15 @@ def _():
     NS.db.collapsed = false; NS.db.siobiBar = true; NS.db.classicLook = true
     NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
     assert(NS.topBar == nil and not NS.framed and not NS.Session.bars[1].rule._shown, "classic: the plain list")
-    -- attached under Siobi Minimap: always the minimap's frame and the bar, even with the classic look
+    -- attached under Siobi Minimap with the classic look: the minimap's frame and the bar, the classic look inside
     C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
     local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
     SiobiMinimap = { API = 3, GetFrame = function() return sf end, SetJoinedBelow = function() end,
       GetBorder = function() return { kind = "unitframe", line = 3.5, inset = 3, size = 6 } end }
     NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
-    assert(NS.attached and NS.framed and NS.topBar and NS.HeaderCount() == plain, "attached: the bar")
+    assert(NS.attached and NS.framed and NS.topBar and NS.HeaderCount() == plain and not NS.Framed(), "attached: the bar")
+    local h = NS._headers[1]
+    assert(h.zoneBtn._shown and not h.fold._shown, "attached, classic look: the red buttons (test 2: the classic look works attached)")
     SiobiMinimap = nil; NS.db.classicLook = false
     """
 
@@ -1365,6 +1361,30 @@ def _():
     NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
     assert(not NS.Framed() and not NS.framed and not B.pieces.TL._shown and NS.topBar == nil, "FlareUI: its own")
     NS.UsingFlare = flare
+    """
+
+
+@test("quest item buttons (3.0.0): 24 across, centred across the margin; Active Quests' titles 8 to the right while one has a button")
+def _():
+    """
+    GetQuestLogSpecialItemInfo = function(i) return "item:" .. (10 + MOCK.quests[i].questID), 134400 end
+    MOCK.quests = { { questID = 1, title = "A", level = 20 }, { questID = 2, title = "B", level = 20 } }
+    NS.db.siobiBar = false
+    MOCK.methods.GetLeft = function(s) return s._left or 100 end
+    MOCK.methods.GetTop = function(s) return s._top or 500 end
+    MOCK.methods.GetBottom = function(s) return (s._top or 500) - 16 end
+    NS.TrackerInner._left = 70
+    NS.Refresh("full"); MOCK.RunTimers()
+    local b = NS.QuestItems.buttons[1]
+    assert(b and b._shown, "a button")
+    local p = b._points
+    assert(p[1] == "CENTER" and p[4] == 85, "centred between the edge (70) and the title (100): " .. tostring(p[1]) .. " " .. tostring(p[4]))
+    local t = NS._titles[1]
+    assert(t._points[4] == 8 + 10 + 16, "the title 8 to the right: " .. tostring(t._points[4]))
+    -- no items: back in line
+    GetQuestLogSpecialItemInfo = function() return nil end
+    NS.Refresh("full"); MOCK.RunTimers()
+    assert(NS._titles[1]._points[4] == 10 + 16, tostring(NS._titles[1]._points[4]))
     """
 
 

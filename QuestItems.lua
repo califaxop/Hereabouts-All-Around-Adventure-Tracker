@@ -15,10 +15,11 @@ local _, ns = ...
 local Q = {}
 ns.QuestItems = Q
 
--- The button sits in the list's left margin (the room between the panel's left border and the quest
--- titles, 28 px), top-aligned with its quest's title: nothing in the list moves, with or without items.
--- Quests to Turn In get no button (nothing left to use).
-local MAX, SIZE, GAP = 12, 22, 3   -- (2.3.1: 22, for the border)
+-- The button sits in the list's left margin, centred on its quest's entry; 3.0.0: also centred across
+-- the room between the frame's inside edge and the quest titles (Active Quests' titles move 8 to the
+-- right while one of them has a button: Tracker.lua, ITEM_INDENT). Quests to Turn In get no button
+-- (nothing left to use).
+local MAX, SIZE, GAP = 12, 24, 3   -- (2.3.1: 22, for the border; 3.0.0: 24)
 local buttons = {}
 Q.buttons = buttons
 local pending -- the list to show once combat ends
@@ -124,7 +125,15 @@ local function Apply(list)
         b:SetFrameStrata(strata); b:SetFrameLevel(level)
         b:SetScale(math.max(0.5, k or 1)) -- (the list's scale)
         b:ClearAllPoints()
-        b:SetPoint("RIGHT", UIParent, "BOTTOMLEFT", (x - GAP) / b:GetScale(), y / b:GetScale())   -- centred on its entry
+        -- centred on its entry, and across the margin (from the frame's inside edge to the title)
+        local inner = ns.TrackerInner
+        local edge = inner and inner:GetLeft()
+        if edge and edge < x / (k or 1) then
+          local cx = (edge * (k or 1) + x) / 2
+          b:SetPoint("CENTER", UIParent, "BOTTOMLEFT", cx / b:GetScale(), y / b:GetScale())
+        else
+          b:SetPoint("RIGHT", UIParent, "BOTTOMLEFT", (x - GAP) / b:GetScale(), y / b:GetScale())
+        end
         b:Show()
         Paint(b)
 

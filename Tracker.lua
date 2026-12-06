@@ -305,12 +305,12 @@ if type(MinimapCluster) == "table" and type(MinimapCluster.SetEditModeScale) == 
   end)
 end
 
--- The bronze frame (3.0.0, Theme.lua): the default with our own look; with Siobi Minimap the list
--- attached under it is always in it (the minimap's frame). "Classic look" (Settings, Tracker): the
--- earlier tooltip border or soft edges.
+-- The bronze look (3.0.0, Theme.lua): the default with our own look. "Classic look" (Settings,
+-- Tracker): the earlier look (the tooltip border or soft edges, the red buttons, [level] and dashes);
+-- attached under Siobi Minimap, the list keeps the minimap's frame either way.
 function ns.Framed()
   if not ns.db or not ns.OwnLook() then return false end
-  return not ns.db.classicLook or ns.AttachTarget() ~= nil
+  return not ns.db.classicLook
 end
 
 local function ApplyStyle()
@@ -390,13 +390,12 @@ function ns.ApplyBackdrop()
   -- (3.0.0) in one frame: the list, the top bar and the session rows (attached, or the bronze frame)
   ns.framed = ns.attached or framedLook
   AnchorBox(3)
-  local F = ns.UI.FILL
   if sf then
-    -- attached: the minimap's own border round its dark fill (3.0.0: the same fill as the minimap's), no fade
+    -- attached: the minimap's own border round the Game Menu's dark background, no fade
     local r = AttachRatio(sf)
-    boxed:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", insets = { left = 1, right = 1, top = 0, bottom = 1 } })
+    boxed:SetBackdrop({ bgFile = DIALOG_BG, tile = true, tileSize = 32, insets = { left = 1, right = 1, top = 0, bottom = 1 } })
     for _, t in ipairs(pieces) do t:Hide() end
-    boxed:SetBackdropColor(F[1], F[2], F[3], a)
+    boxed:SetBackdropColor(1, 1, 1, a)
     OwnBorder(false)
     AttachBorder(true, api, r)
     boxed:Show()
@@ -404,10 +403,11 @@ function ns.ApplyBackdrop()
   end
   AttachBorder(false)
   if framedLook then
-    -- (3.0.0) the bronze frame: the player frame's border round a dark fill, no fade
-    boxed:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", insets = { left = 1, right = 1, top = 1, bottom = 1 } })
+    -- (3.0.0) the bronze frame: the player frame's border round the Game Menu's dark background (as
+    -- under the minimap), no fade
+    boxed:SetBackdrop({ bgFile = DIALOG_BG, tile = true, tileSize = 32, insets = { left = 1, right = 1, top = 1, bottom = 1 } })
     for _, t in ipairs(pieces) do t:Hide() end
-    boxed:SetBackdropColor(F[1], F[2], F[3], a)
+    boxed:SetBackdropColor(1, 1, 1, a)
     OwnBorder(true)
     boxed:Show()
     return
@@ -581,7 +581,7 @@ local function GetHeader()
     -- the clean look (default): one bronze line under the heading, fading out to the right
     h.line = h:CreateTexture(nil, "ARTWORK")
     h.line:SetTexture("Interface\\Buttons\\WHITE8X8")
-    h.line:SetHeight(1)
+    h.line:SetHeight(1); ns.UI.Crisp(h.line)
     h.line:SetPoint("BOTTOMLEFT", h, "BOTTOMLEFT", 2, 0); h.line:SetPoint("BOTTOMRIGHT", h, "BOTTOMRIGHT", 0, 0)
     if h.line.SetGradient and CreateColor then
       h.line:SetGradient("HORIZONTAL", CreateColor(0.86, 0.66, 0.36, 0.9), CreateColor(0.86, 0.66, 0.36, 0))
@@ -623,7 +623,6 @@ local function GetHeader()
   h:SetWidth(WIDTH)
   -- (the Hereabouts bar shows a button instead of a heading: a reused header gets its heading back)
   h.text:ClearAllPoints(); h.text:SetPoint("LEFT", 4, 0); h.text:Show()
-  if h.round then for _, b in ipairs(h.round) do b:Hide() end end
   local flare = ns.UsingFlare()
   local framed = framedLook
   local clean = not flare and (framed or not ns.db.classicHeaders)
@@ -1165,13 +1164,13 @@ end
 -- only between our own addons: FlareUI and EllesmereUI bring their own minimaps, so neither the bar
 -- nor attaching applies while one of them is styling the list
 function ns.OwnLook() return not ns.UsingFlare() and not ns.UsingEUI() end
--- the bar shows in the bronze frame (3.0.0; before: only while attached under Siobi Minimap)
-function ns.SiobiBar() return ns.db.siobiBar ~= false and ns.Framed() end
+-- the bar shows in the bronze look and under Siobi Minimap (3.0.0; before: only under Siobi Minimap)
+function ns.SiobiBar() return ns.db.siobiBar ~= false and (ns.Framed() or ns.AttachTarget() ~= nil) end
 function ns.Collapsed() return ns.SiobiBar() and ns.db.collapsed and true or false end
 function ns.HeaderCount() return used.h end
 
--- our addons (each one's settings tab: CalifaxOPAddons, Suite.lua), in the tabs' order: the bar's
--- small round buttons (not the Changelogs tab)
+-- our addons (each one's settings tab: CalifaxOPAddons, Suite.lua), in the tabs' order: named in the
+-- settings button's tooltip (not the Changelogs tab)
 local function SuiteEntries()
   local reg = _G.CalifaxOPAddons
   local list = {}
@@ -1181,40 +1180,8 @@ local function SuiteEntries()
   return list
 end
 
-local function RoundButton(parent)
-  local b = CreateFrame("Button", nil, parent)
-  -- the player frame's small circle (behind its level): a dark disc in a bronze ring
-  b.ring = b:CreateTexture(nil, "BACKGROUND")
-  b.ring:SetAllPoints()
-  if not pcall(b.ring.SetAtlas, b.ring, "UI-HUD-UnitFrame-SmallCircle") then
-    b.ring:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
-  end
-  b.icon = b:CreateTexture(nil, "ARTWORK")
-  b.icon:SetPoint("CENTER")
-  local mask = b:CreateMaskTexture()
-  mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-  mask:SetAllPoints(b.icon)
-  b.icon:AddMaskTexture(mask)
-  b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
-  b:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
-    GameTooltip:SetText(self.entry.name, 1, 1, 1)
-    if self.entry.tagline then GameTooltip:AddLine(self.entry.tagline, nil, nil, nil, true) end
-    GameTooltip:AddLine("Click for its settings.", 0.6, 0.6, 0.6)
-    GameTooltip:Show()
-  end)
-  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  b:SetScript("OnClick", function(self)
-    local ok, w = pcall(self.entry.window)
-    if not (ok and w) then return end
-    if w:IsShown() then w:Hide() else w:Show() end
-  end)
-  return b
-end
-
--- the row reaches 14 into the list's left padding (headings' art reaches 15); the round buttons
--- 24 across (less only if many), the zone name filling the rest (at least 90)
-local BAR_L, BTN_MIN, ROUND, ROUND_GAP, BAR_GAP = 14, 90, 24, 4, 8
+-- the row reaches 14 into the list's left padding (headings' art reaches 15)
+local BAR_L, BAR_GAP = 14, 8
 -- The bar's row is pinned at the list's top (2.3.1): a frame on the list itself, not in its scrolling
 -- part, which starts below it; so the buttons stay put while the quests scroll under them.
 local PIN_H, PIN_GAP = 25, 4
@@ -1261,6 +1228,21 @@ local function TopBar()
     h:SetScript("OnEnter", tip)
     h:SetScript("OnLeave", function() GameTooltip:Hide() end)
     h.fold.OnHover = function(self, on) if on then tip(self) else GameTooltip:Hide() end end
+    h.gear = ns.UI.GearButton(h, 15)
+    h.gear:SetPoint("RIGHT", h.fold, "LEFT", -6, 0)
+    h.gear:SetScript("OnClick", function() GameTooltip:Hide(); if ns.OpenOptions then ns.OpenOptions() end end)
+    h.gear:SetScript("OnEnter", function(self)
+      self.Paint(true)
+      GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+      GameTooltip:SetText("Settings", 1, 1, 1)
+      local names = {}
+      for _, e in ipairs(SuiteEntries()) do names[#names + 1] = e.name end
+      GameTooltip:AddLine(#names > 1 and ("Hereabouts and our other addons, as tabs at the top: " .. table.concat(names, ", ") .. ".")
+        or "Hereabouts' settings.", 0.8, 0.8, 0.8, true)
+      GameTooltip:Show()
+    end)
+    h.gear:SetScript("OnLeave", function(self) self.Paint(false); GameTooltip:Hide() end)
+    ns.UI.Crisp(h.rule)
   end
   local B = ns.UI.BRONZE
   h.rule:SetVertexColor(B[1], B[2], B[3], 0.55)
@@ -1269,15 +1251,11 @@ local function TopBar()
   h.zoneText:SetTextColor(Z[1], Z[2], Z[3])
   h.zoneText:SetText(ZoneLabel())
   h.fold.SetOpen(not collapsed)
-  -- our addons' settings: round buttons, from the +/- leftwards; the zone name takes what's left
-  local list = SuiteEntries()
-  local n = #list
+  -- one settings button (3.0.0 test 2: the round button per addon crowded the zone name out): the
+  -- settings window, whose tabs are all our addons; the zone name takes the rest of the row
   local rowW = WIDTH + BAR_L - 2                       -- from 14 into the padding to 2 short of the right
-  local foldW = 13 + BAR_GAP
-  local size = ROUND
-  if n > 0 then size = math.max(14, math.min(ROUND, (rowW - foldW - BTN_MIN - BAR_GAP - (n - 1) * ROUND_GAP) / n)) end
-  local roundW = n > 0 and (n * size + (n - 1) * ROUND_GAP + BAR_GAP) or 0
-  h.roundSize, h.labelW = size, rowW - roundW - foldW
+  local foldW, gearW = 13 + 6, 15 + BAR_GAP
+  h.labelW = rowW - foldW - gearW
   h.zoneText:ClearAllPoints()
   h.zoneText:SetPoint("LEFT", h, "LEFT", 4, 0)   -- (in line with the headings)
   h.zoneText:SetWidth(math.max(40, h.labelW - BAR_L - 4))
@@ -1288,20 +1266,6 @@ local function TopBar()
   end
   h.fold:SetScript("OnClick", Toggle)
   h:SetScript("OnClick", Toggle)
-  h.round = h.round or {}
-  for i, e in ipairs(list) do
-    local b = h.round[i] or RoundButton(h)
-    h.round[i] = b
-    b.entry = e
-    b:SetSize(size, size)
-    b.icon:SetSize(size * 0.76, size * 0.76)
-    b.icon:SetTexture(e.icon)
-    b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)   -- (the icon's own edge trimmed: sharper in the circle)
-    b:ClearAllPoints()
-    b:SetPoint("RIGHT", h, "RIGHT", -2 - foldW - (n - i) * (size + ROUND_GAP), 0)
-    b:Show()
-  end
-  for i = #list + 1, #h.round do h.round[i]:Hide() end
   h:Show()
   shownSomething = true
   ns.topBar = h
@@ -1364,6 +1328,7 @@ function ns.Render(s)
   local items = {} -- quests with a usable item: { itemID, icon, title, questID, row } (buttons in the left margin,
   -- beside their titles: the rows themselves never move for them, see QuestItems.lua)
   local qIndent = 0
+  local ITEM_INDENT = 8
   if ns.Session then ns.Session.Paint() end
   local bar = ns.SiobiBar()
   ns.topBar = nil
@@ -1380,6 +1345,11 @@ function ns.Render(s)
     -- is hidden in combat: then only they do)
     local onlyCombat = s.combatFocus and SectionHidden("quests")
     DiffQuests(s.quests)
+    -- (3.0.0) room for the quest item buttons: the titles 8 to the right while one has a button
+    qIndent = 0
+    if ns.db.showQuestItems then
+      for _, q in ipairs(s.quests) do if q.item then qIndent = ITEM_INDENT; break end end
+    end
     if (s.combatFocus or not SectionHidden("quests")) and (#s.quests > 0 or qElse > 0)
       and Section("Active Quests", #s.quests, "quests", "activeZoneOnly") then
       for _, q in ipairs(s.quests) do

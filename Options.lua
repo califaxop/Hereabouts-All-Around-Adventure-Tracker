@@ -373,9 +373,9 @@ local function PageTracker(p)
   local rat = at.Refresh
   at.Refresh = function() rat(); at.SetActive(ns.SiobiLoaded() and ns.OwnLook()) end
   local sb = R:Check("Top bar", Setting("siobiBar", function() ns.Refresh() end),
-    "In the bronze frame: a bar on top of the list with your zone, a button that folds the whole list into the bar, and our addons' settings.")
+    "In the bronze look or under Siobi Minimap: a bar on top of the list with your zone, a settings button (all our addons' settings, as tabs) and a +/- that folds the whole list into the bar.")
   local rsb = sb.Refresh
-  sb.Refresh = function() rsb(); sb.SetActive(ns.Framed()) end
+  sb.Refresh = function() rsb(); sb.SetActive(ns.Framed() or ns.attached) end
   R:Button("Position", "Move under quest tracker", 200, function() ns.db.pos = nil; ns.PlaceFrame(); Changed() end,
     "Put the list back under the game's quest tracker.")
 
@@ -383,13 +383,13 @@ local function PageTracker(p)
   -- (the look follows EllesmereUI / FlareUI on its own when they're installed)
   -- 3.0.0: the bronze frame (the look shared with Siobi Minimap) by default; the earlier look on request
   local look = R:Check("Classic look", Setting("classicLook", function() Restyle(); ns.Refresh() end),
-    "The earlier look: the tooltip border (or soft edges) and the classic headings, instead of the bronze frame. Under Siobi Minimap the list always takes the minimap's frame. FlareUI and EllesmereUI draw their own.")
+    "The earlier look instead of the bronze one: the tooltip border (or soft edges), red buttons, [level] and dashes. Under Siobi Minimap the list keeps the minimap's frame. FlareUI and EllesmereUI draw their own.")
   local rl = look.Refresh
   look.Refresh = function() rl(); look.SetActive(ns.OwnLook()) end
-  local function Classic() return ns.OwnLook() and ns.db.classicLook and not ns.attached end
-  local border = R:Check("Border", Setting("showBorder", Restyle), "With the classic look: a border around the list (off: soft edges).", true)
+  local function Classic() return ns.OwnLook() and ns.db.classicLook end
+  local border = R:Check("Border", Setting("showBorder", Restyle), "With the classic look: a border around the list (off: soft edges). Under Siobi Minimap it has the minimap's.", true)
   local r = border.Refresh
-  border.Refresh = function() r(); border.SetActive(Classic()) end
+  border.Refresh = function() r(); border.SetActive(Classic() and not ns.attached) end
   -- the earlier section headings (the quest tracker's header art), for those who prefer them
   local classic = R:Check("Classic section headings", Setting("classicHeaders", function() ns.Refresh() end),
     "With the classic look: the quest tracker's own heading art for each section.", true)
