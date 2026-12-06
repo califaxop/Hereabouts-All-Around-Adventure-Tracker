@@ -237,10 +237,10 @@ local DIALOG_BG = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark"
 local function Skin(bar)
   local th = ns.Theme()
   local a = math.max(ns.db.bgAlpha or 0, 0.55)
-  local key = tostring(th.flare) .. tostring(th.eui) .. a .. th.accent[1] .. tostring(ns.attached)
+  local key = tostring(th.flare) .. tostring(th.eui) .. a .. th.accent[1] .. tostring(ns.framed)
   if bar.skinKey ~= key then
     bar.skinKey = key
-    if ns.attached then -- inside the attached frame (under Siobi Minimap): plain rows, its background
+    if ns.framed then -- inside the list's frame (attached, or the bronze frame: 3.0.0): plain rows, its background
       bar:SetBackdrop(nil)
     elseif th.eui then -- EllesmereUI: its flat panel, a thin grey border
       bar:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1,
@@ -321,6 +321,13 @@ local function Bar(i)
   bar.text = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   bar.text:SetPoint("LEFT", 8, 0); bar.text:SetPoint("RIGHT", -8, 0)
   bar.text:SetJustifyH("CENTER"); bar.text:SetWordWrap(false)
+  -- (3.0.0) in the list's frame: a bronze line over the first row, parting the stats from the list
+  bar.rule = bar:CreateTexture(nil, "ARTWORK")
+  bar.rule:SetTexture("Interface\\Buttons\\WHITE8X8")
+  bar.rule:SetHeight(1)
+  bar.rule:SetPoint("TOPLEFT", 18, 0); bar.rule:SetPoint("TOPRIGHT", -4, 0)
+  bar.rule:SetVertexColor(0.86, 0.66, 0.36, 0.55)
+  bar.rule:Hide()
   bar:EnableMouse(true)
   bar:SetScript("OnEnter", Tooltip)
   bar:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -347,8 +354,9 @@ function S.Paint()
       if #parts > 0 then lines[#lines + 1] = table.concat(parts, "  \194\183  "); kinds[#lines] = st[4] end
     end
     if #lines == 0 then lines[1] = "Session: pick what to show in /hab" end
-    -- attached under Siobi Minimap: rows flush under the list, inside its frame; else bars under the box
-    local inside = ns.attached and ns.TrackerInner
+    -- in the list's frame (attached under Siobi Minimap, or the bronze frame: 3.0.0): rows flush under
+    -- the list, inside its frame, a bronze line over the first; else bars under the box
+    local inside = ns.framed and ns.TrackerInner
     local anchor = inside or ns.TrackerBox or ns.TrackerFrame
     for i, line in ipairs(lines) do
       local bar = Bar(i)
@@ -358,13 +366,14 @@ function S.Paint()
       bar:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, gap)
       bar:SetPoint("TOPRIGHT", anchor, "BOTTOMRIGHT", 0, gap)
       Skin(bar)
+      if bar.rule then bar.rule:SetShown(inside and i == 1 and true or false) end
       bar.text:SetText(line)
       bar:Show()
       anchor, used = bar, i
     end
   end
   for i = used + 1, #bars do bars[i]:Hide() end
-  if ns.SetBoxBottom then ns.SetBoxBottom(ns.attached and used > 0 and bars[used] or nil) end
+  if ns.SetBoxBottom then ns.SetBoxBottom(ns.framed and used > 0 and bars[used] or nil) end
 end
 
 -- keep the numbers moving

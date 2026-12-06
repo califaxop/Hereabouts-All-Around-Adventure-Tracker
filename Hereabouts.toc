@@ -10,6 +10,7 @@
 ## OptionalDeps: Questie, QuestieDB, EllesmereUI, FlareUI, WhatsTraining
 
 Core.lua
+Theme.lua
 Dungeons.lua
 Locations.lua
 QuestieSource.lua

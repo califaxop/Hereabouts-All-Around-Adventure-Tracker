@@ -372,23 +372,29 @@ local function PageTracker(p)
     "With Siobi Minimap installed: the list sits flush under the minimap, at its width and in its border, as one piece; it moves with the minimap. Untick to place the list on its own. (Not with FlareUI or EllesmereUI: they bring their own minimaps.)")
   local rat = at.Refresh
   at.Refresh = function() rat(); at.SetActive(ns.SiobiLoaded() and ns.OwnLook()) end
-  local sb = R:Check("Collapsible bar with Siobi Minimap", Setting("siobiBar", function() ns.Refresh() end),
-    "While attached under Siobi Minimap: a Hereabouts bar on top of the list (its button folds the whole list into that bar, our addons' settings beside it). Not attached: the normal list.")
+  local sb = R:Check("Top bar", Setting("siobiBar", function() ns.Refresh() end),
+    "In the bronze frame: a bar on top of the list with your zone, a button that folds the whole list into the bar, and our addons' settings.")
   local rsb = sb.Refresh
-  sb.Refresh = function() rsb(); sb.SetActive(ns.SiobiLoaded() and ns.OwnLook() and ns.db.attachMinimap ~= false) end
+  sb.Refresh = function() rsb(); sb.SetActive(ns.Framed()) end
   R:Button("Position", "Move under quest tracker", 200, function() ns.db.pos = nil; ns.PlaceFrame(); Changed() end,
     "Put the list back under the game's quest tracker.")
 
   R:Section("Look")
   -- (the look follows EllesmereUI / FlareUI on its own when they're installed)
-  local border = R:Check("Border", Setting("showBorder", Restyle), "A border around the list. FlareUI and EllesmereUI draw their own.")
+  -- 3.0.0: the bronze frame (the look shared with Siobi Minimap) by default; the earlier look on request
+  local look = R:Check("Classic look", Setting("classicLook", function() Restyle(); ns.Refresh() end),
+    "The earlier look: the tooltip border (or soft edges) and the classic headings, instead of the bronze frame. Under Siobi Minimap the list always takes the minimap's frame. FlareUI and EllesmereUI draw their own.")
+  local rl = look.Refresh
+  look.Refresh = function() rl(); look.SetActive(ns.OwnLook()) end
+  local function Classic() return ns.OwnLook() and ns.db.classicLook and not ns.attached end
+  local border = R:Check("Border", Setting("showBorder", Restyle), "With the classic look: a border around the list (off: soft edges).", true)
   local r = border.Refresh
-  border.Refresh = function() r(); border.SetActive(not ns.UsingFlare() and not ns.UsingEUI()) end
+  border.Refresh = function() r(); border.SetActive(Classic()) end
   -- the earlier section headings (the quest tracker's header art), for those who prefer them
   local classic = R:Check("Classic section headings", Setting("classicHeaders", function() ns.Refresh() end),
-    "The quest tracker's own heading art for each section (without FlareUI).")
+    "With the classic look: the quest tracker's own heading art for each section.", true)
   local rc = classic.Refresh
-  classic.Refresh = function() rc(); classic.SetActive(not ns.UsingFlare()) end
+  classic.Refresh = function() rc(); classic.SetActive(Classic()) end
   R:Slider("Scale", 0.6, 1.5, 0.01, Setting("scale", function() ns.PlaceFrame() end), pct)
   R:Slider("Background opacity", 0, 1, 0.01, Setting("bgAlpha", function() ns.ApplyBackdrop() end), pct)
   R:Slider("Width", 180, 400, 1, Setting("width", function() ns.Refresh() end), function(v) return v .. " px" end, "How wide the list is.")

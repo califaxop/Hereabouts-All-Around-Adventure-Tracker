@@ -56,6 +56,9 @@ end
 local TITLE_COLOR, TITLE_HOVER_COLOR, LINE_COLOR, DONE_COLOR = {}, {}, {}, {}
 local FOCUS_COLOR, DIM_TITLE, DIM_LINE, HEADER_COLOR = {}, {}, {}, {}
 local COMBAT_COLOR = { 0.45, 0.85, 1 } -- the quest (and objective) of what you're fighting
+local MARK_COLOR = {} -- the focused quest's bar (3.0.0: bronze in the bronze frame; the focus colour otherwise)
+local DASH = "- "     -- before each line under a title (3.0.0: none in the bronze frame, the lines indented instead)
+local framedLook = false -- drawing in the bronze frame (3.0.0), as of the last ApplyStyle
 -- low-level (grey) quests: the game's own colour for them
 local GRAY_TITLE = (QuestDifficultyColors and QuestDifficultyColors.trivial
   and { QuestDifficultyColors.trivial.r, QuestDifficultyColors.trivial.g, QuestDifficultyColors.trivial.b }) or { 0.5, 0.5, 0.5 }
@@ -67,6 +70,11 @@ local PALETTES = {
   blizzard = {
     title = { 0.75, 0.61, 0 }, hover = { 1, 0.82, 0 }, line = { 0.8, 0.8, 0.8 }, done = { 0.6, 0.6, 0.6 },
     focus = { 1, 0.9, 0.35 }, dimTitle = { 0.5, 0.45, 0.3 }, dimLine = { 0.5, 0.5, 0.5 }, header = { 1, 0.82, 0 },
+  },
+  -- the bronze frame (3.0.0, Theme.lua): Blizzard gold headings, soft gold titles, light grey lines
+  bronze = {
+    title = { 0.90, 0.75, 0.36 }, hover = { 1, 0.88, 0.55 }, line = { 0.82, 0.82, 0.82 }, done = { 0.55, 0.55, 0.55 },
+    focus = { 1, 0.89, 0.55 }, dimTitle = { 0.55, 0.48, 0.32 }, dimLine = { 0.5, 0.5, 0.5 }, header = { 1, 0.82, 0 },
   },
   -- FlareUI's quest tracker (Modules/ObjectiveTracker.lua): Blizzard gold titles, blue focus,
   -- bronze headings, light-grey objectives, untracked text at 55% brightness
@@ -90,6 +98,7 @@ do -- start on the Blizzard palette until settings are loaded
   local p = PALETTES.blizzard
   Fill(TITLE_COLOR, p.title); Fill(TITLE_HOVER_COLOR, p.hover); Fill(LINE_COLOR, p.line); Fill(DONE_COLOR, p.done)
   Fill(FOCUS_COLOR, p.focus); Fill(DIM_TITLE, p.dimTitle); Fill(DIM_LINE, p.dimLine); Fill(HEADER_COLOR, p.header)
+  Fill(MARK_COLOR, p.focus)
 end
 
 -- FlareUI's own border texture, read from the installed FlareUI (nil if it isn't loaded).
@@ -272,12 +281,13 @@ local function AttachBorder(show, api, r)
   P.bottom:SetPoint("BOTTOMLEFT", C, 0); P.bottom:SetPoint("BOTTOMRIGHT", -C, 0); P.bottom:SetHeight(C)
 end
 ns.attached = false
+ns.framed = false -- (3.0.0) the list, the top bar and the session rows in one frame (attached, or the bronze frame)
 -- attached, the session bars sit inside the frame, under the list: the box's bottom wraps the last
 local boxBottom
 local function AnchorBox(d)
   boxed:ClearAllPoints()
   boxed:SetPoint("TOPLEFT", inner, "TOPLEFT", -d, d)
-  if boxBottom and ns.attached then
+  if boxBottom and ns.framed then
     boxed:SetPoint("BOTTOMRIGHT", boxBottom, "BOTTOMRIGHT", d, -(d + PAD_BOTTOM))
   else
     boxed:SetPoint("BOTTOMRIGHT", inner, "BOTTOMRIGHT", d, -d)
@@ -286,7 +296,7 @@ end
 function ns.SetBoxBottom(f)
   if boxBottom == f then return end
   boxBottom = f
-  if ns.attached then AnchorBox(3) end
+  if ns.framed then AnchorBox(3) end
 end
 -- the minimap's Edit Mode size changes its frame's scale: follow it
 if type(MinimapCluster) == "table" and type(MinimapCluster.SetEditModeScale) == "function" and hooksecurefunc then
@@ -295,8 +305,17 @@ if type(MinimapCluster) == "table" and type(MinimapCluster.SetEditModeScale) == 
   end)
 end
 
+-- The bronze frame (3.0.0, Theme.lua): the default with our own look; with Siobi Minimap the list
+-- attached under it is always in it (the minimap's frame). "Classic look" (Settings, Tracker): the
+-- earlier tooltip border or soft edges.
+function ns.Framed()
+  if not ns.db or not ns.OwnLook() then return false end
+  return not ns.db.classicLook or ns.AttachTarget() ~= nil
+end
+
 local function ApplyStyle()
-  local p = ns.UsingFlare() and PALETTES.flare or PALETTES.blizzard
+  framedLook = ns.Framed() and true or false
+  local p = ns.UsingFlare() and PALETTES.flare or (framedLook and PALETTES.bronze) or PALETTES.blizzard
   local S = ns.UsingEUI()
   if S then -- EllesmereUI: white titles, its accent for headings, focus and hover
     local acc = EUIAccent(S)
@@ -317,6 +336,17 @@ local function ApplyStyle()
   end
   Fill(TITLE_COLOR, p.title); Fill(TITLE_HOVER_COLOR, p.hover); Fill(LINE_COLOR, p.line); Fill(DONE_COLOR, p.done)
   Fill(FOCUS_COLOR, p.focus); Fill(DIM_TITLE, p.dimTitle); Fill(DIM_LINE, p.dimLine); Fill(HEADER_COLOR, p.header)
+  Fill(MARK_COLOR, framedLook and ns.UI.BRONZE or p.focus)
+  DASH = framedLook and "" or "- "
+end
+
+-- the bronze frame round the list standing on its own (3.0.0; attached, AttachBorder draws it)
+local ownBorder
+local function OwnBorder(show)
+  if not show then if ownBorder then ownBorder:SetShown(false) end; return end
+  if ownBorder == nil then ownBorder = ns.UI.NewBorder(boxed) or false end
+  ns._ownBorder = ownBorder -- (for checks)
+  if ownBorder then ownBorder:SetShown(true) end
 end
 
 function ns.ApplyBackdrop()
@@ -326,7 +356,7 @@ function ns.ApplyBackdrop()
   local S = ns.UsingEUI()
   if S then
     -- EllesmereUI: its flat panel colour, a thin grey border
-    AttachBorder(false)
+    AttachBorder(false); OwnBorder(false); ns.framed = false
     for _, t in ipairs(pieces) do t:Hide() end
     boxed:ClearAllPoints()
     boxed:SetPoint("TOPLEFT", inner, "TOPLEFT", -1, 1)
@@ -342,7 +372,7 @@ function ns.ApplyBackdrop()
   end
   if ns.UsingFlare() then
     -- FlareUI's window: dark dialog background, FlareUI Frames border tinted bronze (16 px edge, 3 px inset)
-    AttachBorder(false)
+    AttachBorder(false); OwnBorder(false); ns.framed = false
     for _, t in ipairs(pieces) do t:Hide() end
     local edge = ns.FlareBorder()
     boxed:ClearAllPoints()
@@ -357,19 +387,32 @@ function ns.ApplyBackdrop()
   end
   local sf, api = ns.AttachTarget()
   ns.attached = sf ~= nil
+  -- (3.0.0) in one frame: the list, the top bar and the session rows (attached, or the bronze frame)
+  ns.framed = ns.attached or framedLook
   AnchorBox(3)
+  local F = ns.UI.FILL
   if sf then
-    -- attached: the minimap's own border (the Game Menu's) round the menu's dark background, no fade
+    -- attached: the minimap's own border round its dark fill (3.0.0: the same fill as the minimap's), no fade
     local r = AttachRatio(sf)
-    boxed:SetBackdrop({ bgFile = DIALOG_BG, tile = true, tileSize = 32,
-      insets = { left = 1, right = 1, top = 0, bottom = 1 } })
+    boxed:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", insets = { left = 1, right = 1, top = 0, bottom = 1 } })
     for _, t in ipairs(pieces) do t:Hide() end
-    boxed:SetBackdropColor(1, 1, 1, a)
+    boxed:SetBackdropColor(F[1], F[2], F[3], a)
+    OwnBorder(false)
     AttachBorder(true, api, r)
     boxed:Show()
     return
   end
   AttachBorder(false)
+  if framedLook then
+    -- (3.0.0) the bronze frame: the player frame's border round a dark fill, no fade
+    boxed:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", insets = { left = 1, right = 1, top = 1, bottom = 1 } })
+    for _, t in ipairs(pieces) do t:Hide() end
+    boxed:SetBackdropColor(F[1], F[2], F[3], a)
+    OwnBorder(true)
+    boxed:Show()
+    return
+  end
+  OwnBorder(false)
   boxed:SetBackdrop({ bgFile = BLIZZ_BG, edgeFile = BLIZZ_EDGE, tile = true, tileSize = 16, edgeSize = 16,
     insets = { left = 4, right = 4, top = 4, bottom = 4 } })
   -- soft fade only when there's no border
@@ -390,7 +433,7 @@ end
 function ns.Theme()
   ApplyStyle()
   local S, flare = ns.UsingEUI(), ns.UsingFlare()
-  return { flare = flare, eui = S and true or false, title = TITLE_COLOR, line = LINE_COLOR, lineFont = LINE_FONT,
+  return { flare = flare, eui = S and true or false, framed = ns.framed, title = TITLE_COLOR, line = LINE_COLOR, lineFont = LINE_FONT,
     accent = (S and EUIAccent(S)) or (flare and FLARE_BRONZE) or ns.BLIZZ_BORDER_COLOR }
 end
 
@@ -426,7 +469,8 @@ local function UpdateThumb()
     track:ClearAllPoints(); track:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 3, 0); track:SetHeight(viewH)
     track:Show()
   else
-    thumb:SetVertexColor(0.55, 0.45, 0.3, 0.8); thumb:SetWidth(2)
+    local c = framedLook and ns.UI.BRONZE or { 0.55, 0.45, 0.3 }
+    thumb:SetVertexColor(c[1], c[2], c[3], 0.8); thumb:SetWidth(2)
     track:Hide()
   end
   local h = math.max(12, viewH * viewH / (viewH + maxScroll))
@@ -463,7 +507,7 @@ scroll:SetScript("OnVerticalScroll", function() ItemsNextFrame() end)
 -- Pools
 ---------------------------------------------------------------------------
 local headers, titles, lines = {}, {}, {}
-ns._headers = headers -- (for checks)
+ns._headers, ns._titles, ns._lines = headers, titles, lines -- (for checks)
 local used = { h = 0, t = 0, l = 0 }
 
 -- a Zone / All button on a heading: the game's red button, sharing the small box's actions
@@ -527,8 +571,10 @@ local function GetHeader()
       local z = h.zone
       local on = z.key and ns.db[z.key]
       z.text:SetText(on and "Zone" or "All")
-      z:SetBackdropColor(FLARE_BOX[1], FLARE_BOX[2], FLARE_BOX[3], on and (z.hover and 0.75 or 0.55) or (z.hover and 0.35 or 0.15))
-      z:SetBackdropBorderColor(FLARE_BRONZE[1], FLARE_BRONZE[2], FLARE_BRONZE[3], z.hover and 1 or 0.7)
+      local rim, box = FLARE_BRONZE, FLARE_BOX
+      if framedLook then rim, box = ns.UI.BRONZE, ns.UI.BRONZE_DEEP end
+      z:SetBackdropColor(box[1], box[2], box[3], on and (z.hover and 0.75 or 0.55) or (z.hover and 0.35 or 0.15))
+      z:SetBackdropBorderColor(rim[1], rim[2], rim[3], z.hover and 1 or 0.7)
       if on then z.text:SetTextColor(TITLE_COLOR[1], TITLE_COLOR[2], TITLE_COLOR[3])
       else z.text:SetTextColor(LINE_COLOR[1], LINE_COLOR[2], LINE_COLOR[3]) end
     end
@@ -549,6 +595,10 @@ local function GetHeader()
     h.plusHi:SetAllPoints(h.plus); h.plusHi:SetBlendMode("ADD")
     -- ...and the game's standard red button for Zone / All, so it reads as a button
     h.zoneBtn = ZoneButton(h)
+    -- the bronze frame (3.0.0): a small bronze +/- instead (Theme.lua), lit with the heading
+    h.fold = ns.UI.FoldButton(h, 13)
+    h.fold:SetPoint("RIGHT", -2, 0)
+    h.fold:SetScript("OnClick", function() local f = h:GetScript("OnClick"); if f then f(h) end end)
     -- FlareUI style: a divider line under the heading instead of Blizzard's header art
     h.divider = h:CreateTexture(nil, "ARTWORK")
     h.divider:SetTexture(FLARE_DIVIDER)
@@ -573,14 +623,15 @@ local function GetHeader()
   h:SetWidth(WIDTH)
   -- (the Hereabouts bar shows a button instead of a heading: a reused header gets its heading back)
   h.text:ClearAllPoints(); h.text:SetPoint("LEFT", 4, 0); h.text:Show()
-  if h.habBtn then h.habBtn:Hide() end
   if h.round then for _, b in ipairs(h.round) do b:Hide() end end
   local flare = ns.UsingFlare()
-  local clean = not flare and not ns.db.classicHeaders
+  local framed = framedLook
+  local clean = not flare and (framed or not ns.db.classicHeaders)
   h.bg:SetShown(not flare and not clean)
   h.divider:SetShown(flare)
   h.line:SetShown(clean)
-  h.plus:SetShown(clean); h.plusHi:SetShown(clean)
+  h.plus:SetShown(clean and not framed); h.plusHi:SetShown(clean and not framed)
+  h.fold:SetShown(framed)
   h.toggle:SetShown(not clean)
   h.text:SetTextColor(HEADER_COLOR[1], HEADER_COLOR[2], HEADER_COLOR[3])
   if flare then h.toggle:SetTextColor(FLARE_BOX[1], FLARE_BOX[2], FLARE_BOX[3])
@@ -659,7 +710,7 @@ local function GetMark(color)
     m.bar:SetWidth(2)
     marks[usedMarks] = m
   end
-  local c = color or FOCUS_COLOR
+  local c = color or MARK_COLOR
   m.bar:SetVertexColor(c[1], c[2], c[3], 0.9)
   m.bg:SetGradient("HORIZONTAL", CreateColor(c[1], c[2], c[3], 0.2), CreateColor(c[1], c[2], c[3], 0))
   m.bg:SetAlpha(1); m.bar:SetAlpha(1); m.bar:SetWidth(2); m.bg:SetBlendMode("BLEND")
@@ -683,7 +734,7 @@ local distLines = {}
 local function DistText(d) local t = YardsText(Yards(d.loc)); return d.base .. (t and (" - " .. t) or "") end
 local function PaintDist(d)
   if d.tag then d.line:SetText(YardsText(Yards(d.loc)) or "")
-  else d.line:SetText("- " .. DistText(d)) end
+  else d.line:SetText(DASH .. DistText(d)) end
 end
 C_Timer.NewTicker(1, function()
   for _, d in ipairs(distLines) do
@@ -920,7 +971,7 @@ local function Paint(key, p)
     local b, c = tg.base, {}
     for i = 1, 3 do c[i] = Mix(b[i], FLASH_COLOR[i], k) end
     if tg.num then -- just the count lights up
-      tg.line:SetText(k > 0 and ("- " .. tg.pre .. "|cff" .. Hex(c) .. tg.num .. "|r" .. tg.post) or ("- " .. tg.text))
+      tg.line:SetText(k > 0 and (DASH .. tg.pre .. "|cff" .. Hex(c) .. tg.num .. "|r" .. tg.post) or (DASH .. tg.text))
     else
       tg.line:SetTextColor(c[1], c[2], c[3])
     end
@@ -1025,6 +1076,13 @@ local function AddEntry(title, level, sub, onClick, style)
   local indent = style and style.indent or 0 -- (room for a quest item button, see QuestItems.lua)
   t:SetWidth(WIDTH - 10 - indent) -- (as wide as before less the room, so long titles still end at the edge)
   local lvl = level and format("[%d] ", level) or ""
+  if framedLook and level then
+    -- (3.0.0) the bronze frame: the level without brackets, in the game's colour for a quest of that
+    -- level (a spell's level: dimmed, it isn't a quest's difficulty)
+    local hex = not (style and style.spellID) and ns.UI.LevelHex(level)
+    if not hex then local c = DIM_LINE; hex = format("%02x%02x%02x", math.floor(c[1] * 255), math.floor(c[2] * 255), math.floor(c[3] * 255)) end
+    lvl = format("|cff%s%d|r  ", hex, level)
+  end
   t.text:SetText(lvl .. (title or "?"))
   t.spellID = style and style.spellID or nil
   if style and style.loc then -- distance to the quest giver, at the right end of the name row
@@ -1043,19 +1101,19 @@ local function AddEntry(title, level, sub, onClick, style)
   t.last = t   -- the entry's last row (its title, or its last line): a quest item button centres on the whole entry
   for _, s in ipairs(sub) do
     local l = GetLine()
-    l:SetWidth(WIDTH - 20 - indent)
+    l:SetWidth(WIDTH - (framedLook and 24 or 20) - indent)
     if s.loc then -- this line also shows how far away the quest giver is
       local d = { line = l, base = s.text, loc = s.loc }
       distLines[#distLines + 1] = d
-      l:SetText("- " .. DistText(d))
+      l:SetText(DASH .. DistText(d))
     else
-      l:SetText("- " .. s.text)
+      l:SetText(DASH .. s.text)
     end
     local c = s.done and DONE_COLOR or (s.color or LINE_COLOR)
     if style and style.dim and not s.color then c = DIM_LINE end
     l:SetTextColor(unpack(c))
     l:SetHeight(l:GetStringHeight())
-    Place(l, 20 + indent + (s.indent or 0) * 10, 1)
+    Place(l, (framedLook and 24 or 20) + indent + (s.indent or 0) * 10, 1)
     t.last = l
     if s.flashKey and not s.loc then FlashLine(s.flashKey, l, s.text, c) end
     if s.lit then lit = lit or {}; lit[#lit + 1] = l end
@@ -1069,7 +1127,7 @@ local function AddEntry(title, level, sub, onClick, style)
     m.bg:ClearAllPoints(); m.bg:SetPoint("TOPLEFT", content, "TOPLEFT", VIEW_L + 4, -top)
     m.bg:SetSize(WIDTH - 8, h)
     if fadeKey then
-      targets[fadeKey] = { mark = m, out = out, from = style.focused and FOCUS_COLOR or nil, lines = not out and lit or nil,
+      targets[fadeKey] = { mark = m, out = out, from = style.focused and MARK_COLOR or nil, lines = not out and lit or nil,
         title = not out and t or nil }
       Paint(fadeKey, (GetTime() - anims[fadeKey]) / (out and FADE_TIME or ALERT_TIME))
     end
@@ -1107,8 +1165,8 @@ end
 -- only between our own addons: FlareUI and EllesmereUI bring their own minimaps, so neither the bar
 -- nor attaching applies while one of them is styling the list
 function ns.OwnLook() return not ns.UsingFlare() and not ns.UsingEUI() end
--- the bar shows only while the list is attached under Siobi Minimap (otherwise: the normal list)
-function ns.SiobiBar() return ns.db.siobiBar ~= false and ns.AttachTarget() ~= nil end
+-- the bar shows in the bronze frame (3.0.0; before: only while attached under Siobi Minimap)
+function ns.SiobiBar() return ns.db.siobiBar ~= false and ns.Framed() end
 function ns.Collapsed() return ns.SiobiBar() and ns.db.collapsed and true or false end
 function ns.HeaderCount() return used.h end
 
@@ -1155,8 +1213,8 @@ local function RoundButton(parent)
 end
 
 -- the row reaches 14 into the list's left padding (headings' art reaches 15); the round buttons
--- 24 across (less only if many), the Hereabouts button filling the rest (at least 90)
-local BAR_L, BTN_H, BTN_MIN, ROUND, ROUND_GAP, BAR_GAP = 14, 22, 90, 24, 4, 8
+-- 24 across (less only if many), the zone name filling the rest (at least 90)
+local BAR_L, BTN_MIN, ROUND, ROUND_GAP, BAR_GAP = 14, 90, 24, 4, 8
 -- The bar's row is pinned at the list's top (2.3.1): a frame on the list itself, not in its scrolling
 -- part, which starts below it; so the buttons stay put while the quests scroll under them.
 local PIN_H, PIN_GAP = 25, 4
@@ -1171,43 +1229,65 @@ local function Pin()
   return pin
 end
 
+-- (3.0.0) the zone you're in, for the bar: the minimap's zone text (a subzone where you are in one)
+local function ZoneLabel()
+  local z = (GetMinimapZoneText and GetMinimapZoneText()) or (GetRealZoneText and GetRealZoneText()) or ""
+  return z
+end
+
 local function TopBar()
   local h = Pin()
   local collapsed = ns.db.collapsed and true or false
-  -- the row: a "Hereabouts" button on the left (the game's red button, like Zone / All), then our
-  -- addons' settings as small round buttons in the room after it
-  if not h.habBtn then
-    local b = CreateFrame("Button", nil, h, "UIPanelButtonTemplate")
-    b:SetNormalFontObject("GameFontNormalSmall"); b:SetHighlightFontObject("GameFontHighlightSmall")
-    b:SetText("Hereabouts")
-    b:SetScript("OnEnter", function(self)
+  -- the row (3.0.0): your zone on the left (like the minimap's zone plate), our addons' settings as
+  -- small round buttons on the right, then a bronze +/- folding the whole list into the bar; a bronze
+  -- line under it. Clicking the bar folds it too.
+  if not h.zoneText then
+    h.zoneText = h:CreateFontString(nil, "OVERLAY")
+    h.zoneText:SetFontObject(LINE_FONT)
+    h.zoneText:SetJustifyH("LEFT"); h.zoneText:SetWordWrap(false)
+    h.fold = ns.UI.FoldButton(h, 13)
+    h.fold:SetPoint("RIGHT", h, "RIGHT", -2, 0)
+    h.rule = h:CreateTexture(nil, "ARTWORK")
+    h.rule:SetTexture("Interface\\Buttons\\WHITE8X8")
+    h.rule:SetHeight(1)
+    h.rule:SetPoint("BOTTOMLEFT", h, "BOTTOMLEFT", 2, 0)
+    h.rule:SetPoint("BOTTOMRIGHT", h, "BOTTOMRIGHT", 0, 0)
+    local function tip(self)
       GameTooltip:SetOwner(self, "ANCHOR_LEFT")
       GameTooltip:SetText("Hereabouts", 1, 1, 1)
       GameTooltip:AddLine(ns.db.collapsed and "Click to open the list." or "Click to fold the list into this bar.", 0.8, 0.8, 0.8)
       GameTooltip:Show()
-    end)
-    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    h.habBtn = b
+    end
+    h:SetScript("OnEnter", tip)
+    h:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    h.fold.OnHover = function(self, on) if on then tip(self) else GameTooltip:Hide() end end
   end
-  -- our addons' settings: the round buttons' size first, the button fills what's left of the row
+  local B = ns.UI.BRONZE
+  h.rule:SetVertexColor(B[1], B[2], B[3], 0.55)
+  h.rule:SetShown(not collapsed)
+  local Z = ns.UI.ZONE
+  h.zoneText:SetTextColor(Z[1], Z[2], Z[3])
+  h.zoneText:SetText(ZoneLabel())
+  h.fold.SetOpen(not collapsed)
+  -- our addons' settings: round buttons, from the +/- leftwards; the zone name takes what's left
   local list = SuiteEntries()
   local n = #list
   local rowW = WIDTH + BAR_L - 2                       -- from 14 into the padding to 2 short of the right
+  local foldW = 13 + BAR_GAP
   local size = ROUND
-  if n > 0 then size = math.max(14, math.min(ROUND, (rowW - BTN_MIN - BAR_GAP - (n - 1) * ROUND_GAP) / n)) end
+  if n > 0 then size = math.max(14, math.min(ROUND, (rowW - foldW - BTN_MIN - BAR_GAP - (n - 1) * ROUND_GAP) / n)) end
   local roundW = n > 0 and (n * size + (n - 1) * ROUND_GAP + BAR_GAP) or 0
-  h.habBtn:SetSize(rowW - roundW, BTN_H)
-  h.roundSize, h.btnW = size, rowW - roundW
-  h.habBtn:ClearAllPoints(); h.habBtn:SetPoint("LEFT", -BAR_L, 0)
+  h.roundSize, h.labelW = size, rowW - roundW - foldW
+  h.zoneText:ClearAllPoints()
+  h.zoneText:SetPoint("LEFT", h, "LEFT", 4, 0)   -- (in line with the headings)
+  h.zoneText:SetWidth(math.max(40, h.labelW - BAR_L - 4))
   local function Toggle()
     ns.db.collapsed = not collapsed
-    if GameTooltip:IsOwned(h.habBtn) then GameTooltip:Hide() end
+    GameTooltip:Hide()
     ns.Refresh("redraw")
   end
-  h.habBtn:SetScript("OnClick", Toggle)
-  h.habBtn:Show()
+  h.fold:SetScript("OnClick", Toggle)
   h:SetScript("OnClick", Toggle)
-  -- ...right of the button, to the row's right end
   h.round = h.round or {}
   for i, e in ipairs(list) do
     local b = h.round[i] or RoundButton(h)
@@ -1218,7 +1298,7 @@ local function TopBar()
     b.icon:SetTexture(e.icon)
     b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)   -- (the icon's own edge trimmed: sharper in the circle)
     b:ClearAllPoints()
-    b:SetPoint("RIGHT", h, "RIGHT", -2 - (n - i) * (size + ROUND_GAP), 0)
+    b:SetPoint("RIGHT", h, "RIGHT", -2 - foldW - (n - i) * (size + ROUND_GAP), 0)
     b:Show()
   end
   for i = #list + 1, #h.round do h.round[i]:Hide() end
@@ -1230,7 +1310,13 @@ end
 
 local function Section(name, count, key, zoneKey)
   local h = GetHeader()
-  h.text:SetText(name)
+  -- (3.0.0, the bronze frame: how many it lists, dimmed, beside the heading)
+  if framedLook and count > 0 then
+    local c = ns.UI.COUNT
+    h.text:SetText(format("%s  |cff%02x%02x%02x%d|r", name, math.floor(c[1] * 255), math.floor(c[2] * 255), math.floor(c[3] * 255), count))
+  else
+    h.text:SetText(name)
+  end
   -- the Zone / All switch in the style's look
   local eui = ns.UsingEUI()
   if eui and not h.euiBtn then
@@ -1238,7 +1324,10 @@ local function Section(name, count, key, zoneKey)
     h.euiBtn = ZoneButton(h)
     pcall(eui.Button, h.euiBtn); pcall(eui.StateButtonLabel, h.euiBtn); pcall(eui.Font, h.euiBtn:GetFontString())
   end
-  local z = (eui and h.euiBtn) or (ns.UsingFlare() and h.zone) or h.zoneBtn
+  local z = (eui and h.euiBtn) or ((ns.UsingFlare() or framedLook) and h.zone) or h.zoneBtn
+  -- (the small bronze box: left of the bronze +/- in the bronze frame, of FlareUI's +/- text otherwise)
+  h.zone:ClearAllPoints()
+  if framedLook then h.zone:SetPoint("RIGHT", h.fold, "LEFT", -6, 0) else h.zone:SetPoint("RIGHT", h.toggle, "LEFT", -8, 0) end
   for _, b in ipairs({ h.zone, h.zoneBtn, h.euiBtn }) do if b ~= z then b:Hide() end end
   z.key = zoneKey
   z:SetShown(zoneKey ~= nil)
@@ -1248,6 +1337,7 @@ local function Section(name, count, key, zoneKey)
   local sign = collapsed and "Plus" or "Minus"
   h.plus:SetTexture("Interface\\Buttons\\UI-" .. sign .. "Button-Up")
   h.plusHi:SetTexture("Interface\\Buttons\\UI-PlusButton-Hilight")
+  h.fold.SetOpen(not collapsed)
   h:SetScript("OnClick", function()
     ns.db.collapsedSections = ns.db.collapsedSections or {}
     ns.db.collapsedSections[key] = not collapsed

@@ -888,6 +888,9 @@ def _():
     MOCK.methods.GetTop = function(s) return s._top or 500 end
     MOCK.methods.GetBottom = function(s) return (s._top or 500) - 16 end
     MOCK.quests = { { questID = 1, title = "A", level = 20 }, { questID = 2, title = "B", level = 20 } }
+    -- (3.0.0: no top bar here; the mock puts every frame at the same height, so the bar would seem to
+    -- cover the rows. The bar's own test covers it.)
+    NS.db.siobiBar = false
     NS.Refresh("full"); MOCK.RunTimers()
     local QI = NS.QuestItems
     local b1 = QI.buttons[1]
@@ -898,7 +901,7 @@ def _():
       MOCK.Fire(e, 1, 100, 0)
     end
     for _, k in ipairs({ "full", "log", "redraw" }) do NS.Refresh(k); MOCK.RunTimers() end
-    NS.ResetDB(); NS.ApplyPreset("dungeon"); NS.Refresh("full"); MOCK.RunTimers()
+    NS.ResetDB(); NS.db.siobiBar = false; NS.ApplyPreset("dungeon"); NS.Refresh("full"); MOCK.RunTimers()
     assert(#NS.errors == 0, "no error: " .. (NS.errors[1] and NS.errors[1].msg or ""))
     assert(b1._attr.item == "item:11" and b1.questID == 1 and b1.stale, "A's button: still A's, marked")
     MOCK.combat = false; MOCK.Fire("PLAYER_REGEN_ENABLED"); MOCK.RunTimers()
@@ -1013,7 +1016,7 @@ def _():
     NS.RefreshOptions()
     """
 
-@test("Zone / All (2.1.0): the game's red button with clean and classic headings; FlareUI's box with FlareUI")
+@test("Zone / All (2.1.0; 3.0.0): a small bronze box and +/- in the bronze frame; the game's red button with the classic look; FlareUI's box with FlareUI")
 def _():
     """
     local function zoneHeader()
@@ -1021,6 +1024,11 @@ def _():
     end
     MOCK.quests = { { questID = 1, title = "Q", level = 20 } }
     NS.db.showActive = true
+    NS.Refresh(); MOCK.RunTimers()
+    local h = zoneHeader()
+    assert(h and h.zone._shown and not h.zoneBtn._shown and h.fold._shown and not h.plus._shown, "the bronze frame: box and bronze +/-")
+    assert(h.zone._points[2] == h.fold, "the box left of the +/-")
+    NS.db.classicLook = true
     for _, classic in ipairs({ false, true }) do
       NS.db.classicHeaders = classic
       NS.Refresh(); MOCK.RunTimers()
@@ -1033,7 +1041,7 @@ def _():
     local h = zoneHeader()
     assert(h and h.zone._shown and not h.zoneBtn._shown, "FlareUI's box")
     NS.UsingFlare = flare
-    NS.db.classicHeaders = false
+    NS.db.classicHeaders = false; NS.db.classicLook = false
     NS.Refresh()
     """
 
@@ -1261,60 +1269,102 @@ def _():
     """
 
 
-@test("attached under Siobi Minimap: a Hereabouts bar on top folds the whole list (and session bars) into just that bar; not attached or the setting off: the normal list")
+@test("top bar (3.0.0): in the bronze frame, alone or under Siobi Minimap: your zone, our addons, a +/- folding the whole list (and session bars) into the bar; off or the classic look: the plain list")
 def _():
     """
     MOCK.quests = { { questID = 1, title = "Q1", level = 20 }, { questID = 2, title = "Q2", level = 21 } }
     NS.db.showSession = true
-    -- without Siobi Minimap: no bar
+    GetMinimapZoneText = function() return "Goldshire" end
+    -- the bronze frame on its own (no Siobi Minimap): the bar, the zone on it
     NS.Refresh(); MOCK.RunTimers()
-    assert(NS.topBar == nil and not NS.SiobiBar(), "no bar without Siobi Minimap")
-    local plain = NS.HeaderCount()
-    -- Siobi Minimap installed but the list not attached: still the normal list
-    C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
-    NS.Refresh(); MOCK.RunTimers()
-    assert(NS.topBar == nil and NS.HeaderCount() == plain, "not attached: no bar")
-    -- attached: the bar is the first heading, over the sections
-    local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
-    SiobiMinimap = { API = 3, GetFrame = function() return sf end, SetJoinedBelow = function() end,
-      GetBorder = function() return { kind = "unitframe", line = 3.5, inset = 3, size = 6 } end }
-    NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
     local bar = NS.topBar
-    assert(bar and bar.habBtn and bar.habBtn._text == "Hereabouts" and bar.habBtn._shown and NS.HeaderCount() == plain, "a Hereabouts button")
-    -- pinned: a row on the list itself (not in its scrolling part), the scrolling part below it
+    assert(bar and NS.SiobiBar() and NS.framed and not NS.attached, "a bar in the bronze frame")
     assert(bar == HereaboutsBar and bar._parent == XPPlannerFrame and bar._shown, "pinned on the list")
-    -- our addons' settings as small round buttons after it (each addon's tab; not the Changelogs)
+    assert(bar.zoneText._text == "Goldshire" and bar.zoneText._points[1] == "LEFT" and bar.zoneText._points[4] == 4, "the zone, in line with the headings")
+    assert(bar.fold._shown and bar.fold._points[1] == "RIGHT", "the +/- at the right end")
+    local plain = NS.HeaderCount()
+    -- our addons' settings as small round buttons left of the +/- (each addon's tab; not the Changelogs)
     local names = {}
     for _, b in ipairs(bar.round) do if b._shown then names[#names + 1] = b.entry.name end end
     assert(#names >= 1 and names[1] == "Hereabouts" and not table.concat(names, ","):find("Changelogs"), table.concat(names, ", "))
+    local n = #names
+    assert(bar.roundSize == 24 and bar.round[n]._points[4] == -2 - 13 - 8, tostring(bar.round[n]._points[4]))
+    assert(bar.labelW == (235 + 14 - 2) - (n * 24 + (n - 1) * 4 + 8) - (13 + 8), tostring(bar.labelW))
     local opened
     local w = MOCK.obj(); w._shown = false
     bar.round[1].entry = { name = "X", window = function() opened = true; return w end }
     bar.round[1]._scripts.OnClick(bar.round[1])
     assert(opened and w._shown, "a click opens that addon's settings")
-    -- the button fills the row up to the round buttons (24 across), from 14 into the list's padding
-    local n = #names
-    assert(bar.roundSize == 24 and bar.habBtn._points[1] == "LEFT" and bar.habBtn._points[2] == -14, tostring(bar.habBtn._points[2]))
-    assert(bar.btnW == (235 + 14 - 2) - (n * 24 + (n - 1) * 4 + 8), tostring(bar.btnW))
-    -- collapse: just the bar (its Hereabouts button), no sections, no session bars
-    bar.habBtn._scripts.OnClick(bar.habBtn); MOCK.RunTimers()
-    assert(NS.db.collapsed == true and NS.Collapsed())
-    assert(NS.HeaderCount() == 0 and NS.topBar.habBtn._shown and NS.topBar.habBtn._points[1] == "LEFT", "just the bar, its button on the left")
-    for _, b in ipairs(NS.Session.bars) do assert(not b._shown, "session bars folded too") end
+    -- the session rows inside the frame, a bronze line over the first
+    local s1 = NS.Session.bars[1]
+    assert(s1._shown and s1.rule._shown and s1._points[2] == NS.TrackerInner, "session rows inside the frame")
+    -- fold: just the bar, no sections, no session rows; the +/- shows a plus
+    bar.fold._scripts.OnClick(bar.fold); MOCK.RunTimers()
+    assert(NS.db.collapsed == true and NS.Collapsed() and NS.HeaderCount() == 0, "folded")
+    assert(NS.topBar.fold.v._shown and not NS.topBar.rule._shown, "a plus, no line under the bar")
+    for _, b in ipairs(NS.Session.bars) do assert(not b._shown, "session rows folded too") end
     assert(XPPlannerFrame._shown, "the bar still shows")
-    -- expand again
-    NS.topBar.habBtn._scripts.OnClick(NS.topBar.habBtn); MOCK.RunTimers()
-    assert(NS.db.collapsed == false and NS.HeaderCount() == plain)
-    assert(NS.topBar.habBtn._shown)
-    -- the setting off: no bar, and a saved collapse doesn't hide the list
+    -- clicking the bar itself opens it again
+    NS.topBar._scripts.OnClick(NS.topBar); MOCK.RunTimers()
+    assert(NS.db.collapsed == false and NS.HeaderCount() == plain and not NS.topBar.fold.v._shown)
+    -- the setting off: no bar, and a saved fold doesn't hide the list
     NS.db.collapsed = true; NS.db.siobiBar = false
     NS.Refresh(); MOCK.RunTimers()
     assert(NS.topBar == nil and NS.HeaderCount() == plain and not NS.Collapsed() and not HereaboutsBar._shown, "off: the plain list")
-    -- the bar on, but the list not attached (Attach under Siobi Minimap unticked): the normal list
-    NS.db.siobiBar = true; NS.db.attachMinimap = false
+    -- the classic look: no bar, the earlier backdrop, bars under the box
+    NS.db.collapsed = false; NS.db.siobiBar = true; NS.db.classicLook = true
     NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
-    assert(NS.topBar == nil and NS.HeaderCount() == plain and not NS.Collapsed(), "detached: the plain list")
-    SiobiMinimap = nil
+    assert(NS.topBar == nil and not NS.framed and not NS.Session.bars[1].rule._shown, "classic: the plain list")
+    -- attached under Siobi Minimap: always the minimap's frame and the bar, even with the classic look
+    C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
+    local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
+    SiobiMinimap = { API = 3, GetFrame = function() return sf end, SetJoinedBelow = function() end,
+      GetBorder = function() return { kind = "unitframe", line = 3.5, inset = 3, size = 6 } end }
+    NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
+    assert(NS.attached and NS.framed and NS.topBar and NS.HeaderCount() == plain, "attached: the bar")
+    SiobiMinimap = nil; NS.db.classicLook = false
+    """
+
+
+@test("bronze frame (3.0.0): the player frame's border round a dark fill; levels in the game's difficulty colour, no dashes; FlareUI and EllesmereUI keep their own",
+      saved="""C_Texture = { GetAtlasInfo = function(a) if a == "UI-HUD-UnitFrame-Player-PortraitOn" then
+      return { file = 123, leftTexCoord = 0, rightTexCoord = 0.25, topTexCoord = 0, bottomTexCoord = 0.25 } end end }
+    GetQuestDifficultyColor = function(l) return { r = 1, g = 0.5, b = 0.25 } end""")
+def _():
+    """
+    MOCK.quests = { { questID = 1, title = "Q1", level = 20 } }
+    C_QuestLog.GetQuestObjectives = function() return { { text = "Wolf: 1/5", finished = false, type = "monster" } } end
+    NS.db.showObjectives = true
+    NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
+    assert(NS.framed and NS.Framed(), "the bronze frame by default")
+    -- the border: the player frame's pieces, on the box
+    local B = NS._ownBorder
+    assert(B and B.kind == "unitframe" and B.pieces.TL._shown and B.pieces.T._shown and B.pieces.TL._points[1] == "TOPLEFT", "the player frame's border")
+    -- a quest: its level in the difficulty colour, no brackets; its objective with no dash
+    local function find(pool, f) for _, o in ipairs(pool) do local t = o.text or o; if o._shown and f(t._text) then return t end end end
+    local title = find(NS._titles, function(t) return type(t) == "string" and t:find("Q1") end)
+    assert(title and title._text == "|cffff804020|r  Q1", tostring(title and title._text))
+    assert(find(NS._lines, function(t) return t == "Wolf: 1/5" end), "no dash")
+    -- without the atlas: Hereabouts' own drawn border
+    local tex = C_Texture
+    C_Texture = nil
+    local o = NS.UI.NewBorder(MOCK.obj())
+    assert(o and o.kind == "drawn", "the drawn border")
+    C_Texture = tex
+    -- the classic look: no bronze frame, brackets and dashes back
+    NS.db.classicLook = true
+    NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
+    assert(not NS.framed and not B.pieces.TL._shown, "classic: the border hidden")
+    title = find(NS._titles, function(t) return type(t) == "string" and t:find("Q1") end)
+    assert(title and title._text == "[20] Q1", tostring(title and title._text))
+    assert(find(NS._lines, function(t) return t == "- Wolf: 1/5" end), "the dash back")
+    NS.db.classicLook = false
+    -- FlareUI: its own look, never the bronze frame
+    local flare = NS.UsingFlare
+    NS.UsingFlare = function() return true end
+    NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
+    assert(not NS.Framed() and not NS.framed and not B.pieces.TL._shown and NS.topBar == nil, "FlareUI: its own")
+    NS.UsingFlare = flare
     """
 
 
