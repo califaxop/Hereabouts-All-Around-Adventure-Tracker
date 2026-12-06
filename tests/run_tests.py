@@ -1027,6 +1027,11 @@ def _():
     NS.Refresh(); MOCK.RunTimers()
     local h = zoneHeader()
     assert(h and h.zone._shown and not h.zoneBtn._shown and h.fold._shown and not h.plus._shown, "the bronze frame: box and bronze +/-")
+    local want = NS.db.activeZoneOnly and NS.UI.BRONZE or NS.UI.COUNT
+    assert(h.zone._bg[4] == 0 and h.zone.text._color[1] == want[1], "test 5: the word alone (bronze for Zone, grey for All), no box")
+    h.zone._scripts.OnEnter(h.zone)
+    assert(h.zone.text._color[1] == NS.UI.ZONE[1], "bright on hover")
+    h.zone._scripts.OnLeave(h.zone)
     assert(h.zone._points[2] == h.fold, "the box left of the +/-")
     NS.db.classicLook = true
     for _, classic in ipairs({ false, true }) do

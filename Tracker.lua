@@ -580,6 +580,16 @@ local function GetHeader()
       local z = h.zone
       local on = z.key and ns.db[z.key]
       z.text:SetText(on and "Zone" or "All")
+      if framedLook then
+        -- (3.0.0 test 5) the bronze look: no box, the word alone (the box read heavy beside the
+        -- headings): bronze while it narrows to your zone, grey like the counts for All, bright on hover
+        z:SetBackdropColor(0, 0, 0, 0); z:SetBackdropBorderColor(0, 0, 0, 0)
+        local c = z.hover and ns.UI.ZONE or (on and ns.UI.BRONZE or ns.UI.COUNT)
+        z.text:SetTextColor(c[1], c[2], c[3])
+        z:SetWidth(math.max(16, (z.text:GetStringWidth() or 24) + 4))
+        return
+      end
+      z:SetWidth(34)
       local rim, box = FLARE_BRONZE, FLARE_BOX
       if framedLook then rim, box = ns.UI.BRONZE, ns.UI.BRONZE_DEEP end
       z:SetBackdropColor(box[1], box[2], box[3], on and (z.hover and 0.75 or 0.55) or (z.hover and 0.35 or 0.15))

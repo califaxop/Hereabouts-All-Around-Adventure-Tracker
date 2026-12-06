@@ -54,6 +54,8 @@ MOCK.methods = {
   GetFont = function(s) return "Fonts\\FRIZQT__.TTF", s._fontSize or 12, "" end,
   SetFont = function(s, _, size) s._fontSize = size end,
   SetFontObject = function(s, f) s._font = f end,
+  SetBackdropColor = function(s, r, g, b, a) s._bg = { r, g, b, a } end,
+  SetTextColor = function(s, r, g, b) s._color = { r, g, b } end,
   SetDesaturated = function(s, v) s._desat = v end,
 }
 MOCK.created = {}
