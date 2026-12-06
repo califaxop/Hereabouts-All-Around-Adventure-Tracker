@@ -37,6 +37,15 @@ end
 
 local leftFrom, summonedAt
 
+-- (test 5) what the last zone-ins looked like (in game test 4 noted nothing going into Ragefire
+-- Chasm): the last 4 steps, for /hab data
+D.trace = {}
+local function Trace(s)
+  local t = D.trace
+  t[#t + 1] = format("%.0f %s", GetTime and GetTime() or 0, s)
+  if #t > 4 then table.remove(t, 1) end
+end
+
 local function Seen()
   if not HereaboutsDB then return nil end
   HereaboutsDB.seen = type(HereaboutsDB.seen) == "table" and HereaboutsDB.seen or {}
@@ -47,17 +56,26 @@ end
 
 function D.OnLeavingWorld()
   leftFrom = nil
-  if IsInInstance and IsInInstance() then return end
-  if summonedAt and GetTime() - summonedAt < SUMMON_WINDOW then return end
+  local inst = IsInInstance and IsInInstance()
+  local raw = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
   local _, info = ZoneMap()
+  Trace(format("leaving: in instance %s, map %s, zone %s, summoned %s", tostring(inst), tostring(raw),
+    tostring(info and info.name), summonedAt and format("%.0fs ago", GetTime() - summonedAt) or "no"))
+  if inst then return end
+  if summonedAt and GetTime() - summonedAt < SUMMON_WINDOW then return end
   if info and info.name then leftFrom = info.name end
 end
 
 function D.OnEnteringWorld()
   local from = leftFrom
   leftFrom = nil
-  if not (from and IsInInstance and IsInInstance() and GetInstanceInfo) then return end
-  local mapID = select(8, GetInstanceInfo())
+  local inst = IsInInstance and IsInInstance()
+  local ii = {}
+  if GetInstanceInfo then ii = { GetInstanceInfo() } end
+  Trace(format("entering: from %s, in instance %s, instance info: %s", tostring(from), tostring(inst),
+    #ii > 0 and table.concat((function() local o = {} for i = 1, math.min(#ii, 10) do o[i] = tostring(ii[i]) end return o end)(), ", ") or "none"))
+  if not (from and inst and GetInstanceInfo) then return end
+  local mapID = ii[8]
   if type(mapID) ~= "number" then return end
   for _, d in ipairs(ns.DUNGEONS or {}) do
     if d.instance == mapID then
@@ -113,6 +131,10 @@ function D.Report()
   L[#L + 1] = format("entrances: %d seen in game, %d from the game's tables, %d unverified, %d not known%s", src.seen, src.client,
     src.unverified, #unknown, #unknown > 0 and (": " .. table.concat(unknown, ", ")) or "")
   for _, l in ipairs(differ) do L[#L + 1] = "  differs: " .. l end
+  if #D.trace > 0 then
+    L[#L + 1] = "last zone-ins:"
+    for _, t in ipairs(D.trace) do L[#L + 1] = "  " .. t end
+  end
   L[#L + 1] = "/hab data pin, then hover a dungeon on the world map: shows what draws its tooltip"
   return L
 end

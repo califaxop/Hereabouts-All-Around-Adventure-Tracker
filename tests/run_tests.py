@@ -804,6 +804,7 @@ def _():
     GetInstanceInfo = function() return "Wailing Caverns", "party", 1, "", 5, 0, false, 43 end
     MOCK.Fire("PLAYER_ENTERING_WORLD", false, false)
     assert(HereaboutsDB.seen.entrances[43].zone == "Northern Barrens")
+    assert(NS.Data.trace[#NS.Data.trace]:find("entering: from Northern Barrens, in instance true, instance info: Wailing Caverns, party, 1, , 5, 0, false, 43", 1, true), NS.Data.trace[#NS.Data.trace])
     local z, src = NS.DungeonZone(wc)
     assert(z == "Northern Barrens" and src == "seen")
     local text = table.concat(NS.Data.Report(), " | ")
