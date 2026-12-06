@@ -1312,16 +1312,23 @@ def _():
     -- attached under Siobi Minimap with the classic look: the minimap's frame and the bar, the classic look inside
     C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
     local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
-    SiobiMinimap = { API = 3, GetFrame = function() return sf end, SetJoinedBelow = function() end,
+    SiobiMinimap = { API = 4, GetFrame = function() return sf end, SetJoinedBelow = function() end,
+      SetZoneShown = function(on) SIOBI_ZONE = on end,
       GetBorder = function() return { kind = "unitframe", line = 3.5, inset = 3, size = 6 } end }
     NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
     assert(NS.attached and NS.framed and NS.topBar and NS.HeaderCount() == plain and not NS.Framed(), "attached: the bar")
     local h = NS._headers[1]
     assert(h.zoneBtn._shown and not h.fold._shown, "attached, classic look: the red buttons (test 2: the classic look works attached)")
-    -- test 3: the minimap's plate right above names the zone: the bar names the list
-    assert(NS.topBar.zoneText._text == "Hereabouts", tostring(NS.topBar.zoneText._text))
+    -- test 4: the bar names the zone; Siobi Minimap (API 4) drops its own while the bar's there
+    assert(NS.topBar.zoneText._text == "Goldshire", tostring(NS.topBar.zoneText._text))
+    assert(SIOBI_ZONE == false and NS._siobiZoneOff(), "the minimap's zone off")
     assert(NS.topBar.zoneText._font == HereaboutsBarFont and select(2, HereaboutsBarFont:GetFont()) == select(2, HereaboutsHeaderFont:GetFont()) + 2,
       "the bar's own font, a step above the headings")
+    -- the bar off: the minimap names the zone again
+    NS.db.siobiBar = false; NS.Refresh(); MOCK.RunTimers()
+    assert(NS.topBar == nil and SIOBI_ZONE == true and not NS._siobiZoneOff(), "the minimap's zone back")
+    NS.db.siobiBar = true; NS.Refresh(); MOCK.RunTimers()
+    assert(SIOBI_ZONE == false)
     SiobiMinimap = nil; NS.db.classicLook = false
     """
 

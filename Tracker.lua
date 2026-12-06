@@ -1205,11 +1205,9 @@ local function Pin()
   return pin
 end
 
--- (3.0.0) the bar's label: standing on its own, the zone you're in (the minimap's zone text: a
--- subzone where you are in one); under Siobi Minimap, whose plate right above already names it
--- (test 3), the list's name
+-- (3.0.0) the zone you're in, for the bar: the minimap's zone text (a subzone where you are in one).
+-- Under Siobi Minimap (1.1.0+) the bar names it instead of the minimap (ns.SiobiZone).
 local function ZoneLabel()
-  if ns.attached then return "Hereabouts" end
   local z = (GetMinimapZoneText and GetMinimapZoneText()) or (GetRealZoneText and GetRealZoneText()) or ""
   return z
 end
@@ -1217,7 +1215,7 @@ end
 local function TopBar()
   local h = Pin()
   local collapsed = ns.db.collapsed and true or false
-  -- the row (3.0.0): your zone on the left (under Siobi Minimap: "Hereabouts"), one settings button
+  -- the row (3.0.0): your zone on the left (a step larger than the headings), one settings button
   -- on the right, then a bronze +/- folding the whole list into the bar; a bronze
   -- line under it. Clicking the bar folds it too.
   if not h.zoneText then
@@ -1259,7 +1257,7 @@ local function TopBar()
   local B = ns.UI.BRONZE
   h.rule:SetVertexColor(B[1], B[2], B[3], 0.55)
   h.rule:SetShown(not collapsed)
-  local Z = ns.attached and HEADER_COLOR or ns.UI.ZONE
+  local Z = ns.UI.ZONE
   h.zoneText:SetTextColor(Z[1], Z[2], Z[3])
   h.zoneText:SetText(ZoneLabel())
   h.fold.SetOpen(not collapsed)
@@ -1523,6 +1521,7 @@ function ns.Render(s)
   ScrollTo(scroll:GetVerticalScroll()) -- keep your place, clamped to the new size
   if ns.db.pos and ns.db.pos[1] ~= "TOPLEFT" and not ns.db.pos.v then ns.LockTopLeft() end
   frame:SetShown(shownSomething and not ns.db.hidden)
+  ns.SiobiZone(ns.topBar ~= nil and ns.attached and frame:IsShown())
   -- quest item buttons, each left of its quest's [level] (placed now the list is laid out)
   ns.lastItems = items
   if ns.QuestItems then ns.QuestItems.Update(items) end
@@ -1551,6 +1550,22 @@ function ns.LockTopLeft()
   frame:ClearAllPoints()
   frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", x / s, y / s)
 end
+
+-- (3.0.0 test 4) Under Siobi Minimap, with our bar showing the zone: the minimap's header drops its
+-- own zone name (Siobi Minimap 1.1.0, API 4: SetZoneShown) so it isn't said twice; back whenever
+-- our bar isn't there (detached, the bar off, the list hidden). Told only on a change.
+local siobiZoneOff = false
+function ns.SiobiZone(off)
+  off = off and true or false
+  if off == siobiZoneOff then return end
+  local siobi = _G.SiobiMinimap
+  if type(siobi) == "table" and type(siobi.SetZoneShown) == "function" and ns.SiobiLoaded() then
+    if pcall(siobi.SetZoneShown, not off) then siobiZoneOff = off end
+  else
+    siobiZoneOff = false
+  end
+end
+ns._siobiZoneOff = function() return siobiZoneOff end
 
 function ns.PlaceFrame()
   -- clears a position the game may have remembered from older versions (layout cache)
