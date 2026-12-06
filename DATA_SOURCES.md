@@ -40,13 +40,24 @@ tables directly.
 
 | Table | Rows | Use |
 |---|---|---|
-| `LFGDungeons` + `ContentTuning` | 35 dungeons and raids | name, one level each (not a range), faction |
-| `UiMap`, `UiMapAssignment` | 60 maps | map names, parents, types, areas |
+| `GroupFinderActivity` (category 2) | 35 dungeons (after merging) | name, the level range the group finder suggests (`MinLevel`–`MaxLevelSuggestion`), group size, instance map. Used for Hereabouts' dungeons since 3.1.0 |
+| `Map` + `AreaTable` | | the instance's own area name (the quest log's heading); the entrance's zone, where an outdoor area has the dungeon's name (14 of 35) |
+| `LFGDungeons` + `ContentTuning` | 35 dungeons and raids | one level each (not a range): not used |
 | `QuestV2` | 6,626 | quest IDs only: no names, givers or places |
 | `QuestPOIBlob`, `QuestPOIPoint` | 57 / 121 | objective spots for some of Forever's new quests (not used yet) |
 | `QuestLine`, `QuestLineXQuest` | 3 / 22 | Forever's quest lines (not used yet) |
 | `AreaPOI` | 372 | towns and 5 dungeon entrances (not used yet) |
 
 Not in the client tables: quest names, givers, turn-in NPCs, objectives' places for classic quests,
-dungeon level ranges, most dungeon entrances. Those have to come from the game in play (`seen`):
-`/hab data` checks what this client's API can tell.
+and the entrance zone of 21 dungeons (those are typed into `Dungeons.lua`, marked unverified). Those
+have to come from the game in play (`seen`).
+
+## Checked in game (3.1.0 test builds)
+
+- `GetLFGDungeonInfo`: one level per dungeon (min = max = recommended), the same as `ContentTuning`.
+- `C_LFGList` activities: the same ranges as `GroupFinderActivity` (Shadowfang Keep 20-30, The
+  Shaper's Terrace 58-60); 79 of the table's 114 are offered (`GetAvailableActivities`), which is
+  how Season of Discovery's dungeons in the table are left out.
+- `C_EncounterJournal.GetDungeonEntrancesForMap`: no entrances (Un'Goro Crater).
+- The world map's dungeon tooltips with level ranges are OpenMap's (an add-on), not the game's: the
+  ranges Hereabouts 2.2.0-3.0.0 "saw on the game's map" came from there, and are gone.

@@ -3,40 +3,14 @@
 -- tools/data/build_client.py), the game itself in play (its API, read live), and the wiki (marked
 -- unverified). Never Wowhead, an emulator's data or Questie's database. Unknown stays unknown (nil).
 --
--- /hab data: a probe of what the game can tell us live, to decide what the client tables can't
--- (each dungeon's level range and entrance): it only reads and prints, nothing is stored or used yet.
+-- /hab data: where Hereabouts' dungeon data comes from right now (it only reads and prints).
+-- (3.1.0 tests 1-2 probed the game's API: GetLFGDungeonInfo gives one level per dungeon, the same as
+-- the tables' ContentTuning; C_LFGList's activities give the ranges, and so do the client's
+-- GroupFinderActivity table, which is what's used; no dungeon entrances on the zone maps; the world
+-- map's dungeon tooltips with ranges were OpenMap's.)
 local _, ns = ...
 local D = {}
 ns.Data = D
-
-local function Vals(...)
-  local out = {}
-  for i = 1, select("#", ...) do out[#out + 1] = tostring((select(i, ...))) end
-  return table.concat(out, ", ")
-end
-
--- the dungeons the probe asks about: one classic dungeon whose client level and classic range
--- disagree, and Forever's own with the ranges the game's map was seen to show
-D.PROBE_DUNGEONS = {
-  { id = 7, seen = nil },                  -- Shadowfang Keep (client 18; our classic list 22-30)
-  { id = 3273, seen = "13-20" },           -- Hall of Thanes
-  { id = 3271, seen = "28-35" },           -- City of Dalaran
-  { id = 3270, seen = "35-42" },           -- The Drowned City
-  { id = 3269, seen = "48-55" },           -- Alcaz Prison
-  { id = 3267, seen = "58-60" },           -- The Shaper's Terrace
-}
-
--- the zone you're in, as a UiMap ID (the map for you, up to its zone)
-local function ZoneMap()
-  local m = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
-  local guard = 0
-  while m and guard < 8 do
-    local info = C_Map.GetMapInfo and C_Map.GetMapInfo(m)
-    if not info or (info.mapType and info.mapType <= 3) then return m, info end
-    m, guard = info.parentMapID, guard + 1
-  end
-  return m
-end
 
 function D.Report()
   local L = {}
@@ -44,63 +18,20 @@ function D.Report()
   local _, build = GetBuildInfo()
   L[#L + 1] = format("client tables: build %s; you're on %s%s", C and C.build or "none", tostring(build),
     (C and build and not C.build:find(tostring(build), 1, true)) and " (a newer build: tables may be stale)" or "")
-
-  -- 1. each dungeon's levels from the game's group finder data
-  if type(GetLFGDungeonInfo) == "function" then
-    L[#L + 1] = "GetLFGDungeonInfo(id): name, type, subtype, minLevel, maxLevel, recLevel, minRecLevel, maxRecLevel"
-    for _, p in ipairs(D.PROBE_DUNGEONS) do
-      local ok, a = pcall(function() return Vals(GetLFGDungeonInfo(p.id)) end)
-      local client = C and C.dungeons[p.id]
-      L[#L + 1] = format("  %d (client %s, map seen %s): %s", p.id, tostring(client and client.level), p.seen or "-",
-        ok and (a ~= "" and a:sub(1, 120) or "(nothing)") or "error")
+  -- (test 3) the dungeons: what the tables give, what the game offers, where each entrance comes from
+  local n, offered, unknownOffer, src, unknown = 0, 0, 0, { client = 0, unverified = 0 }, {}
+  for _, d in ipairs(ns.DUNGEONS or {}) do
+    n = n + 1
+    local a = ns.DungeonAvailable(d)
+    if a == true then offered = offered + 1 elseif a == nil then unknownOffer = unknownOffer + 1 end
+    if a ~= false then
+      if d.zoneSource then src[d.zoneSource] = src[d.zoneSource] + 1 else unknown[#unknown + 1] = d.name end
     end
-  else
-    L[#L + 1] = "GetLFGDungeonInfo: not in this client"
   end
-
-  -- 2. the group finder's activities (another place the game may keep level ranges)
-  local LL = C_LFGList
-  if type(LL) == "table" and type(LL.GetActivityInfoTable) == "function" and type(LL.GetAvailableActivities) == "function" then
-    local ok, acts = pcall(LL.GetAvailableActivities)
-    L[#L + 1] = format("C_LFGList: %s activities", ok and type(acts) == "table" and #acts or "?")
-    if ok and type(acts) == "table" then
-      for _, id in ipairs(acts) do
-        local ok2, t = pcall(LL.GetActivityInfoTable, id)
-        local name = ok2 and type(t) == "table" and tostring(t.fullName or "") or ""
-        if name:find("Shaper", 1, true) or name:find("Shadowfang", 1, true) then
-          -- (test 2) only the fields about levels and size: test 1's whole list was cut off before them
-          local f = {}
-          for k, v in pairs(t) do
-            if type(v) ~= "table" and (k:lower():find("level") or k:lower():find("player")) then f[#f + 1] = k .. "=" .. tostring(v) end
-          end
-          table.sort(f)
-          L[#L + 1] = "  " .. name .. ": " .. (#f > 0 and table.concat(f, " ") or "(no level fields)")
-        end
-      end
-    end
-  else
-    L[#L + 1] = "C_LFGList activities: not in this client"
-  end
-
-  -- 3. dungeon entrances on your zone's map (where each one is)
-  local zone, info = ZoneMap()
-  local EJ = C_EncounterJournal
-  if type(EJ) == "table" and type(EJ.GetDungeonEntrancesForMap) == "function" and zone then
-    local ok, list = pcall(EJ.GetDungeonEntrancesForMap, zone)
-    L[#L + 1] = format("entrances on %s (map %s): %s", tostring(info and info.name), tostring(zone),
-      ok and type(list) == "table" and #list or "error")
-    if ok and type(list) == "table" then
-      for _, e in ipairs(list) do
-        local pos = e.position
-        local x, y
-        if pos and pos.GetXY then x, y = pos:GetXY() end
-        L[#L + 1] = format("  %s: journal %s, at %s, %s", tostring(e.name), tostring(e.journalInstanceID),
-          x and format("%.1f", x * 100) or "?", y and format("%.1f", y * 100) or "?")
-      end
-    end
-  else
-    L[#L + 1] = "C_EncounterJournal.GetDungeonEntrancesForMap: not in this client"
-  end
+  L[#L + 1] = format("dungeons: %d in the tables (levels: the game's group finder); %s", n,
+    unknownOffer == n and "the game can't say which it offers (all shown)" or format("%d offered by the game", offered))
+  L[#L + 1] = format("entrances: %d from the game's tables, %d unverified, %d not known%s", src.client, src.unverified,
+    #unknown, #unknown > 0 and (": " .. table.concat(unknown, ", ")) or "")
   L[#L + 1] = "/hab data pin, then hover a dungeon on the world map: shows what draws its tooltip"
   return L
 end

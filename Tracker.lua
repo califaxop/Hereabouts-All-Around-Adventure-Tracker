@@ -1497,10 +1497,12 @@ function ns.Render(s)
       for _, d in ipairs(s.dungeons) do
         local lv = format("Levels %d-%d", d.min, d.max)
         if d.soon then lv = lv .. format(" (%d level%s to go)", d.soon, d.soon == 1 and "" or "s") end
-        local sub = { { text = lv }, { text = d.zone } }
+        local sub = { { text = lv }, { text = d.zone or "Entrance: not known yet" } }
         if (d.quests or 0) > 0 then sub[#sub + 1] = { text = format("%d of your quests", d.quests), color = { 0.4, 0.8, 1 } } end
         AddEntry(d.name, nil, sub, function()
-          ns.Print(d.name .. ": " .. d.zone .. format(" (levels %d-%d)", d.min, d.max))
+          -- (3.1.0) and where each part comes from
+          ns.Print(format("%s: %s (levels %d-%d, the game's group finder; entrance %s)", d.name, d.zone or "?", d.min, d.max,
+            d.zoneSource == "client" and "from the game's tables" or d.zoneSource == "unverified" and "unverified" or "not known yet"))
         end, d.soon and { dim = true } or nil)
       end
     end

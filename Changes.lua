@@ -3,7 +3,7 @@
 local _, ns = ...
 ns.Suite.Changes("Hereabouts", {
   { "3.1.0", {
-    "We've added `/hab data`: it shows what the game itself can tell Hereabouts about dungeons (their level ranges and entrances), the first step to Hereabouts having its own data.",
+    "We've moved dungeons onto WoW: Forever's own data: each one's level range is now the one the game's group finder suggests (Shadowfang Keep 20-30, The Shaper's Terrace 58-60), and dungeons the game doesn't offer aren't suggested. Click a dungeon to see where its data comes from; `/hab data` shows it all.",
   } },
   { "3.0.0", {
     "We've given Hereabouts one look of its own: the bronze frame of WoW: Forever's player frame on the Game Menu's dark background, the same frame as Siobi Minimap. The Classic look (and its Border and Classic section headings settings) is gone; FlareUI and EllesmereUI users keep their UI's look.",

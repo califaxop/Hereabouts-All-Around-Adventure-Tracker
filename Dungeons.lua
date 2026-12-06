@@ -1,46 +1,66 @@
--- Suggested level ranges for dungeons (classic ranges; Forever may tune these).
--- Forever's own dungeons (2.2.0): from its game tables (wago.tools, product wowf, build 1.60.1.71139):
--- the name from LFGDungeons, the level from its ContentTuning (one level per dungeon: the minimum),
--- the zone from AreaTable (an outdoor area of the same name, and the zone it's in). The game's own
--- map shows each one's range as that level to 7 above (seen in game for Hall of Thanes 13-20, City of
--- Dalaran 28-35, The Drowned City 35-42, Alcaz Prison 48-55, and their zones); the others' top is
--- taken the same way (inferred from those four).
+-- Dungeons (3.1.0): from WoW Forever's own client tables (ClientData.lua: the group finder's
+-- dungeons, the level ranges it suggests, and where the tables say the entrance is), plus the
+-- entrance zones the tables don't hold, typed in here and marked unverified (DATA_SOURCES.md).
+-- (Until 3.0.0 the ranges were typed in too: classic ranges, and for Forever's own dungeons ranges
+-- read off the world map, which turned out to be another add-on's (OpenMap's) tooltip.)
 local _, ns = ...
-local function forever(name, zone, level) return { name = name, zone = zone, min = level, max = math.min(60, level + 7), forever = true } end
 
-ns.DUNGEONS = {
-  { name = "Ragefire Chasm",          zone = "Orgrimmar",            min = 13, max = 18 },
-  { name = "Wailing Caverns",         zone = "The Barrens",          min = 17, max = 24 },
-  { name = "The Deadmines",           zone = "Westfall",             min = 17, max = 26 },
-  { name = "Shadowfang Keep",         zone = "Silverpine Forest",    min = 22, max = 30 },
-  { name = "Blackfathom Deeps",       zone = "Ashenvale",            min = 24, max = 32 },
-  { name = "The Stockade",            zone = "Stormwind City",       min = 24, max = 32 },
-  { name = "Scarlet Monastery: Graveyard", zone = "Tirisfal Glades", min = 26, max = 36 },
-  { name = "Gnomeregan",              zone = "Dun Morogh",           min = 29, max = 38 },
-  { name = "Razorfen Kraul",          zone = "The Barrens",          min = 29, max = 38 },
-  { name = "Scarlet Monastery: Library", zone = "Tirisfal Glades",   min = 29, max = 39 },
-  { name = "Scarlet Monastery: Armory",  zone = "Tirisfal Glades",   min = 32, max = 42 },
-  { name = "Scarlet Monastery: Cathedral", zone = "Tirisfal Glades", min = 35, max = 45 },
-  { name = "Razorfen Downs",          zone = "The Barrens",          min = 37, max = 46 },
-  { name = "Uldaman",                 zone = "Badlands",             min = 41, max = 51 },
-  { name = "Zul'Farrak",              zone = "Tanaris",              min = 44, max = 54 },
-  { name = "Maraudon",                zone = "Desolace",             min = 46, max = 55 },
-  { name = "Sunken Temple",           zone = "Swamp of Sorrows",     min = 50, max = 56 },
-  { name = "Blackrock Depths",        zone = "Searing Gorge",        min = 52, max = 60 },
-  { name = "Lower Blackrock Spire",   zone = "Burning Steppes",      min = 55, max = 60 },
-  { name = "Dire Maul",               zone = "Feralas",              min = 55, max = 60 },
-  { name = "Scholomance",             zone = "Western Plaguelands",  min = 58, max = 60 },
-  { name = "Stratholme",              zone = "Eastern Plaguelands",  min = 58, max = 60 },
-  { name = "Upper Blackrock Spire",   zone = "Burning Steppes",      min = 58, max = 60 },
-  -- WoW: Forever's own
-  forever("Hall of Thanes",            "Ironforge",        13),   -- (by The Commons: Dun Morogh, inside Ironforge)
-  forever("Ruins of Lordaeron",        "Tirisfal Glades",  15),
-  forever("Excavation Site: Wetlands", "Wetlands",         26),
-  forever("City of Dalaran",           "Alterac Mountains", 28),
-  forever("The Drowned City",          "Stranglethorn Vale", 35),   -- (the Vile Reef)
-  forever("Krol'dok Stronghold",       "Riverglades",      40),
-  forever("Alcaz Prison",              "Dustwallow Marsh", 48),   -- (Alcaz Island)
-  forever("Blackmaw Hold",             "Azshara",          55),
-  -- (3.0.0) the game's map shows 58-60 (seen in game): its table level (60) is its top here, not its minimum
-  { name = "The Shaper's Terrace", zone = "Un'Goro Crater", min = 58, max = 60, forever = true },
+-- Entrance zones the client tables don't give (no outdoor area with the dungeon's name), by the
+-- dungeon's name before any ":" wing. Unverified: known from play, not from a source we can cite.
+ns.DUNGEON_ZONES_UNVERIFIED = {
+  ["Ragefire Chasm"] = "Orgrimmar",
+  ["Hall of Thanes"] = "Ironforge",          -- (by The Commons)
+  ["Wailing Caverns"] = "The Barrens",
+  ["Deadmines"] = "Westfall",
+  ["Stormwind Stockades"] = "Stormwind City",
+  ["City of Dalaran"] = "Alterac Mountains",
+  ["Scarlet Monastery"] = "Tirisfal Glades",
+  ["The Drowned City"] = "Stranglethorn Vale", -- (the Vile Reef)
+  ["Maraudon"] = "Desolace",
+  ["Alcaz Prison"] = "Dustwallow Marsh",     -- (Alcaz Island)
+  ["Sunken Temple"] = "Swamp of Sorrows",
+  ["Blackrock Depths"] = "Searing Gorge",
+  ["Lower Blackrock Spire"] = "Burning Steppes",
+  ["Upper Blackrock Spire"] = "Burning Steppes",
+  ["Scholomance"] = "Western Plaguelands",
 }
+
+-- Quest log headings for a dungeon's quests the tables don't give (the instance has no area name)
+local QUEST_HEADINGS = {
+  ["Deadmines"] = { "The Deadmines" },
+  ["Scarlet Monastery"] = { "Scarlet Monastery" },
+}
+
+local function Base(name) return (name:match("^(.-):") or name) end
+
+-- the list Suggest.lua reads: { name, zone, zoneSource ("client" / "unverified" / nil), min, max,
+-- ids (group finder activities), headings (quest log headings that mean this dungeon) }
+ns.DUNGEONS = {}
+for _, d in ipairs(ns.CLIENT and ns.CLIENT.dungeons or {}) do
+  local base = Base(d.name)
+  local zone, src = d.zone, d.zone and "client" or nil
+  if not zone and ns.DUNGEON_ZONES_UNVERIFIED[base] then zone, src = ns.DUNGEON_ZONES_UNVERIFIED[base], "unverified" end
+  local headings = { d.name, base }
+  if d.area then headings[#headings + 1] = d.area end
+  for _, h in ipairs(QUEST_HEADINGS[base] or {}) do headings[#headings + 1] = h end
+  ns.DUNGEONS[#ns.DUNGEONS + 1] = { name = d.name, zone = zone, zoneSource = src, min = d.min, max = d.max,
+    ids = d.ids, headings = headings }
+end
+
+-- Is it in the game's group finder right now? (C_LFGList's available activities: the tables also
+-- hold Season of Discovery's, which WoW: Forever doesn't offer.) nil when the game can't tell: then
+-- it's shown.
+local available
+function ns.DungeonAvailable(d)
+  if available == nil then
+    local LL = C_LFGList
+    if not (type(LL) == "table" and type(LL.GetAvailableActivities) == "function") then return nil end
+    local ok, acts = pcall(LL.GetAvailableActivities)
+    if not (ok and type(acts) == "table" and #acts > 0) then return nil end   -- (not ready yet: asked again)
+    available = {}
+    for _, id in ipairs(acts) do available[id] = true end
+  end
+  for _, id in ipairs(d.ids or {}) do if available[id] then return true end end
+  return false
+end
+function ns.ResetDungeonAvailable() available = nil end

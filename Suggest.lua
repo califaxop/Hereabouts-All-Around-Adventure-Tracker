@@ -348,10 +348,14 @@ end
 
 -- How many of your quests are for a dungeon: the quest log headings that name it ("Scarlet
 -- Monastery" for "Scarlet Monastery: Library"). Pure.
+-- (3.1.0) name: one name, or a list of them (the headings that mean one dungeon), each heading counted once
 function ns.DungeonQuests(name, headers)
+  local names = type(name) == "table" and name or { name }
   local n = 0
   for h, count in pairs(headers) do
-    if h == name or name:sub(1, #h + 1) == h .. ":" then n = n + count end
+    for _, nm in ipairs(names) do
+      if h == nm or nm:sub(1, #h + 1) == h .. ":" then n = n + count; break end
+    end
   end
   return n
 end
@@ -445,17 +449,19 @@ function ns.BuildSuggestions(logQuests)
     local headers = {}
     for _, q in ipairs(quests) do if q.zone then headers[q.zone] = (headers[q.zone] or 0) + 1 end end
     for _, dg in ipairs(ns.DUNGEONS) do
-      local inZone = dg.zone == hereZone or dg.zone == here
-      if me >= dg.min and me <= dg.max then -- from its minimum level to the top of its range
-        if inZone or not db.dungeonZoneOnly then
-          -- (a copy: Dungeons.lua's list is data and stays as it is)
-          d[#d + 1] = { name = dg.name, zone = dg.zone, min = dg.min, max = dg.max, quests = ns.DungeonQuests(dg.name, headers) }
-        else result.dungeonsElsewhere = (result.dungeonsElsewhere or 0) + 1 end
-      elseif inZone and me < dg.min and dg.min - me <= SOON then
-        -- (3.0.0) one in your zone you're not level for yet: shown too (dimmed, after the rest), not
-        -- "none in this zone"
-        d[#d + 1] = { name = dg.name, zone = dg.zone, min = dg.min, max = dg.max, soon = dg.min - me,
-          quests = ns.DungeonQuests(dg.name, headers) }
+      if ns.DungeonAvailable(dg) ~= false then -- (3.1.0) not one the game's group finder doesn't offer
+        local inZone = dg.zone ~= nil and (dg.zone == hereZone or dg.zone == here)
+        if me >= dg.min and me <= dg.max then -- from its minimum level to the top of its range
+          if inZone or not db.dungeonZoneOnly then
+            -- (a copy: Dungeons.lua's list is data and stays as it is)
+            d[#d + 1] = { name = dg.name, zone = dg.zone, zoneSource = dg.zoneSource, min = dg.min, max = dg.max, quests = ns.DungeonQuests(dg.headings or dg.name, headers) }
+          else result.dungeonsElsewhere = (result.dungeonsElsewhere or 0) + 1 end
+        elseif inZone and me < dg.min and dg.min - me <= SOON then
+          -- (3.0.0) one in your zone you're not level for yet: shown too (dimmed, after the rest), not
+          -- "none in this zone"
+          d[#d + 1] = { name = dg.name, zone = dg.zone, zoneSource = dg.zoneSource, min = dg.min, max = dg.max, soon = dg.min - me,
+            quests = ns.DungeonQuests(dg.headings or dg.name, headers) }
+        end
       end
     end
     table.sort(d, function(a, b)
