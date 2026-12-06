@@ -2,6 +2,9 @@
 -- first, in players' words ("We've fixed...", "We've added..."). Updated with each release.
 local _, ns = ...
 ns.Suite.Changes("Hereabouts", {
+  { "3.0.1", {
+    "We've made Dungeons show every dungeon in your zone, whatever your level, coloured by how it fits you: red while it's above you (with how many levels to go), grey once you're past it. With All, the ones that fit you best come first.",
+  } },
   { "3.0.0", {
     "We've given Hereabouts one look of its own: the bronze frame of WoW: Forever's player frame on the Game Menu's dark background, the same frame as Siobi Minimap. The Classic look (and its Border and Classic section headings settings) is gone; FlareUI and EllesmereUI users keep their UI's look.",
     "We've restyled the buttons after the damage meter's: Zone / All in its session box, its collapse / expand buttons for each section, and its settings gear (one settings button on the top bar).",

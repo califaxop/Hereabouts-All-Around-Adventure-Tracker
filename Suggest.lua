@@ -1,7 +1,6 @@
 -- Builds the suggestion lists: quests in your log, quests available nearby, and dungeons.
 local _, ns = ...
 local Readable = ns.Readable
-local SOON = 10 -- (3.0.0) a dungeon in your zone shows this many levels before its minimum
 
 local function Safe(fn, ...)
   if not fn then return nil end
@@ -432,7 +431,9 @@ function ns.BuildSuggestions(logQuests)
     end
   end
 
-  -- Dungeons whose level range you're in (at least its minimum, not past its top).
+  -- Dungeons (3.0.1): every one, whatever your level, each marked by how it fits you: fit (you're in
+  -- its range), "high" (you're below it) or "low" (you're past it); the title is coloured by that.
+  -- Zone: all of this zone's; All: the ones that fit you best, up to the setting's number.
   if db.showDungeons then
     local d = {}
     -- your zone: by name, as the dungeon list names each entrance's zone
@@ -446,20 +447,20 @@ function ns.BuildSuggestions(logQuests)
     for _, q in ipairs(quests) do if q.zone then headers[q.zone] = (headers[q.zone] or 0) + 1 end end
     for _, dg in ipairs(ns.DUNGEONS) do
       local inZone = dg.zone == hereZone or dg.zone == here
-      if me >= dg.min and me <= dg.max then -- from its minimum level to the top of its range
-        if inZone or not db.dungeonZoneOnly then
-          -- (a copy: Dungeons.lua's list is data and stays as it is)
-          d[#d + 1] = { name = dg.name, zone = dg.zone, min = dg.min, max = dg.max, quests = ns.DungeonQuests(dg.name, headers) }
-        else result.dungeonsElsewhere = (result.dungeonsElsewhere or 0) + 1 end
-      elseif inZone and me < dg.min and dg.min - me <= SOON then
-        -- (3.0.0) one in your zone you're not level for yet: shown too (dimmed, after the rest), not
-        -- "none in this zone"
-        d[#d + 1] = { name = dg.name, zone = dg.zone, min = dg.min, max = dg.max, soon = dg.min - me,
-          quests = ns.DungeonQuests(dg.name, headers) }
-      end
+      local fit = (me < dg.min and "high") or (me > dg.max and "low") or nil
+      if inZone or not db.dungeonZoneOnly then
+        -- (a copy: Dungeons.lua's list is data and stays as it is)
+        d[#d + 1] = { name = dg.name, zone = dg.zone, min = dg.min, max = dg.max, fit = fit,
+          toGo = fit == "high" and dg.min - me or nil, quests = ns.DungeonQuests(dg.name, headers) }
+      elseif not fit then result.dungeonsElsewhere = (result.dungeonsElsewhere or 0) + 1 end
     end
+    local RANK = { high = 2, low = 3 }
     table.sort(d, function(a, b)
-      if (a.soon ~= nil) ~= (b.soon ~= nil) then return b.soon ~= nil end -- the ones you're level for first
+      -- the ones you're level for first, then the ones you're working toward, then the ones you're past
+      local ra, rb = RANK[a.fit] or 1, RANK[b.fit] or 1
+      if ra ~= rb then return ra < rb end
+      if a.fit == "high" then return a.min < b.min end      -- (the nearest first)
+      if a.fit == "low" then return a.max > b.max end
       if db.sortByLevel then -- highest level range first
         if a.min ~= b.min then return a.min > b.min end
         return a.max > b.max
@@ -468,7 +469,9 @@ function ns.BuildSuggestions(logQuests)
       if (a.quests > 0) ~= (b.quests > 0) then return a.quests > 0 end
       return math.abs((a.min + a.max) / 2 - me) < math.abs((b.min + b.max) / 2 - me)
     end)
-    for i = 1, math.min(db.maxDungeons, #d) do result.dungeons[i] = d[i] end
+    -- Zone: all of them (a zone has a few); All: the setting's number
+    local n = db.dungeonZoneOnly and #d or math.min(db.maxDungeons, #d)
+    for i = 1, n do result.dungeons[i] = d[i] end
   end
 
   -- Spells to train (from What's Training)

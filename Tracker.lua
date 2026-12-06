@@ -70,6 +70,9 @@ local framedLook = false -- drawing in the bronze frame (3.0.0), as of the last 
 -- low-level (grey) quests: the game's own colour for them
 local GRAY_TITLE = (QuestDifficultyColors and QuestDifficultyColors.trivial
   and { QuestDifficultyColors.trivial.r, QuestDifficultyColors.trivial.g, QuestDifficultyColors.trivial.b }) or { 0.5, 0.5, 0.5 }
+-- (3.0.1) a dungeon above your level: the game's colour for a quest far above you (red)
+local HIGH_TITLE = (QuestDifficultyColors and QuestDifficultyColors.impossible
+  and { QuestDifficultyColors.impossible.r, QuestDifficultyColors.impossible.g, QuestDifficultyColors.impossible.b }) or { 1, 0.1, 0.1 }
 local DONE_TITLE = { 0.3, 1, 0.3 } -- ready to turn in: the same green as its "Ready to turn in" line
 local BEST_COLOR = { 0.25, 1, 0.25 } -- cheapest city price (green, like What's Training)
 
@@ -1094,9 +1097,10 @@ local function AddEntry(title, level, sub, onClick, style)
     PaintDist(d)
   end
   if style and style.focused then t.baseColor = FOCUS_COLOR
+  elseif style and style.gray then t.baseColor = GRAY_TITLE   -- (3.0.1: before dim: a dungeon you're past is both)
   elseif style and style.dim then t.baseColor = DIM_TITLE
   elseif style and style.done then t.baseColor = DONE_TITLE
-  elseif style and style.gray then t.baseColor = GRAY_TITLE end
+  elseif style and style.high then t.baseColor = HIGH_TITLE end
   t.text:SetTextColor(unpack(t.baseColor))
   t:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   t:SetScript("OnClick", onClick)
@@ -1496,12 +1500,12 @@ function ns.Render(s)
     if not SectionHidden("dungeons") and (#s.dungeons > 0 or dElse > 0) and Section("Dungeons", #s.dungeons, "dungeons", "dungeonZoneOnly") then
       for _, d in ipairs(s.dungeons) do
         local lv = format("Levels %d-%d", d.min, d.max)
-        if d.soon then lv = lv .. format(" (%d level%s to go)", d.soon, d.soon == 1 and "" or "s") end
+        if d.toGo then lv = lv .. format(" (%d level%s to go)", d.toGo, d.toGo == 1 and "" or "s") end
         local sub = { { text = lv }, { text = d.zone } }
         if (d.quests or 0) > 0 then sub[#sub + 1] = { text = format("%d of your quests", d.quests), color = { 0.4, 0.8, 1 } } end
         AddEntry(d.name, nil, sub, function()
           ns.Print(d.name .. ": " .. d.zone .. format(" (levels %d-%d)", d.min, d.max))
-        end, d.soon and { dim = true } or nil)
+        end, (d.fit == "high" and { high = true }) or (d.fit == "low" and { gray = true, dim = true }) or nil)
       end
     end
     if not SectionHidden("dungeons") and #s.dungeons == 0 and dElse > 0 and not (ns.db.collapsedSections and ns.db.collapsedSections.dungeons) then

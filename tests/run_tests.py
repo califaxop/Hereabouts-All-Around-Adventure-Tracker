@@ -708,25 +708,51 @@ def _():
     """
 
 
-@test("dungeons (3.0.0): one in your zone you're not level for yet shows, dimmed, after the rest; not 'none in this zone'")
+@test("dungeons (3.0.1): every one in your zone whatever your level, coloured by fit (red above you, grey past it); All: the best fits")
 def _():
     """
     NS.db.sortByLevel = false; NS.db.maxDungeons = 3; NS.db.showDungeons = true; NS.db.dungeonZoneOnly = true
     local zone = GetRealZoneText
+    GetRealZoneText = function() return "Tirisfal Glades" end
+    -- level 5 in Tirisfal: Ruins of Lordaeron and all four Scarlet Monastery wings, all above you, nearest first
+    MOCK.level = 5
+    local s = NS.BuildSuggestions({})
+    assert(#s.dungeons == 5, "all of the zone's, past the setting's 3: " .. #s.dungeons)
+    assert(s.dungeons[1].name == "Ruins of Lordaeron" and s.dungeons[1].fit == "high" and s.dungeons[1].toGo == 10)
+    for i = 2, 5 do assert(s.dungeons[i].min >= s.dungeons[i - 1].min, "nearest first") end
+    -- level 33: Library in range first; Armory and Cathedral above; Graveyard and Ruins past you
+    MOCK.level = 33
+    s = NS.BuildSuggestions({})
+    local fit = {}
+    for i, d in ipairs(s.dungeons) do fit[d.name] = d.fit; fit[i] = d.name end
+    assert(fit["Scarlet Monastery: Library"] == nil and fit["Scarlet Monastery: Graveyard"] == nil, "in range: 29-39, 26-36")
+    assert(fit["Scarlet Monastery: Armory"] == nil and fit["Scarlet Monastery: Cathedral"] == "high")
+    assert(fit["Ruins of Lordaeron"] == "low" and fit[5] == "Ruins of Lordaeron", "the ones you're past last")
+    -- drawn: red above you, grey past it, the usual colour when you're level for it
+    NS.db.hidden = false; NS.db.collapsedSections = {}
+    NS.Refresh("full"); MOCK.RunTimers()
+    local col = {}
+    for _, t in ipairs(NS._titles) do
+      local txt = t.text and t.text._text
+      if t:IsShown() and txt and t.baseColor then col[txt] = t.baseColor end
+    end
+    local impossible = QuestDifficultyColors and QuestDifficultyColors.impossible
+    local red = col["Scarlet Monastery: Cathedral"]
+    assert(red and red[1] > 0.9 and red[2] < 0.2, "red above you")
+    local gray = col["Ruins of Lordaeron"]
+    assert(gray and gray[1] == gray[2] and gray[2] == gray[3] and gray[1] < 0.7, "grey past it")
+    local lib = col["Scarlet Monastery: Library"]
+    assert(lib and lib ~= red and lib ~= gray and not (lib[1] > 0.9 and lib[2] < 0.2), "in range: the usual colour")
+    -- Un'Goro at 54: The Shaper's Terrace, 4 to go (not "none in this zone")
     GetRealZoneText = function() return "Un'Goro Crater" end
     MOCK.level = 54
-    local s = NS.BuildSuggestions({})
-    assert(#s.dungeons == 1 and s.dungeons[1].name == "The Shaper's Terrace" and s.dungeons[1].soon == 4, tostring(s.dungeons[1] and s.dungeons[1].name))
-    MOCK.level = 45   -- (more than 10 levels before it: not yet)
     s = NS.BuildSuggestions({})
-    assert(#s.dungeons == 0)
-    MOCK.level = 58
+    assert(#s.dungeons == 1 and s.dungeons[1].name == "The Shaper's Terrace" and s.dungeons[1].toGo == 4)
+    -- All: the ones you're level for first, the setting's number
+    NS.db.dungeonZoneOnly = false; MOCK.level = 30
     s = NS.BuildSuggestions({})
-    assert(s.dungeons[1].name == "The Shaper's Terrace" and s.dungeons[1].soon == nil, "in range: as before")
-    -- not zone-only: the ones you're level for come first
-    NS.db.dungeonZoneOnly = false; MOCK.level = 55
-    s = NS.BuildSuggestions({})
-    assert(s.dungeons[1].soon == nil and s.dungeons[#s.dungeons].name == "The Shaper's Terrace" or #s.dungeons == 3)
+    assert(#s.dungeons == 3)
+    for _, d in ipairs(s.dungeons) do assert(d.fit == nil, d.name .. " fits") end
     GetRealZoneText = zone
     """
 
