@@ -1229,8 +1229,10 @@ local function TopBar()
     h.rule = h:CreateTexture(nil, "ARTWORK")
     h.rule:SetTexture("Interface\\Buttons\\WHITE8X8")
     h.rule:SetHeight(1)
+    -- (3.1.0) as far in from the box's right edge as from its left: the box reaches PAD_LEFT past
+    -- the list on the left but only PAD_RIGHT on the right
     h.rule:SetPoint("BOTTOMLEFT", h, "BOTTOMLEFT", 2, 0)
-    h.rule:SetPoint("BOTTOMRIGHT", h, "BOTTOMRIGHT", 0, 0)
+    h.rule:SetPoint("BOTTOMRIGHT", h, "BOTTOMRIGHT", -(PAD_LEFT + 2 - PAD_RIGHT), 0)
     local function tip(self)
       GameTooltip:SetOwner(self, "ANCHOR_LEFT")
       GameTooltip:SetText("Hereabouts", 1, 1, 1)
