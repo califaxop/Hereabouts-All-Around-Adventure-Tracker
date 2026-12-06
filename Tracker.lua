@@ -73,6 +73,7 @@ local GRAY_TITLE = (QuestDifficultyColors and QuestDifficultyColors.trivial
 -- (3.0.1) a dungeon above your level: the game's colour for a quest far above you (red)
 local HIGH_TITLE = (QuestDifficultyColors and QuestDifficultyColors.impossible
   and { QuestDifficultyColors.impossible.r, QuestDifficultyColors.impossible.g, QuestDifficultyColors.impossible.b }) or { 1, 0.1, 0.1 }
+local CHAIN_TITLE = { 0.82, 0.82, 0.86 } -- (3.1.0) a Progression chain's name: light grey, apart from its quests' gold
 local DONE_TITLE = { 0.3, 1, 0.3 } -- ready to turn in: the same green as its "Ready to turn in" line
 local BEST_COLOR = { 0.25, 1, 0.25 } -- cheapest city price (green, like What's Training)
 
@@ -1101,7 +1102,8 @@ local function AddEntry(title, level, sub, onClick, style)
   elseif style and style.gray then t.baseColor = GRAY_TITLE   -- (3.0.1: before dim: a dungeon you're past is both)
   elseif style and style.dim then t.baseColor = DIM_TITLE
   elseif style and style.done then t.baseColor = DONE_TITLE
-  elseif style and style.high then t.baseColor = HIGH_TITLE end
+  elseif style and style.high then t.baseColor = HIGH_TITLE
+  elseif style and style.color then t.baseColor = style.color end -- (3.1.0: a Progression chain's own colour)
   t.text:SetTextColor(unpack(t.baseColor))
   t:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   t:SetScript("OnClick", onClick)
@@ -1519,7 +1521,10 @@ function ns.Render(s)
     if not SectionHidden("progress") and #list > 0 and Section("Progression", #list, "progress") then
       local PR = ns.Progression
       local focus = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID and C_SuperTrack.GetSuperTrackedQuestID()
-      for _, e in ipairs(list) do
+      -- (3.1.0 test 8) each chain a group: its name in a colour of its own (not a quest's), its
+      -- quests right under it and further in, and more room between one chain and the next
+      for gi, e in ipairs(list) do
+        if gi > 1 then y = y + 6 end
         local r = e.r
         local st = PR.STATUS[r.status] or r.status
         if r.total > 1 then st = st .. format(" (%d/%d)", r.done, r.total) end
@@ -1527,7 +1532,8 @@ function ns.Render(s)
         local sub = { { text = st, color = PR.COLOR[r.status] } }
         if #current == 0 then sub[2] = { text = PR.NextLine(e.track, r) } end
         AddEntry(e.instance.name .. ": " .. e.track.name, nil, sub, function() ns.OpenProgression(e.instance.key) end,
-          r.status == "prereq" and { dim = true } or nil)
+          { color = CHAIN_TITLE })
+        if #current > 0 then y = y - 4 end -- (its quest close under it)
         -- (3.1.0 test 6) the quest itself, under it: in your log, its name only (its objectives are in
         -- Active Quests; click opens it, right-click: Focus Quest and the rest; test 7); not yet,
         -- where to pick it up (click: a waypoint)
@@ -1536,7 +1542,7 @@ function ns.Render(s)
           local qsub = {}
           if q.state == "log" then
             AddEntry(PR.Name(q.id), info and info.level, qsub, function(self, button) ActiveQuestClick(self, button, q.id) end,
-              { focused = focus == q.id, done = q.extra and q.extra.complete, indent = 10 })
+              { focused = focus == q.id, done = q.extra and q.extra.complete, indent = 16 })
           else
             if r.status == "prereq" then
               qsub[1] = { text = r.level and format("Needs level %d", r.level) or ("First: " .. PR.Name(r.missing[1] or q.id)) }
@@ -1545,7 +1551,7 @@ function ns.Render(s)
             end
             AddEntry(PR.Name(q.id), info and info.level, qsub, function(_, button)
               if button == "RightButton" then ns.OpenProgression(e.instance.key) else PR.ShowOnMap(q.id, e.instance) end
-            end, { dim = true, indent = 10 })
+            end, { dim = true, indent = 16 })
           end
         end
       end
