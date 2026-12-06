@@ -838,11 +838,10 @@ def _():
       local d = by[n]
       assert(d and d.forever and d.zone == v[1] and d.min == v[2] and d.max == v[3], n)
     end
-    -- (3.0.0) seen on the game's map: 58-60
-    assert(by["The Shaper's Terrace"].zone == "Un'Goro Crater" and by["The Shaper's Terrace"].min == 58 and by["The Shaper's Terrace"].max == 60)
-    for _, n in ipairs({ "Ruins of Lordaeron", "Excavation Site: Wetlands", "Krol'dok Stronghold", "Blackmaw Hold" }) do
-      assert(by[n] and by[n].zone and by[n].max == math.min(60, by[n].min + 7), n)
-    end
+    -- (3.0.2) the game's group finder (GroupFinderActivity) for the rest
+    local gf = { ["Ruins of Lordaeron"] = { 15, 22 }, ["Excavation Site: Wetlands"] = { 26, 33 }, ["Krol'dok Stronghold"] = { 40, 47 },
+      ["Blackmaw Hold"] = { 55, 60 }, ["The Shaper's Terrace"] = { 58, 60 } }
+    for n, v in pairs(gf) do assert(by[n] and by[n].forever and by[n].min == v[1] and by[n].max == v[2], n) end
     for _, d in ipairs(NS.DUNGEONS) do assert(d.zone, d.name .. ": a zone") end
     """
 
