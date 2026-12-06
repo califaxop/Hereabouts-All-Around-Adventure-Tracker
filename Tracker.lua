@@ -1981,6 +1981,7 @@ SlashCmdList.XPPLANNER = function(msg)
     for _, l in ipairs(ns.Progress.Report()) do ns.Print(l) end
     return
   elseif cmd == "progression" or cmd == "attune" or cmd == "attunements" then
+    if arg == "probe" then for _, l in ipairs(ns.Progression.Probe()) do ns.Print(l) end return end
     ns.OpenProgression()
     return
   elseif cmd == "focus" then

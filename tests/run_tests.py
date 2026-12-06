@@ -1660,6 +1660,13 @@ def _():
     r = PR.Evaluate(t)
     assert(PR.NextLine(t, r) == "Turn in For The Horde!: Thrall (Orgrimmar)", PR.NextLine(t, r))
     MOCK.quests = {}
+    -- (test 2) in the log means in the log's entries: GetLogIndexForQuestID answering for a quest
+    -- that isn't there doesn't count
+    local real = C_QuestLog.GetLogIndexForQuestID
+    C_QuestLog.GetLogIndexForQuestID = function() return 1 end
+    MOCK.now = MOCK.now + 1
+    assert(PR.QuestState(4974) == "none" and PR.Evaluate(t).status == "ready")
+    C_QuestLog.GetLogIndexForQuestID = real
     -- the three Tests of Skulls: all needed, in any order
     for _, id in ipairs({ 4974, 6566, 6567, 6568, 6569, 6570, 6582 }) do DONE[id] = true end
     r = PR.Evaluate(t)
@@ -1755,6 +1762,10 @@ def _():
     NS.ResetDB()
     assert(PR.IsEnabled("onyxia-horde"))
     SlashCmdList.XPPLANNER("progression")
+    PRINTS = {}
+    SlashCmdList.XPPLANNER("progression probe")
+    local all = table.concat(PRINTS, " | ")
+    assert(all:find("progression probe: level 60, Horde", 1, true) and all:find("7848 Attunement to the Core (old): flagged true, log index nil, in log no", 1, true), all)
     assert(#NS.errors == 0, NS.errors[1] and NS.errors[1].msg)
     """
 

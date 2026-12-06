@@ -9,7 +9,7 @@ local win, rows = nil, {}
 local ROW_H, WIDTH = 20, 470
 local ICON = {
   done = "|TInterface\\RaidFrame\\ReadyCheck-Ready:14|t",
-  log = "|TInterface\\RaidFrame\\ReadyCheck-Waiting:14|t",
+  log = "|TInterface\\COMMON\\Indicator-Yellow:14|t",
   unknown = "|cff999999?|r",
 }
 local function Hex(c) return format("%02x%02x%02x", math.floor(c[1] * 255), math.floor(c[2] * 255), math.floor(c[3] * 255)) end
@@ -187,7 +187,7 @@ local function Build()
   win = K.Window("HereaboutsProgressionWindow", WIDTH + 70, 560, "Dungeon & Raid Progression")
   win:SetPoint("CENTER", 0, 20)
   local note = K.Font(win, "GameFontHighlightSmall",
-    "Ticked: followed in the tracker. Open a dungeon or raid for its steps. \"By hand\": only your marks count.")
+    "Ticked: followed in the tracker. " .. ICON.done .. " done   " .. ICON.log .. " in your quest log   |cff999999?|r the game can't say. \"By hand\": only your marks count.")
   note:SetPoint("TOPLEFT", 22, -36); note:SetWidth(WIDTH + 20)
   K.Divider(win, -62, 18, 18)
   local scroll = CreateFrame("ScrollFrame", nil, win, "ScrollFrameTemplate")

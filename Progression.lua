@@ -3,7 +3,9 @@
 --
 -- What's read, and from where:
 --   done           C_QuestLog.IsQuestFlaggedCompleted (the game)
---   in your log    C_QuestLog.GetLogIndexForQuestID, .IsComplete, .GetQuestObjectives (the game)
+--   in your log    the quest log's own entries (C_QuestLog.GetInfo, as Active Quests reads them; test 2:
+--                  not GetLogIndexForQuestID, which answered for a quest that wasn't there), .IsComplete,
+--                  .GetQuestObjectives (the game)
 --   the key/amulet C_Item.GetItemCount, bank included (the game)
 --   names, who starts and ends each quest, levels, prerequisites   Questie (QuestieSource: Q.QuestInfo)
 -- When the game can't answer (a function missing), a quest's state is "unknown": never shown as
@@ -97,6 +99,24 @@ local function Call(f, ...)
   return ok, v
 end
 
+-- The quest IDs in your quest log, read from its entries: a set, or nil when the game can't list
+-- them. Read once for a whole evaluation (depth > 0), afresh otherwise.
+local logSet, depth = nil, 0
+local function LogSet()
+  if logSet and depth > 0 then return logSet end
+  if not (C_QuestLog and C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetInfo) then return nil end
+  local okN, num = pcall(C_QuestLog.GetNumQuestLogEntries)
+  if not okN then return nil end
+  local set = {}
+  for i = 1, tonumber(num) or 0 do
+    local ok, info = pcall(C_QuestLog.GetInfo, i)
+    if ok and type(info) == "table" and not info.isHeader and info.questID then set[info.questID] = true end
+  end
+  logSet = set
+  return set
+end
+PR.LogSet = LogSet
+
 -- The game's state of one quest: "done" | "log" | "none" | "unknown"; for "log", whether it's
 -- ready to turn in and its objectives ({ text, finished }).
 function PR.QuestState(id, manualOnly)
@@ -105,13 +125,13 @@ function PR.QuestState(id, manualOnly)
   local okD, done = Call(C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted, id)
   if not okD then return "unknown" end
   if done then return "done" end
-  local okL, idx = Call(C_QuestLog and C_QuestLog.GetLogIndexForQuestID, id)
-  if okL and idx then
+  local log = LogSet()
+  if log and log[id] then
     local okC, complete = Call(C_QuestLog.IsComplete, id)
     local okO, objectives = Call(C_QuestLog.GetQuestObjectives, id)
     return "log", { complete = okC and complete == true, objectives = okO and type(objectives) == "table" and objectives or {} }
   end
-  if not okL then return "unknown" end
+  if not log then return "unknown" end
   return "none"
 end
 
@@ -186,7 +206,16 @@ end
 --   missing  prerequisites of the next step that aren't done (quest IDs)
 --   hasItem  true/false/nil
 -- }
+local Evaluate
 function PR.Evaluate(track)
+  if depth == 0 then logSet = nil end
+  depth = depth + 1
+  local ok, r = pcall(Evaluate, track)
+  depth = depth - 1
+  if not ok then error(r, 0) end
+  return r
+end
+function Evaluate(track)
   local manualOnly = PR.IsManual(track.key)
   local r = { steps = {}, done = 0, total = 0, missing = {} }
   local last, anyUnknown = 0, false
@@ -338,4 +367,40 @@ function PR.Verify()
     if ok and type(n) == "string" and n ~= "" and n ~= name then items[id] = "the game calls it \"" .. n .. "\"" end
   end
   return quests, items
+end
+
+-- /hab progression probe: what the game answers for each quest of your faction's tracks, raw, for
+-- the ones it says anything about (done, in the log by either way of asking, a title)
+function PR.Probe()
+  local out, seen, quiet = {}, {}, 0
+  local log = LogSet() or {}
+  for _, inst in ipairs(ns.PROGRESSION or {}) do
+    for _, t in ipairs(inst.tracks) do
+      if PR.Mine(t) then
+        for _, step in ipairs(t.steps) do
+          for _, id in ipairs((PR.StepQuests(step))) do
+            if not seen[id] then
+              seen[id] = true
+              local okD, done = Call(C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted, id)
+              local okI, idx = Call(C_QuestLog and C_QuestLog.GetLogIndexForQuestID, id)
+              local okT, title = Call(C_QuestLog and C_QuestLog.GetTitleForQuestID, id)
+              local atIdx
+              if okI and idx then
+                local ok, info = Call(C_QuestLog.GetInfo, idx)
+                atIdx = ok and type(info) == "table" and (tostring(info.questID) .. " " .. tostring(info.title)) or "nothing"
+              end
+              if (okD and done) or (okI and idx) or log[id] or PR.IsMarked(id) then
+                out[#out + 1] = string.format("%d %s: flagged %s, log index %s%s, in log %s, title %s%s", id, PR.Name(id),
+                  okD and tostring(done) or "n/a", okI and tostring(idx) or "n/a", atIdx and (" (" .. atIdx .. ")") or "",
+                  log[id] and "yes" or "no", okT and tostring(title) or "n/a", PR.IsMarked(id) and ", marked" or "")
+              else quiet = quiet + 1 end
+            end
+          end
+        end
+      end
+    end
+  end
+  table.insert(out, 1, string.format("progression probe: level %s, %s; %d quests with nothing to say", tostring(UnitLevel and UnitLevel("player")),
+    tostring(Faction() or "faction n/a"), quiet))
+  return out
 end
