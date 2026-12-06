@@ -1833,6 +1833,35 @@ def _():
     """
 
 
+@test("progression (3.1.0 test 5): taking a quest of a chain follows the chain (not one you unticked, not Other quests, not with the setting off)", saved=PROG_WORLD, pre=PROG_SETUP)
+def _():
+    """
+    assert(NS.db.progressionAutoFollow == true)
+    -- Warlord's Command: the Horde Drakefire Amulet
+    MOCK.quests = { { questID = 4903, title = "Warlord's Command", level = 60 } }
+    MOCK.Fire("QUEST_ACCEPTED", 4903)
+    assert(PR.IsEnabled("onyxia-horde"), "followed")
+    assert(PRINTS[#PRINTS]:find("following Onyxia's Lair: Drakefire Amulet", 1, true), PRINTS[#PRINTS])
+    -- unticked: stays unticked
+    PR.SetEnabled("onyxia-horde", false)
+    MOCK.Fire("QUEST_ACCEPTED", 4941)
+    assert(not PR.IsEnabled("onyxia-horde") and PR.Saved().enabled["onyxia-horde"] == false)
+    -- a quest of an Other quests list: not followed
+    FACTION = "Alliance"
+    local other = T("dq-wailingcaverns-other-a")
+    MOCK.Fire("QUEST_ACCEPTED", other.steps[1].quest)
+    assert(not PR.IsEnabled(other.key))
+    -- setting off
+    NS.db.progressionAutoFollow = false
+    MOCK.Fire("QUEST_ACCEPTED", 65)
+    assert(not PR.IsEnabled("dq-deadmines-166-a"))
+    -- at login: the quests already in your log
+    NS.db.progressionAutoFollow = true
+    MOCK.quests = { { questID = 132, title = "The Defias Brotherhood", level = 18 } }
+    assert(PR.FollowLog() == 1 and PR.IsEnabled("dq-deadmines-166-a"))
+    """
+
+
 if __name__ == '__main__':
     print(f"\n{count - len(failures)}/{count} passed")
     sys.exit(1 if failures else 0)

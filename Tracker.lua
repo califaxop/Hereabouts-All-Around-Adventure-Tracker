@@ -1728,6 +1728,8 @@ ev:SetScript("OnEvent", function(_, event, arg1, ...)
     if ns.Questie.Init() then ns.Print("using Questie's quest database.") end
     if ns.Training.Init() then ns.Print("using What's Training for spells to train.") end
     ns.Session.Reset()
+    -- (3.1.0) chains you're already on: followed once the quest log has loaded
+    C_Timer.After(3, function() ns.Progression.FollowLog(); ns.Refresh() end)
   elseif event == "PLAYER_XP_UPDATE" then
     ns.Session.OnXP(); return
   elseif event == "PLAYER_MONEY" then
@@ -1736,6 +1738,7 @@ ev:SetScript("OnEvent", function(_, event, arg1, ...)
     return
   elseif event == "QUEST_ACCEPTED" then
     ns.Questie.Remove((...) or arg1) -- modern: (questID); older clients: (logIndex, questID)
+    ns.Progression.FollowFor((...) or arg1) -- (3.1.0) a chain's quest: follow the chain
   elseif event == "QUEST_REMOVED" then
     -- e.g. abandoned: it can be picked up again, so let Questie list it again.
     ns.Questie.RescanSoon()

@@ -33,6 +33,7 @@ local function Row(i)
   r.check:SetSize(22, 22)
   r.text = K.Font(r, "GameFontHighlight")
   r.text:SetWordWrap(false)
+  r.mark = K.Font(r, "GameFontHighlightSmall") -- (">" for the next step, in the margin: the line itself stays put)
   r.right = K.Font(r, "GameFontHighlightSmall")
   r.right:SetJustifyH("RIGHT")
   r.btn = K.BButton(r, "", 90, nil)
@@ -83,6 +84,9 @@ local function Add(indent, text, opts)
   r.right:SetShown(opts.right ~= nil)
   r.right:ClearAllPoints(); r.right:SetPoint("RIGHT", rightEdge, 0)
   r.right:SetText(opts.right or "")
+  r.mark:SetShown(opts.mark ~= nil)
+  r.mark:ClearAllPoints(); r.mark:SetPoint("RIGHT", r, "LEFT", x - 2, 0)
+  r.mark:SetText(opts.mark or "")
   r.text:ClearAllPoints(); r.text:SetPoint("LEFT", x, 0)
   r.text:SetPoint("RIGHT", opts.right and (rightEdge - (r.right:GetStringWidth() or 0) - 8) or rightEdge - 4, 0)
   r.text:SetFontObject(opts.font or "GameFontHighlight")
@@ -102,7 +106,7 @@ end
 local function Where(name, zone) return name and (name .. (zone and (" (" .. zone .. ")") or "")) or nil end
 
 -- one quest of a step: its line, then (dimmed) who gives it or what's left of it
-local function Quest(q, indent, manualOnly, flags, prefix, inst)
+local function Quest(q, indent, manualOnly, flags, prefix, inst, mark)
   local info = PR.Info(q.id)
   local icon = ICON[q.state] or "|cff666666-|r"
   local name = PR.Name(q.id)
@@ -123,7 +127,7 @@ local function Quest(q, indent, manualOnly, flags, prefix, inst)
     tip = { PR.Name(q.id), q.state == "log" and "Click: a waypoint to what's left of it, or its turn-in."
       or "Click: a waypoint to where you pick it up." }
   end
-  Add(indent, txt, { button = button, onButton = onButton, font = "GameFontHighlightSmall", onClick = onClick, tip = tip })
+  Add(indent, txt, { button = button, onButton = onButton, font = "GameFontHighlightSmall", onClick = onClick, tip = tip, mark = mark })
   local detail = {}
   if q.state == "log" and q.extra then
     if q.extra.complete then
@@ -224,13 +228,13 @@ function Refresh()
             end
             for i, s in ipairs(r.steps) do
               local _, how = PR.StepQuests(s.step)
-              local mark = (r.next == i) and Colored("> ", PR.COLOR.active) or ""
+              local mark = (r.next == i) and Colored(">", PR.COLOR.active) or nil
               if how == "one" then
                 Quest(s.quests[1], 40, manualOnly, flags,
-                  mark .. Colored(format("%d.", i), DIM) .. ((s.optional and not t.loose) and Colored(" (optional)", DIM) or "") .. " ", inst)
+                  Colored(format("%d.", i), DIM) .. ((s.optional and not t.loose) and Colored(" (optional)", DIM) or "") .. " ", inst, mark)
               else
-                Add(40, mark .. Colored(format("%d.", i), DIM) .. " " .. (how == "all" and "All of these, in any order:" or "One of these:"),
-                  { font = "GameFontHighlightSmall" })
+                Add(40, Colored(format("%d.", i), DIM) .. " " .. (how == "all" and "All of these, in any order:" or "One of these:"),
+                  { font = "GameFontHighlightSmall", mark = mark })
                 for _, q in ipairs(s.quests) do Quest(q, 58, manualOnly, flags, nil, inst) end
               end
             end

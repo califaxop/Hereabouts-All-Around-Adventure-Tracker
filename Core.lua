@@ -20,6 +20,7 @@ ns.DEFAULTS = {
   showDungeons = true,
   showProgression = true, -- "Progression" section (3.1.0): the attunements, keys and chains you follow
   maxProgression = 5,
+  progressionAutoFollow = true, -- accepting a quest of a chain follows the chain in Progression
   showTraining = true,  -- "Training" section (needs What's Training)
   maxTraining = 10,     -- spells shown in it
   showCityPrices = true, -- training: base cost plus each city's price with your reputation

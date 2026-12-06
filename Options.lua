@@ -437,6 +437,7 @@ local function PageLists(p)
   Row("Training (What's Training)", "showTraining", "maxTraining", 30)
   Sub("Also spells at my next level", "showNextLevel", "showTraining")
   Row("Progression (attunements, keys)", "showProgression", "maxProgression", 10)
+  Sub("Follow a chain when I take one of its quests", "progressionAutoFollow", "showProgression")
   R:Button("Which to follow", "Progression...", 120, function() ns.OpenProgression() end)
 
   R:Section("Details")

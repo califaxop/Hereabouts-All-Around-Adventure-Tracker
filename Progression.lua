@@ -12,7 +12,8 @@
 -- done or not done. You can then mark steps by hand, or have a whole track followed by hand.
 --
 -- Saved (account-wide, HereaboutsDB.progression, kept by Reset):
---   enabled[track]  true = followed in the tracker (off until you turn it on)
+--   enabled[track]  true = followed in the tracker; false = you unticked it; nil = never set (off).
+--                   Accepting a quest of a chain follows it (3.1.0 test 5), unless you unticked it.
 --   open[instance]  expanded in the window
 -- And per character (HereaboutsCharDB.progression):
 --   manual[track]   true = followed by hand: only your marks count
@@ -87,7 +88,8 @@ function PR.Track(key)
 end
 
 function PR.IsEnabled(key) return PR.Saved().enabled[key] == true end
-function PR.SetEnabled(key, on) PR.Saved().enabled[key] = on and true or nil end
+-- (unticking is remembered as false: a chain you stopped following isn't followed again by itself)
+function PR.SetEnabled(key, on) PR.Saved().enabled[key] = on and true or false end
 function PR.IsManual(key) return PR.Char().manual[key] == true end
 function PR.SetManual(key, on) PR.Char().manual[key] = on and true or nil end
 function PR.IsMarked(id) return PR.Char().marks[id] == true end
@@ -502,4 +504,42 @@ function PR.ShowOnMap(id, inst)
   end
   ns.Print("couldn't place a waypoint on that map.")
   return false
+end
+
+---------------------------------------------------------------------------
+-- Following chains you start (3.1.0 test 5): a quest you accept that's part of a chain, key or
+-- attunement of yours follows it in the tracker, unless you unticked it before ("Other quests"
+-- lists aren't chains: not followed this way). At login, the same for the quests in your log.
+-- Setting: progressionAutoFollow.
+---------------------------------------------------------------------------
+local function Contains(track, id)
+  for _, step in ipairs(track.steps) do
+    for _, q in ipairs((PR.StepQuests(step))) do if q == id then return true end end
+  end
+  return false
+end
+-- follows the chains a quest is part of; returns the tracks newly followed
+function PR.FollowFor(id)
+  local out = {}
+  if not (ns.db and ns.db.progressionAutoFollow) or type(id) ~= "number" then return out end
+  local enabled = PR.Saved().enabled
+  for _, inst in ipairs(ns.PROGRESSION or {}) do
+    for _, t in ipairs(inst.tracks) do
+      if not t.loose and enabled[t.key] == nil and PR.Mine(t) and Contains(t, id) then
+        enabled[t.key] = true
+        out[#out + 1] = t
+        ns.Print("following " .. inst.name .. ": " .. t.name .. " in Progression (untick it in /hab progression to stop).")
+      end
+    end
+  end
+  return out
+end
+function PR.FollowLog()
+  local log = LogSet() or {}
+  local ids = {}
+  for id in pairs(log) do ids[#ids + 1] = id end
+  table.sort(ids)
+  local n = 0
+  for _, id in ipairs(ids) do n = n + #PR.FollowFor(id) end
+  return n
 end
