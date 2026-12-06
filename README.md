@@ -60,6 +60,7 @@ New versions come out every **Wednesday at 12:00 UTC** (8 PM Philippine time, 8 
 Found a bug, have feedback or want a feature? Click **Bugs & Feedback** at the top right of the settings window (or type `/hab report`): it gives you the form's link and, for a bug, a line to paste into it with everything we need. Or [open an issue](https://github.com/califaxop/Hereabouts-All-Around-Adventure-Tracker/issues/new/choose) directly: there's a short form for each.
 
 ## Recent changes
+- **3.0.2:** Forever's own dungeons use the level ranges the game's group finder suggests (the same numbers as before).
 - **3.0.1:** Dungeons shows every dungeon in your zone, whatever your level: red while it's above you (with how many levels to go), grey once you're past it. With All, the best fits come first.
 - **3.0.0:** One look of our own: the bronze frame of Forever's player frame, shared with Siobi Minimap (the Classic look is gone; FlareUI and EllesmereUI keep theirs). Buttons styled after the damage meter's (Zone / All, collapse / expand, the settings gear). The top bar names your zone, and Siobi Minimap 1.1.0 drops its own while it shows. Dungeons in your zone show up to 10 levels early, dimmed; The Shaper's Terrace is 58-60. No Zone / All on Quests Nearby; larger quest item buttons.
 - **2.4.0:** We've made right-clicking a session bar ask "Do you want to reset your current session stats?" (Yes / No) before it resets, so a stray click no longer clears your session.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2
+
+- We've switched WoW: Forever's own dungeons to the level ranges the game's group finder suggests (the numbers you see stay the same).
+
 ## 3.0.1
 
 - We've made Dungeons show every dungeon in your zone, whatever your level, coloured by how it fits you: red while it's above you (with how many levels to go), grey once you're past it. With All, the ones that fit you best come first.
