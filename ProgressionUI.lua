@@ -1,6 +1,7 @@
 -- The Progression window (3.1.0): every dungeon and raid in ProgressionData.lua, each opening onto
 -- its tracks (attunement, key, quest chain) and their steps. Per track: follow it in the tracker,
--- or track it by hand. Per quest: mark it done when the game can't tell. /hab progression, the
+-- or track it by hand. Per quest: mark it done when the game can't tell; click it for a waypoint
+-- (where to pick it up, what's left of it, or its turn-in). /hab progression, the
 -- settings' Lists page, or a click on the tracker's Progression section.
 local _, ns = ...
 local PR = ns.Progression
@@ -37,6 +38,19 @@ local function Row(i)
   r.btn = K.BButton(r, "", 90, nil)
   r.btn:SetHeight(18)
   r.btn:SetPoint("RIGHT", 0, 0)
+  -- (3.1.0 test 4) a quest's line: click for a waypoint
+  r.click = CreateFrame("Button", nil, r)
+  r.click:SetHeight(ROW_H)
+  local hl = r.click:CreateTexture(nil, "HIGHLIGHT")
+  hl:SetAllPoints(); hl:SetColorTexture(1, 0.82, 0, 0.12)
+  r.click:SetScript("OnEnter", function(self)
+    if not self.tip then return end
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(self.tip[1], 1, 0.82, 0)
+    GameTooltip:AddLine(self.tip[2], 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  r.click:SetScript("OnLeave", function() GameTooltip:Hide() end)
   rows[i] = r
   return r
 end
@@ -73,6 +87,14 @@ local function Add(indent, text, opts)
   r.text:SetPoint("RIGHT", opts.right and (rightEdge - (r.right:GetStringWidth() or 0) - 8) or rightEdge - 4, 0)
   r.text:SetFontObject(opts.font or "GameFontHighlight")
   r.text:SetText(text)
+  r.click:SetShown(opts.onClick ~= nil)
+  if opts.onClick then
+    r.click:ClearAllPoints()
+    r.click:SetPoint("LEFT", x - 2, 0)
+    r.click:SetPoint("RIGHT", opts.button and -94 or 0, 0)
+    r.click:SetScript("OnClick", opts.onClick)
+    r.click.tip = opts.tip
+  end
   r:Show()
   return r
 end
@@ -80,7 +102,7 @@ end
 local function Where(name, zone) return name and (name .. (zone and (" (" .. zone .. ")") or "")) or nil end
 
 -- one quest of a step: its line, then (dimmed) who gives it or what's left of it
-local function Quest(q, indent, manualOnly, flags, prefix)
+local function Quest(q, indent, manualOnly, flags, prefix, inst)
   local info = PR.Info(q.id)
   local icon = ICON[q.state] or "|cff666666-|r"
   local name = PR.Name(q.id)
@@ -94,7 +116,14 @@ local function Quest(q, indent, manualOnly, flags, prefix)
     button = marked and "Unmark" or "Mark done"
     onButton = function() PR.SetMarked(q.id, not marked); ns.Refresh(); ns.RefreshProgression() end
   end
-  Add(indent, txt, { button = button, onButton = onButton, font = "GameFontHighlightSmall" })
+  -- click: where to go for it (not for one that's done)
+  local onClick, tip
+  if q.state ~= "done" then
+    onClick = function() PR.ShowOnMap(q.id, inst) end
+    tip = { PR.Name(q.id), q.state == "log" and "Click: a waypoint to what's left of it, or its turn-in."
+      or "Click: a waypoint to where you pick it up." }
+  end
+  Add(indent, txt, { button = button, onButton = onButton, font = "GameFontHighlightSmall", onClick = onClick, tip = tip })
   local detail = {}
   if q.state == "log" and q.extra then
     if q.extra.complete then
@@ -111,7 +140,7 @@ local function Quest(q, indent, manualOnly, flags, prefix)
     if info.reqLevel then detail[#detail + 1] = "level " .. info.reqLevel end
   end
   indent = prefix and indent + 18 or indent
-  if #detail > 0 then Add(indent + 18, Colored(table.concat(detail, "  ·  "), DIM), { font = "GameFontHighlightSmall" }) end
+  if #detail > 0 then Add(indent + 18, Colored(table.concat(detail, "  ·  "), DIM), { font = "GameFontHighlightSmall", onClick = onClick, tip = tip }) end
   if flags and flags[q.id] then Add(indent + 18, Colored("! " .. flags[q.id], WARN), { font = "GameFontHighlightSmall" }) end
   if not info then Add(indent + 18, Colored("Questie doesn't answer for this quest: no giver or level shown", DIM), { font = "GameFontHighlightSmall" }) end
 end
@@ -198,11 +227,11 @@ function Refresh()
               local mark = (r.next == i) and Colored("> ", PR.COLOR.active) or ""
               if how == "one" then
                 Quest(s.quests[1], 40, manualOnly, flags,
-                  mark .. Colored(format("%d.", i), DIM) .. ((s.optional and not t.loose) and Colored(" (optional)", DIM) or "") .. " ")
+                  mark .. Colored(format("%d.", i), DIM) .. ((s.optional and not t.loose) and Colored(" (optional)", DIM) or "") .. " ", inst)
               else
                 Add(40, mark .. Colored(format("%d.", i), DIM) .. " " .. (how == "all" and "All of these, in any order:" or "One of these:"),
                   { font = "GameFontHighlightSmall" })
-                for _, q in ipairs(s.quests) do Quest(q, 58, manualOnly, flags) end
+                for _, q in ipairs(s.quests) do Quest(q, 58, manualOnly, flags, nil, inst) end
               end
             end
           end

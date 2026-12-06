@@ -741,3 +741,43 @@ function Q.QuestInfo(id)
     text = type(text) == "table" and type(text[1]) == "string" and text[1] or nil,
   }
 end
+
+-- A dungeon's entrances (Questie's ZoneDB:GetDungeonLocation: { { area, x, y }, ... }, 0-100; the
+-- same entrances Questie puts a quest giver's pin on when the giver is inside), as locations.
+function Q.Entrances(areaId, label, kind)
+  local out = {}
+  if not (ZDB and type(ZDB.GetDungeonLocation) == "function" and areaId) then return out end
+  local ok, list = pcall(ZDB.GetDungeonLocation, ZDB, areaId)
+  if not (ok and type(list) == "table") then return out end
+  for _, e in ipairs(list) do
+    if type(e) == "table" and type(e[1]) == "number" and type(e[2]) == "number" and type(e[3]) == "number" then
+      local m = UiMapFor(e[1])
+      local l = m and Loc.New(kind or "giver", m, e[2] / 100, e[3] / 100, label)
+      if l and l.x then out[#out + 1] = l end
+    end
+  end
+  return out
+end
+
+-- Where to pick a quest up (Progression, 3.1.0), in your log or not: its giver's spawns (or where
+-- its item drops); a giver inside a dungeon: the dungeon's entrance. Only places with a point.
+function Q.PickupPlaces(id)
+  local out = {}
+  if not (QDB and id) then return out end
+  local sb = Field(id, "startedBy")
+  if type(sb) ~= "table" then return out end
+  local npc = type(sb[1]) == "table" and sb[1][1] or nil
+  local obj = type(sb[2]) == "table" and sb[2][1] or nil
+  local item = type(sb[3]) == "table" and sb[3][1] or nil
+  local all = StartLocations({ starterNpc = npc, starterObj = obj, starterItem = item })
+  for _, l in ipairs(all) do if l.x then out[#out + 1] = l end end
+  if #out > 0 then return out end
+  -- inside a dungeon: its entrance
+  local kind, who = npc and "npc" or (obj and "object"), npc or obj
+  local spawns = kind and Query(kind, who, "spawns")
+  local name = kind and Query(kind, who, "name")
+  for area in pairs(type(spawns) == "table" and spawns or {}) do
+    Append(out, Q.Entrances(area, tostring(name or "the quest giver") .. ", inside " .. tostring(ZoneName(area) or "the dungeon")))
+  end
+  return out
+end

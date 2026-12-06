@@ -456,3 +456,50 @@ function PR.Probe()
     tostring(Faction() or "faction n/a"), quiet))
   return out
 end
+
+---------------------------------------------------------------------------
+-- Show on map (3.1.0 test 4): a click on a quest in the window puts a waypoint where to go for it.
+--   not taken yet  its quest giver (or where its item drops; a giver inside a dungeon: the entrance)
+--   in your log    what's left of it, or its turn-in (as Active Quests' waypoints), else the
+--                  dungeon's entrance
+--   done           nothing (it says so)
+-- inst: the dungeon or raid it's listed under (for its entrance)
+---------------------------------------------------------------------------
+function PR.ShowOnMap(id, inst)
+  local Q, L = ns.Questie, ns.Locations
+  local name = PR.Name(id)
+  local state = PR.QuestState(id)
+  if state == "done" then ns.Print(name .. ": already done."); return false end
+  local here = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+  local loc, what
+  if state == "log" then
+    local list, complete = ns.QuestPlaces(id)
+    loc = L.Nearest(list, nil, here)
+    what = complete and "turn in " or ""
+  else
+    loc = L.Nearest(Q.PickupPlaces and Q.PickupPlaces(id) or {}, nil, here)
+    what = "pick up "
+    local blocked = {}
+    local info = PR.Info(id)
+    local me = UnitLevel and UnitLevel("player")
+    if info and info.reqLevel and me and info.reqLevel > me then blocked[#blocked + 1] = "needs level " .. info.reqLevel end
+    local ok, missing = PR.PrereqsDone(id)
+    if ok == false and missing[1] then blocked[#blocked + 1] = "first: " .. PR.Name(missing[1]) end
+    if #blocked > 0 then ns.Print(name .. ": " .. table.concat(blocked, "; ") .. ".") end
+  end
+  if not loc and inst and inst.area and Q.Entrances then
+    loc = L.Nearest(Q.Entrances(inst.area, inst.name .. " entrance"), nil, here)
+    what = ""
+  end
+  if not loc then
+    ns.Print(name .. ": " .. ((Q.Available and Q.Available()) and "no place known for it." or "needs Questie to know where."))
+    return false
+  end
+  local label = what .. name .. (loc.label and (": " .. loc.label) or "")
+  if ns.SetWaypoint(loc, label) then
+    ns.Print(string.format("waypoint set: %s (%.1f, %.1f)", label, loc.x * 100, loc.y * 100))
+    return true
+  end
+  ns.Print("couldn't place a waypoint on that map.")
+  return false
+end

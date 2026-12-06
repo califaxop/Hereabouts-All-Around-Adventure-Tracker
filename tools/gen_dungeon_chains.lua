@@ -316,7 +316,7 @@ for _, dg in ipairs(DUNGEONS) do
     end
     if sig(a) == sig(h) then single(a, nil) else single(a, "Alliance"); single(h, "Horde") end
   end
-  out[#out + 1] = { key = key, name = name, tracks = tracks }
+  out[#out + 1] = { key = key, name = name, area = z, tracks = tracks }
 end
 
 -- write
@@ -348,7 +348,7 @@ for _, d in ipairs(out) do
   end
 end
 for _, d in ipairs(out) do
-  print(string.format("add({ key = \"%s\", name = \"%s\", kind = \"dungeon\", tracks = {", d.key, esc(d.name)))
+  print(string.format("add({ key = \"%s\", name = \"%s\", kind = \"dungeon\", area = %d, tracks = {", d.key, esc(d.name), d.area))
   for _, t in ipairs(d.tracks) do
     local st = {}
     for _, s in ipairs(t.steps) do st[#st + 1] = stepText(s) end

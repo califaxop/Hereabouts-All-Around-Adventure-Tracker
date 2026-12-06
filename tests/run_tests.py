@@ -1583,10 +1583,10 @@ PQ = {
   [5092] = { name = "Clear the Way", startedBy = { { 10838 } }, finishedBy = { { 10838 } }, requiredLevel = 50, preQuestSingle = { 5066, 5090, 5091 } },
   [7848] = { name = "Attunement to the Core (old)", startedBy = { { 14387 } }, finishedBy = { { 14387 } }, requiredLevel = 55 },
 }
-PN = { [9077] = { name = "Warlord Goretooth", zoneID = 46 }, [3144] = { name = "Eitrigg", zoneID = 1637 },
-  [4949] = { name = "Thrall", zoneID = 1637 }, [10321] = { name = "Emberstrife", zoneID = 15 },
+PN = { [9077] = { name = "Warlord Goretooth", zoneID = 46, spawns = { [46] = { { 65.4, 24.1 } } } }, [3144] = { name = "Eitrigg", zoneID = 1637 },
+  [4949] = { name = "Thrall", zoneID = 1637 }, [10321] = { name = "Emberstrife", zoneID = 999, spawns = { [999] = { { -1, -1 } } } },
   [2198] = { name = "Crier Goodman", zoneID = 1519 }, [10838] = { name = "Commander Ashlam Valorfist", zoneID = 28 } }
-ZONES = { [46] = "Burning Steppes", [1637] = "Orgrimmar", [15] = "Dustwallow Marsh", [1519] = "Stormwind City", [28] = "Western Plaguelands" }
+ZONES = { [999] = "Dragonspire", [46] = "Burning Steppes", [1637] = "Orgrimmar", [15] = "Dustwallow Marsh", [1519] = "Stormwind City", [28] = "Western Plaguelands" }
 MODULES = {
   QuestieDB = { IsDoable = function() return false end, QuestPointers = {},
     GetQuest = function(id) return PQ[id] and { name = PQ[id].name, Starts = {} } end,
@@ -1595,6 +1595,8 @@ MODULES = {
     QueryQuestSingle = function(id, k) return PQ[id] and PQ[id][k] end },
   QuestXP = { GetQuestLogRewardXP = function() return 0 end },
   TrackerUtils = { GetZoneNameByID = function(_, id) return ZONES[id] end },
+  ZoneDB = { GetUiMapIdByAreaId = function(_, a) return ({ [46] = 1428, [15] = 1445 })[a] end,
+    GetDungeonLocation = function(_, a) if a == 999 then return { { 15, 50, 60 } } end end },
 }
 QuestieLoader = { ImportModule = function(_, name) return MODULES[name] end }
 Questie = { API = { RegisterOnReady = function(fn) fn() end } }
@@ -1809,6 +1811,25 @@ def _():
         assert(t and home.key ~= inst, k)
       end
     end
+    """
+
+
+@test("progression (3.1.0 test 4): a click on a quest sets a waypoint: its giver, a giver inside a dungeon at the entrance, nothing for one done", saved=PROG_WORLD, pre=PROG_SETUP)
+def _():
+    """
+    local set
+    UiMapPoint = { CreateFromCoordinates = function(m, x, y) return { m = m, x = x, y = y } end }
+    C_Map.SetUserWaypoint = function(p) set = p end
+    assert(PR.ShowOnMap(4903) == true and set and set.m == 1428 and math.abs(set.x - 0.654) < 1e-9 and math.abs(set.y - 0.241) < 1e-9,
+      "Warlord Goretooth's spot")
+    assert(PRINTS[#PRINTS]:find("pick up Warlord's Command", 1, true), PRINTS[#PRINTS])
+    set = nil
+    assert(PR.ShowOnMap(6582) == true and set and set.m == 1445 and set.x == 0.5 and set.y == 0.6, "the dungeon's entrance")
+    assert(PRINTS[#PRINTS]:find("Emberstrife, inside Dragonspire", 1, true), PRINTS[#PRINTS])
+    set = nil
+    DONE[4903] = true
+    assert(PR.ShowOnMap(4903) == false and set == nil)
+    assert(PRINTS[#PRINTS]:find("already done", 1, true))
     """
 
 

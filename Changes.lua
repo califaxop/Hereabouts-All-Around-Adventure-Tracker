@@ -5,6 +5,7 @@ ns.Suite.Changes("Hereabouts", {
   { "3.1.0", {
     "We've added Dungeon & Raid Progression (/hab progression, or Settings, Lists): Onyxia's Drakefire Amulet (Alliance and Horde), Molten Core and Blackwing Lair attunement, the Seal of Ascension and the Scholomance Skeleton Key. Open a dungeon or raid for every step, who gives it, what's left and what comes next.",
     "We've added every classic dungeon's quest chains to Progression, from Ragefire Chasm to Stratholme: each chain step by step with its lead-in quests, side quests marked optional, and each dungeon's other quests. Class quests show only for that class; WoW: Forever's own dungeons aren't covered yet (Questie has no quests for them).",
+    "We've made each quest in the Progression window clickable: a waypoint to where you pick it up (for a quest giver inside a dungeon, its entrance), or, once it's in your log, to what's left of it or its turn-in.",
     "We've added a Progression section to the tracker: tick a track in the window to follow it there, with its status and next step. Where the game can't tell, mark steps done by hand, or set a whole track to By hand.",
   } },
   { "3.0.2", {

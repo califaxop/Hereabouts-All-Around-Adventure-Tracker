@@ -119,7 +119,7 @@ local function add(inst)
   end
   table.insert(ns.PROGRESSION, inst)
 end
-add({ key = "ragefirechasm", name = "Ragefire Chasm", kind = "dungeon", tracks = {
+add({ key = "ragefirechasm", name = "Ragefire Chasm", kind = "dungeon", area = 2437, tracks = {
   { key = "dq-ragefirechasm-5724-h", kind = "chain", name = "Returning the Lost Satchel", faction = "Horde",
     steps = { 5722, 5724 } },
   { key = "dq-ragefirechasm-5730-h", kind = "chain", name = "Hidden Enemies", faction = "Horde",
@@ -127,7 +127,7 @@ add({ key = "ragefirechasm", name = "Ragefire Chasm", kind = "dungeon", tracks =
   { key = "dq-ragefirechasm-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
     steps = { { quest = 5723, optional = true }, { quest = 5725, optional = true }, { quest = 5761, optional = true } } },
 } })
-add({ key = "wailingcaverns", name = "Wailing Caverns", kind = "dungeon", tracks = {
+add({ key = "wailingcaverns", name = "Wailing Caverns", kind = "dungeon", area = 718, tracks = {
   { key = "dq-wailingcaverns-1491", kind = "chain", name = "Smart Drinks",
     steps = { 865, 1491 } },
   { key = "dq-wailingcaverns-914-h", kind = "chain", name = "Leaders of the Fang", faction = "Horde",
@@ -141,7 +141,7 @@ add({ key = "wailingcaverns", name = "Wailing Caverns", kind = "dungeon", tracks
   { key = "dq-wailingcaverns-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
     steps = { { quest = 959, optional = true }, { quest = 962, optional = true }, { quest = 1486, optional = true }, { quest = 1487, optional = true } } },
 } })
-add({ key = "deadmines", name = "The Deadmines", kind = "dungeon", tracks = {
+add({ key = "deadmines", name = "The Deadmines", kind = "dungeon", area = 1581, tracks = {
   { key = "dq-deadmines-166-a", kind = "chain", name = "The Defias Brotherhood", faction = "Alliance",
     steps = { 65, 132, 135, 141, 142, 155, 166, { quest = 214, optional = true } } },
   { key = "dq-deadmines-1806-a", kind = "chain", name = "The Test of Righteousness", faction = "Alliance", classes = 2, also = { "Shadowfang Keep" },
@@ -149,13 +149,13 @@ add({ key = "deadmines", name = "The Deadmines", kind = "dungeon", tracks = {
   { key = "dq-deadmines-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
     steps = { { quest = 167, optional = true }, { quest = 168, optional = true }, { quest = 2040, optional = true } } },
 } })
-add({ key = "shadowfangkeep", name = "Shadowfang Keep", kind = "dungeon", tracks = {
+add({ key = "shadowfangkeep", name = "Shadowfang Keep", kind = "dungeon", area = 209, tracks = {
   { key = "dq-shadowfangkeep-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
     steps = { { quest = 1013, optional = true }, { quest = 1014, optional = true }, { quest = 1098, optional = true } } },
   { key = "dq-shadowfangkeep-class256", kind = "optional", name = "Class quests", classes = 256, loose = true,
     steps = { { quest = 1740, optional = true } } },
 } })
-add({ key = "blackfathomdeeps", name = "Blackfathom Deeps", kind = "dungeon", tracks = {
+add({ key = "blackfathomdeeps", name = "Blackfathom Deeps", kind = "dungeon", area = 719, tracks = {
   { key = "dq-blackfathomdeeps-6563-h", kind = "chain", name = "The Essence of Aku'Mai", faction = "Horde",
     steps = { 6562, 6563 } },
   { key = "dq-blackfathomdeeps-1275-a", kind = "chain", name = "Researching the Corruption", faction = "Alliance",
@@ -171,7 +171,7 @@ add({ key = "blackfathomdeeps", name = "Blackfathom Deeps", kind = "dungeon", tr
   { key = "dq-blackfathomdeeps-class256", kind = "optional", name = "Class quests", classes = 256, loose = true,
     steps = { { quest = 1740, optional = true } } },
 } })
-add({ key = "stockade", name = "The Stockade", kind = "dungeon", tracks = {
+add({ key = "stockade", name = "The Stockade", kind = "dungeon", area = 717, tracks = {
   { key = "dq-stockade-378-a", kind = "chain", name = "The Fury Runs Deep", faction = "Alliance",
     steps = { 303, 378 } },
   { key = "dq-stockade-396-a", kind = "chain", name = "An Audience with the King", faction = "Alliance",
@@ -179,13 +179,13 @@ add({ key = "stockade", name = "The Stockade", kind = "dungeon", tracks = {
   { key = "dq-stockade-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
     steps = { { quest = 377, optional = true }, { quest = 386, optional = true }, { quest = 387, optional = true }, { quest = 388, optional = true } } },
 } })
-add({ key = "gnomeregan", name = "Gnomeregan", kind = "dungeon", tracks = {
+add({ key = "gnomeregan", name = "Gnomeregan", kind = "dungeon", area = 721, tracks = {
   { key = "dq-gnomeregan-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
     steps = { { quest = 2924, optional = true }, { quest = 2929, optional = true } } },
   { key = "dq-gnomeregan-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
     steps = { { quest = 2841, optional = true } } },
 } })
-add({ key = "razorfenkraul", name = "Razorfen Kraul", kind = "dungeon", tracks = {
+add({ key = "razorfenkraul", name = "Razorfen Kraul", kind = "dungeon", area = 491, tracks = {
   { key = "dq-razorfenkraul-1706-a", kind = "chain", name = "Grimand's Armor", faction = "Alliance", classes = 1,
     steps = { 1698, 1699, 1702, 1701, 1700, { quest = 1703, optional = true }, { quest = 1704, optional = true }, { quest = 1782, optional = true }, 1705, { quest = 1708, optional = true }, { quest = 1710, optional = true }, 1706, { quest = 1709, optional = true }, { quest = 1711, optional = true } } },
   { key = "dq-razorfenkraul-1843-h", kind = "chain", name = "Brutal Gauntlets", faction = "Horde", classes = 1,
@@ -197,7 +197,7 @@ add({ key = "razorfenkraul", name = "Razorfen Kraul", kind = "dungeon", tracks =
   { key = "dq-razorfenkraul-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
     steps = { { quest = 1102, optional = true }, { quest = 1221, optional = true } } },
 } })
-add({ key = "scarletmonastery", name = "Scarlet Monastery", kind = "dungeon", tracks = {
+add({ key = "scarletmonastery", name = "Scarlet Monastery", kind = "dungeon", area = 796, tracks = {
   { key = "dq-scarletmonastery-1113-h", kind = "chain", name = "Hearts of Zeal", faction = "Horde", also = { "Razorfen Kraul" },
     steps = { 1109, 1113 } },
   { key = "dq-scarletmonastery-1394-h", kind = "chain", name = "Final Passage", faction = "Horde",
@@ -211,7 +211,7 @@ add({ key = "scarletmonastery", name = "Scarlet Monastery", kind = "dungeon", tr
   { key = "dq-scarletmonastery-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
     steps = { { quest = 1048, optional = true }, { quest = 1049, optional = true }, { quest = 1051, optional = true } } },
 } })
-add({ key = "razorfendowns", name = "Razorfen Downs", kind = "dungeon", tracks = {
+add({ key = "razorfendowns", name = "Razorfen Downs", kind = "dungeon", area = 722, tracks = {
   { key = "dq-razorfendowns-6521-h", kind = "chain", name = "An Unholy Alliance", faction = "Horde",
     steps = { 6522, 6521 } },
   { key = "dq-razorfendowns-3525", kind = "chain", name = "Extinguishing the Idol",
@@ -221,7 +221,7 @@ add({ key = "razorfendowns", name = "Razorfen Downs", kind = "dungeon", tracks =
   { key = "dq-razorfendowns-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
     steps = { { quest = 3341, optional = true }, { quest = 6626, optional = true } } },
 } })
-add({ key = "uldaman", name = "Uldaman", kind = "dungeon", tracks = {
+add({ key = "uldaman", name = "Uldaman", kind = "dungeon", area = 1337, tracks = {
   { key = "dq-uldaman-1958", kind = "chain", name = "Celestial Power", classes = 128,
     steps = { 1953, 1954, 1955, 1956, 1957, 1958 } },
   { key = "dq-uldaman-1192", kind = "chain", name = "Indurium Ore",
@@ -237,7 +237,7 @@ add({ key = "uldaman", name = "Uldaman", kind = "dungeon", tracks = {
   { key = "dq-uldaman-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
     steps = { { quest = 8787, optional = true } } },
 } })
-add({ key = "zulfarrak", name = "Zul'Farrak", kind = "dungeon", tracks = {
+add({ key = "zulfarrak", name = "Zul'Farrak", kind = "dungeon", area = 1176, tracks = {
   { key = "dq-zulfarrak-2865", kind = "chain", name = "Scarab Shells",
     steps = { 2864, 2865 } },
   { key = "dq-zulfarrak-8182", kind = "chain", name = "The Hand of Rastakhan", also = { "Blackrock Spire" },
@@ -245,7 +245,7 @@ add({ key = "zulfarrak", name = "Zul'Farrak", kind = "dungeon", tracks = {
   { key = "dq-zulfarrak-other", kind = "optional", name = "Other quests", loose = true,
     steps = { { quest = 2768, optional = true }, { quest = 2846, optional = true } } },
 } })
-add({ key = "maraudon", name = "Maraudon", kind = "dungeon", tracks = {
+add({ key = "maraudon", name = "Maraudon", kind = "dungeon", area = 2100, tracks = {
   { key = "dq-maraudon-7046", kind = "chain", name = "The Scepter of Celebras",
     steps = { 7044, 7046 } },
   { key = "dq-maraudon-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
@@ -253,7 +253,7 @@ add({ key = "maraudon", name = "Maraudon", kind = "dungeon", tracks = {
   { key = "dq-maraudon-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
     steps = { { quest = 7028, optional = true }, { quest = 7029, optional = true }, { quest = 7064, optional = true }, { quest = 7066, optional = true }, { quest = 7067, optional = true }, { quest = 7068, optional = true } } },
 } })
-add({ key = "sunkentemple", name = "Sunken Temple", kind = "dungeon", tracks = {
+add({ key = "sunkentemple", name = "Sunken Temple", kind = "dungeon", area = 1477, tracks = {
   { key = "dq-sunkentemple-8232", kind = "chain", name = "The Green Drake", classes = 4,
     steps = { 8151, 8153, 8231, 8232 } },
   { key = "dq-sunkentemple-8236", kind = "chain", name = "The Azure Key", classes = 8,
@@ -277,7 +277,7 @@ add({ key = "sunkentemple", name = "Sunken Temple", kind = "dungeon", tracks = {
   { key = "dq-sunkentemple-other", kind = "optional", name = "Other quests", loose = true,
     steps = { { quest = 1446, optional = true } } },
 } })
-add({ key = "blackrockdepths", name = "Blackrock Depths", kind = "dungeon", tracks = {
+add({ key = "blackrockdepths", name = "Blackrock Depths", kind = "dungeon", area = 1584, tracks = {
   { key = "dq-blackrockdepths-3802", kind = "chain", name = "Dark Iron Legacy",
     steps = { 3801, 3802 } },
   { key = "dq-blackrockdepths-4136", kind = "chain", name = "Ribbly Screwspigot",
@@ -305,7 +305,7 @@ add({ key = "blackrockdepths", name = "Blackrock Depths", kind = "dungeon", trac
   { key = "dq-blackrockdepths-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
     steps = { { quest = 4083, optional = true }, { quest = 4123, optional = true }, { quest = 4201, optional = true }, { quest = 4295, optional = true }, { quest = 7201, optional = true }, { quest = 7604, optional = true }, { quest = 9015, optional = true } } },
 } })
-add({ key = "blackrockspire", name = "Blackrock Spire", kind = "dungeon", tracks = {
+add({ key = "blackrockspire", name = "Blackrock Spire", kind = "dungeon", area = 1583, tracks = {
   { key = "dq-blackrockspire-4983-h", kind = "chain", name = "Bijou's Reconnaissance Report", faction = "Horde",
     steps = { 4981, 4982, 4983 } },
   { key = "dq-blackrockspire-4765-a", kind = "chain", name = "Delivery to Ridgewell", faction = "Alliance",
@@ -325,7 +325,7 @@ add({ key = "blackrockspire", name = "Blackrock Spire", kind = "dungeon", tracks
   { key = "dq-blackrockspire-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
     steps = { { quest = 4724, optional = true }, { quest = 4729, optional = true }, { quest = 4862, optional = true }, { quest = 4866, optional = true }, { quest = 4867, optional = true }, { quest = 5124, optional = true } } },
 } })
-add({ key = "diremaul", name = "Dire Maul", kind = "dungeon", tracks = {
+add({ key = "diremaul", name = "Dire Maul", kind = "dungeon", area = 2557, tracks = {
   { key = "dq-diremaul-7488-a", kind = "chain", name = "Lethtendris's Web", faction = "Alliance",
     steps = { 7494, 7488 } },
   { key = "dq-diremaul-7489-h", kind = "chain", name = "Lethtendris's Web", faction = "Horde",
@@ -365,7 +365,7 @@ add({ key = "diremaul", name = "Dire Maul", kind = "dungeon", tracks = {
   { key = "dq-diremaul-class1024", kind = "optional", name = "Class quests", classes = 1024, loose = true,
     steps = { { quest = 7506, optional = true } } },
 } })
-add({ key = "scholomance", name = "Scholomance", kind = "dungeon", tracks = {
+add({ key = "scholomance", name = "Scholomance", kind = "dungeon", area = 2057, tracks = {
   { key = "dq-scholomance-5582", kind = "chain", name = "Healthy Dragon Scale",
     steps = { 5529, 5582 } },
   { key = "dq-scholomance-4771", kind = "chain", name = "Dawn's Gambit", also = { "Blackrock Spire" },
@@ -377,7 +377,7 @@ add({ key = "scholomance", name = "Scholomance", kind = "dungeon", tracks = {
   { key = "dq-scholomance-5466", kind = "chain", name = "The Lich, Ras Frostwhisper", also = { "Stratholme" },
     steps = { 5382, 5515, 5384, 5461, 5462, 5463, 5464, 5465, 5466 } },
 } })
-add({ key = "stratholme", name = "Stratholme", kind = "dungeon", tracks = {
+add({ key = "stratholme", name = "Stratholme", kind = "dungeon", area = 2017, tracks = {
   { key = "dq-stratholme-5063", kind = "chain", name = "Cap of the Scarlet Savant", also = { "Scholomance", "Blackrock Spire" },
     steps = { 5047, 5063, { quest = 5067, optional = true }, { quest = 5068, optional = true } } },
   { key = "dq-stratholme-5125", kind = "chain", name = "Aurius' Reckoning",

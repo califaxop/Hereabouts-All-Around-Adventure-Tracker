@@ -8,7 +8,7 @@
 -- differs, or that the game doesn't know, is flagged in the window, never shown as done or not
 -- done on a guess.
 --
--- Organised by dungeon and raid. Each one has tracks; a track's kind:
+-- Organised by dungeon and raid (area: the zone ID Questie files it under, for its entrance). Each one has tracks; a track's kind:
 --   attunement  raid access          key      a dungeon key (an item)
 --   chain       a dungeon quest chain   access   other access requirements
 --   optional    an important quest that isn't needed for access
@@ -59,22 +59,22 @@ ns.PROG_ITEMS = {
 }
 
 ns.PROGRESSION = {
-  { key = "onyxia", name = "Onyxia's Lair", kind = "raid", tracks = {
+  { key = "onyxia", name = "Onyxia's Lair", kind = "raid", area = 2159, tracks = {
     { key = "onyxia-alliance", kind = "attunement", name = "Drakefire Amulet", faction = "Alliance", item = 16309,
       steps = { 4182, 4183, 4184, 4185, 4186, 4223, 4224, 4241, 4242, 4264, 4282, 4322, 6402, 6403, 6501, 6502 } },
     { key = "onyxia-horde", kind = "attunement", name = "Drakefire Amulet", faction = "Horde", item = 16309,
       steps = { 4903, 4941, 4974, 6566, 6567, 6568, 6569, 6570, { all = { 6582, 6583, 6584 } }, 6585, 6601, 6602 } },
   } },
-  { key = "moltencore", name = "Molten Core", kind = "raid", tracks = {
+  { key = "moltencore", name = "Molten Core", kind = "raid", area = 2717, tracks = {
     { key = "moltencore-attunement", kind = "attunement", name = "Attunement to the Core", steps = { 7848 } },
   } },
-  { key = "blackwinglair", name = "Blackwing Lair", kind = "raid", tracks = {
+  { key = "blackwinglair", name = "Blackwing Lair", kind = "raid", area = 2677, tracks = {
     { key = "blackwinglair-attunement", kind = "attunement", name = "Blackhand's Command", steps = { 7761 } },
   } },
-  { key = "blackrockspire", name = "Blackrock Spire", kind = "dungeon", tracks = {
+  { key = "blackrockspire", name = "Blackrock Spire", kind = "dungeon", area = 1583, tracks = {
     { key = "ubrs-seal", kind = "key", name = "Seal of Ascension", item = 12344, steps = { 4742, 4743 } },
   } },
-  { key = "scholomance", name = "Scholomance", kind = "dungeon", tracks = {
+  { key = "scholomance", name = "Scholomance", kind = "dungeon", area = 2057, tracks = {
     { key = "scholomance-key-alliance", kind = "key", name = "Skeleton Key", faction = "Alliance", item = 13704,
       steps = { { any = { 5066, 5090, 5091 } }, 5092, 5097, 5533, 5537, 5538, 5801, 5803, 5505 } },
     { key = "scholomance-key-horde", kind = "key", name = "Skeleton Key", faction = "Horde", item = 13704,
