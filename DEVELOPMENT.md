@@ -19,6 +19,7 @@ from and how far to trust them: [LOCATION_SOURCES.md](LOCATION_SOURCES.md). Play
 | 5 | Character progression and analytics | Done in 1.11.0, verified in game, reviewed |
 | 6 | Modular interface | Done in 1.12.0, verified in game, reviewed |
 | 7 | Diagnostics and release | **Done in 2.0.0 (offline); in-game checks pending** |
+| — | 3.0.0 visual overhaul: one look (the bronze frame), the damage meter's buttons, the zone handed over to Siobi Minimap (its API 4) | Done in 3.0.0, checked in game over test builds 1–9 |
 
 ## Conventions
 

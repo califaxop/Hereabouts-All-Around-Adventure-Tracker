@@ -66,6 +66,7 @@ specific behaviour was observed.
 | Atlases `checkbox-minimal`, `checkmark-minimal`; `checkmark-minimal-disabled` | checkboxes | Verified in WoW Forever; the disabled tick: Documentation (not yet seen) |
 | `MinimalSliderWithSteppersTemplate`, `MinimalSliderWithSteppersMixin` (`Init`, `RegisterCallback(Event.OnValueChanged)`, `Label.Right`, `FormatValue`) | sliders | Verified in WoW Forever (values shown and changed) |
 | `ScrollFrameTemplate`, `SearchBoxTemplate`, `UIPanelButtonTemplate`, `InputBoxTemplate` | scrolling pages, search, buttons, the report's text boxes | Verified in WoW Forever, except `InputBoxTemplate` (2.1.0, in the game since vanilla: Documentation) |
+| Atlases `common-dropdown-c-button` (+ `-hover-1`, `-pressed-1`, `-pressedhover-1`), `ui-questtrackerbutton-collapse-all` / `-expand-all` (+ `-pressed`), `ui-questtrackerbutton-red-highlight`, `common-dropdown-a-button-settings-shadowless` (+ `-hover-`, `-pressed-`, `-pressedhover-` `shadowless`) (3.0.0, from Blizzard_DamageMeter) | Zone / All, collapse / expand, the settings gear; each checked with `GetAtlas` after `SetAtlas`, with a drawn fallback | Verified in WoW Forever (3.0.0 test builds) |
 | `StaticPopupDialogs` / `StaticPopup_Show` | "Defaults" confirmation | Documentation; not yet seen in 2.1.0 |
 
 ## EllesmereUI skinning API (its SKINNING_API.md, apiVersion 4)
@@ -105,6 +106,7 @@ Quests Nearby is off. `/hab questie` shows what's bound.
 |---|---|---|
 | FlareUI: `FlareUI.ObjectiveTracker:SetNever`, its profile's `objectivetracker.enabled`, its media | hide its tracker when replacing; its look | Verified in WoW Forever |
 | EllesmereUI: `_EQT_SetSuppressed`, `EllesmereUIQuestTracker.Cfg("enabled")`, its skin API | hide its tracker when replacing; its look | Verified in WoW Forever; since 1.9.0 an unreadable setting is "can't tell", never "on" |
+| Siobi Minimap: `SiobiMinimap.SetZoneShown(on)` (its API 4; called only when it is a function) | 3.0.0: the top bar names the zone, so the minimap's header drops its own (and gets it back when the bar is off) | Verified in WoW Forever (Siobi Minimap 1.1.0 test builds) |
 | TomTom: `TomTom:AddWaypoint(map, x, y, opts)` → uid, `TomTom:RemoveWaypoint(uid)` | Show on Map's arrow, one at a time (1.9.0) | Verified in WoW Forever (1.9.0: one arrow after Show on Map on two quests) |
 
 ## Testing an API in game
