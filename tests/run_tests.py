@@ -1862,6 +1862,31 @@ def _():
     """
 
 
+@test("progression (3.1.0 test 6): under each followed track, its quest: in your log (focusable, its objectives), or where to pick it up", saved=PROG_WORLD, pre=PROG_SETUP)
+def _():
+    """
+    NS.db.hidden = false; NS.db.collapsedSections = {}
+    PR.SetEnabled("onyxia-horde", true)
+    DONE[4903] = true; DONE[4941] = true
+    MOCK.quests = { { questID = 4974, title = "For The Horde!", level = 60, complete = false } }
+    C_QuestLog.GetQuestObjectives = function() return { { text = "Rend Blackhand's head: 0/1", finished = false } } end
+    C_SuperTrack = { GetSuperTrackedQuestID = function() return 4974 end }
+    NS.Refresh("full"); MOCK.RunTimers()
+    local quest, line
+    for _, x in ipairs(NS._titles) do if x:IsShown() and x.text._text and x.text._text:find("For The Horde!", 1, true) then quest = x end end
+    for _, l in ipairs(NS._lines) do if l:IsShown() and l._text and l._text:find("Rend Blackhand's head: 0/1", 1, true) then line = l end end
+    assert(quest and line, "the quest and its objective under the track")
+    assert(quest.baseColor and quest.baseColor[1] == NS._focusColor[1], "focused: the focus colour")
+    -- not in your log yet: where to pick it up; a click puts a waypoint there
+    MOCK.quests = {}
+    DONE[4974] = true
+    NS.Refresh("full"); MOCK.RunTimers()
+    local pick
+    for _, l in ipairs(NS._lines) do if l:IsShown() and l._text and l._text:find("Pick up: Thrall (Orgrimmar)", 1, true) then pick = l end end
+    assert(pick, "where to pick up What the Wind Carries")
+    """
+
+
 if __name__ == '__main__':
     print(f"\n{count - len(failures)}/{count} passed")
     sys.exit(1 if failures else 0)

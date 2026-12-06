@@ -372,6 +372,18 @@ function PR.NextLine(track, r)
   return "Next: " .. name .. who
 end
 
+-- The quests to show under a track in the tracker (3.1.0 test 6): the next step's quests in your log
+-- (each can be focused like any quest), else the one to pick up next. { { id, state, extra } }
+function PR.Current(_track, r)
+  local out = {}
+  if r.complete or not r.next or r.status == "manual" or r.status == "unknown" then return out end
+  local n = r.steps[r.next]
+  for _, q in ipairs(n.quests) do if q.state == "log" then out[#out + 1] = q end end
+  if #out > 0 then return out end
+  for _, q in ipairs(n.quests) do if q.state ~= "done" then out[#out + 1] = q; break end end
+  return out
+end
+
 -- The tracks followed in the tracker, in data order: { track, instance, r }; completed ones only
 -- in the window.
 local function Followed()

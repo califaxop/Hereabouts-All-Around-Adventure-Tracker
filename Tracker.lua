@@ -500,6 +500,7 @@ scroll:SetScript("OnVerticalScroll", function() ItemsNextFrame() end)
 ---------------------------------------------------------------------------
 local headers, titles, lines = {}, {}, {}
 ns._headers, ns._titles, ns._lines = headers, titles, lines -- (for checks)
+ns._focusColor = FOCUS_COLOR
 local used = { h = 0, t = 0, l = 0 }
 
 -- a Zone / All button on a heading: the game's red button, sharing the small box's actions
@@ -1517,14 +1518,43 @@ function ns.Render(s)
     local list = s.progress or {}
     if not SectionHidden("progress") and #list > 0 and Section("Progression", #list, "progress") then
       local PR = ns.Progression
+      local focus = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID and C_SuperTrack.GetSuperTrackedQuestID()
       for _, e in ipairs(list) do
         local r = e.r
-        local sub = { { text = PR.NextLine(e.track, r) } }
         local st = PR.STATUS[r.status] or r.status
         if r.total > 1 then st = st .. format(" (%d/%d)", r.done, r.total) end
-        table.insert(sub, 1, { text = st, color = PR.COLOR[r.status] })
+        local current = PR.Current(e.track, r)
+        local sub = { { text = st, color = PR.COLOR[r.status] } }
+        if #current == 0 then sub[2] = { text = PR.NextLine(e.track, r) } end
         AddEntry(e.instance.name .. ": " .. e.track.name, nil, sub, function() ns.OpenProgression(e.instance.key) end,
           r.status == "prereq" and { dim = true } or nil)
+        -- (3.1.0 test 6) the quest itself, under it: in your log, like Active Quests (click opens it,
+        -- right-click: Focus Quest and the rest); not yet, where to pick it up (click: a waypoint)
+        for _, q in ipairs(current) do
+          local info = PR.Info(q.id)
+          local qsub = {}
+          if q.state == "log" then
+            if q.extra and q.extra.complete then
+              qsub[1] = { text = "Ready to turn in", color = { 0.3, 1, 0.3 } }
+            else
+              for _, o in ipairs(q.extra and q.extra.objectives or {}) do
+                if #qsub >= 3 then break end
+                if type(o) == "table" and type(o.text) == "string" and o.text ~= "" and not o.finished then qsub[#qsub + 1] = { text = o.text } end
+              end
+            end
+            AddEntry(PR.Name(q.id), info and info.level, qsub, function(self, button) ActiveQuestClick(self, button, q.id) end,
+              { focused = focus == q.id, done = q.extra and q.extra.complete, indent = 10 })
+          else
+            if r.status == "prereq" then
+              qsub[1] = { text = r.level and format("Needs level %d", r.level) or ("First: " .. PR.Name(r.missing[1] or q.id)) }
+            elseif info and info.starter then
+              qsub[1] = { text = (info.starter:find("^Starts from") and "" or "Pick up: ") .. info.starter .. (info.starterZone and (" (" .. info.starterZone .. ")") or "") }
+            end
+            AddEntry(PR.Name(q.id), info and info.level, qsub, function(_, button)
+              if button == "RightButton" then ns.OpenProgression(e.instance.key) else PR.ShowOnMap(q.id, e.instance) end
+            end, { dim = true, indent = 10 })
+          end
+        end
       end
     end
   end

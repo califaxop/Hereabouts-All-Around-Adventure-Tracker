@@ -7,6 +7,7 @@ ns.Suite.Changes("Hereabouts", {
     "We've added every classic dungeon's quest chains to Progression, from Ragefire Chasm to Stratholme: each chain step by step with its lead-in quests, side quests marked optional, and each dungeon's other quests. Class quests show only for that class; WoW: Forever's own dungeons aren't covered yet (Questie has no quests for them).",
     "We've made each quest in the Progression window clickable: a waypoint to where you pick it up (for a quest giver inside a dungeon, its entrance), or, once it's in your log, to what's left of it or its turn-in.",
     "We've made taking a quest from a chain, key or attunement start following it in the tracker's Progression section (untick it in the window to stop; Settings, Lists turns this off). Chains you're already on are followed when you log in.",
+    "We've listed each followed chain's current quest under it in the tracker: in your log, with its objectives, and left-click opens it, right-click offers Focus Quest like any quest; not taken yet, who gives it, and a click puts a waypoint there.",
     "We've added a Progression section to the tracker: tick a track in the window to follow it there, with its status and next step. Where the game can't tell, mark steps done by hand, or set a whole track to By hand.",
   } },
   { "3.0.2", {
