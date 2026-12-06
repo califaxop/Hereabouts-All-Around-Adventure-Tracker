@@ -296,15 +296,32 @@ ns.attached = false
 ns.framed = false -- (3.0.0) the list, the top bar and the session rows in one frame (attached, or the bronze frame)
 -- attached, the session bars sit inside the frame, under the list: the box's bottom wraps the last
 local boxBottom
+local boxNudge = 0   -- (3.1.0) how far the box's bottom is moved down to sit on a whole screen pixel
 local function AnchorBox(d)
   boxed:ClearAllPoints()
   boxed:SetPoint("TOPLEFT", inner, "TOPLEFT", -d, d)
   if boxBottom and ns.framed then
-    boxed:SetPoint("BOTTOMRIGHT", boxBottom, "BOTTOMRIGHT", d, -(d + PAD_BOTTOM))
+    boxed:SetPoint("BOTTOMRIGHT", boxBottom, "BOTTOMRIGHT", d, -(d + PAD_BOTTOM) - boxNudge)
   else
-    boxed:SetPoint("BOTTOMRIGHT", inner, "BOTTOMRIGHT", d, -d)
+    boxed:SetPoint("BOTTOMRIGHT", inner, "BOTTOMRIGHT", d, -d - boxNudge)
   end
 end
+-- (3.1.0) the framed box's bottom on a whole screen pixel: between two, its corners' art (a small
+-- chamfer, 6 units) was smeared into a bright knot. Called once the list is laid out.
+local function SnapBox()
+  if not ns.framed or type(GetPhysicalScreenSize) ~= "function" then return end
+  local _, ph = GetPhysicalScreenSize()
+  local okS, eff = pcall(boxed.GetEffectiveScale, boxed)
+  local okB, b = pcall(boxed.GetBottom, boxed)
+  if not (ph and ph > 0 and okS and eff and eff > 0 and okB and b) then return end
+  local px = 768 / ph / eff                  -- one screen pixel, in the box's units
+  local base = b + boxNudge                  -- where the bottom is without our nudge
+  local nudge = base - math.floor(base / px + 0.5) * px
+  if math.abs(nudge - boxNudge) < 0.001 then return end
+  boxNudge = nudge
+  AnchorBox(3)
+end
+ns.SnapBox = SnapBox
 function ns.SetBoxBottom(f)
   if boxBottom == f then return end
   boxBottom = f
@@ -1573,6 +1590,7 @@ function ns.Render(s)
   local viewH = math.min(y, (ns.db.maxHeight or 400) - barH)
   if bar and ns.db.collapsed then viewH = 0; barH = PIN_H + FOLD_PAD end
   frame:SetHeight(math.max(viewH + barH, 1))
+  SnapBox()
   content:SetHeight(y + VIEW_T)
   maxScroll = math.max(0, y - viewH)
   ScrollTo(scroll:GetVerticalScroll()) -- keep your place, clamped to the new size

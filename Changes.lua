@@ -11,6 +11,7 @@ ns.Suite.Changes("Hereabouts", {
     "We've added a Progression section to the tracker: tick a track in the window to follow it there, with its status and next step. Where the game can't tell, mark steps done by hand, or set a whole track to By hand.",
     "We've evened out the lines under the zone name and above the session stats: they now end as far from the frame's right edge as they start from its left.",
     "We've made the list start, when you open it from the bar, just where the folded frame ended, instead of moving up into the bar's row.",
+    "We've sharpened the frame's bottom corners: the box's bottom edge now sits on a whole screen pixel, so the corners' art no longer blurs into a bright knot.",
   } },
   { "3.0.2", {
     "We've switched WoW: Forever's own dungeons to the level ranges the game's group finder suggests (the numbers you see stay the same).",
