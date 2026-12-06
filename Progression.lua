@@ -54,10 +54,24 @@ local function Faction()
   local ok, f = pcall(UnitFactionGroup, "player")
   return ok and (f == "Alliance" or f == "Horde") and f or nil
 end
--- tracks for your faction (both when the game doesn't say)
+-- your class as Questie's class bit (requiredClasses), or nil when the game doesn't say
+local CLASS_ID = { WARRIOR = 1, PALADIN = 2, HUNTER = 3, ROGUE = 4, PRIEST = 5, SHAMAN = 7, MAGE = 8, WARLOCK = 9, DRUID = 11 }
+local function ClassBit()
+  if type(UnitClass) ~= "function" then return nil end
+  local ok, _, token = pcall(UnitClass, "player")
+  local id = ok and CLASS_ID[token]
+  return id and 2 ^ (id - 1) or nil
+end
+-- tracks for your faction and class (all of them when the game doesn't say)
 function PR.Mine(track)
   local f = Faction()
-  return not (track.faction and f and track.faction ~= f)
+  if track.faction and f and track.faction ~= f then return false end
+  local mask = track.classes
+  if mask and mask > 0 then
+    local bit = ClassBit()
+    if bit and math.floor(mask / bit) % 2 ~= 1 then return false end
+  end
+  return true
 end
 
 local byKey
@@ -82,9 +96,12 @@ function PR.SetMarked(id, on) PR.Char().marks[id] = on and true or nil end
 ---------------------------------------------------------------------------
 -- One quest: Questie's view of it, and the game's.
 ---------------------------------------------------------------------------
+local infos = {} -- (Questie's data doesn't change while you play: each quest asked once)
 function PR.Info(id)
+  if infos[id] then return infos[id] end
   local Q = ns.Questie
   local info = Q and Q.QuestInfo and Q.QuestInfo(id)
+  if info then infos[id] = info end
   return info
 end
 -- the name to show: Questie's, else ours
@@ -206,6 +223,15 @@ end
 --   missing  prerequisites of the next step that aren't done (quest IDs)
 --   hasItem  true/false/nil
 -- }
+-- several evaluations at once (the window, the tracker): the quest log read once for all of them
+function PR.Batch(fn, ...)
+  if depth == 0 then logSet = nil end
+  depth = depth + 1
+  local ok, a, b = pcall(fn, ...)
+  depth = depth - 1
+  if not ok then error(a, 0) end
+  return a, b
+end
 local Evaluate
 function PR.Evaluate(track)
   if depth == 0 then logSet = nil end
@@ -215,39 +241,9 @@ function PR.Evaluate(track)
   if not ok then error(r, 0) end
   return r
 end
-function Evaluate(track)
-  local manualOnly = PR.IsManual(track.key)
-  local r = { steps = {}, done = 0, total = 0, missing = {} }
-  local last, anyUnknown = 0, false
-  for i, step in ipairs(track.steps) do
-    local state, quests = PR.StepState(step, manualOnly)
-    r.steps[i] = { step = step, state = state, quests = quests, optional = Optional(step) }
-    if not Optional(step) then
-      r.total = r.total + 1
-      if state == "done" then r.done = r.done + 1 end
-    end
-    if state == "done" then last = i end
-    if state == "unknown" then anyUnknown = true end
-  end
-  -- the next step: the first one not done after the furthest one done (a breadcrumb you skipped
-  -- doesn't hold you back)
-  for i = last + 1, #track.steps do
-    if not r.steps[i].optional and r.steps[i].state ~= "done" then r.next = i; break end
-  end
-  r.hasItem = (not manualOnly) and PR.HasItem(track) or nil
-  local finalDone = r.next == nil and last > 0
-  if finalDone or r.hasItem then
-    r.status = "done"
-    r.complete = true
-    r.next = nil
-    return r
-  end
-  if manualOnly then r.status = "manual"; return r end
-  if anyUnknown and r.next and r.steps[r.next].state == "unknown" then r.status = "unknown"; return r end
-  local n = r.next and r.steps[r.next]
-  if not n then r.status = "unknown"; return r end
-  if n.state == "log" then r.status = "active"; return r end
-  -- not in your log: can you take it?
+-- whether a step can be taken now: blocked?, the level it needs, its missing prerequisites, and
+-- whether Questie could tell
+local function Blocked(n)
   local me = UnitLevel and UnitLevel("player")
   local _, how = PR.StepQuests(n.step)
   local canTell, nOpen, nBlocked = true, 0, 0
@@ -270,6 +266,57 @@ function Evaluate(track)
   end
   -- alternatives: blocked only when none of them can be taken; otherwise when any can't
   local blocked = (how == "any" and nBlocked == nOpen and nOpen > 0) or (how ~= "any" and nBlocked > 0)
+  return blocked, level, missing, canTell
+end
+
+function Evaluate(track)
+  local manualOnly = PR.IsManual(track.key)
+  local loose = track.loose == true -- (quests on their own: each counts, in any order)
+  local r = { steps = {}, done = 0, total = 0, missing = {} }
+  local last, anyUnknown = 0, false
+  for i, step in ipairs(track.steps) do
+    local state, quests = PR.StepState(step, manualOnly)
+    r.steps[i] = { step = step, state = state, quests = quests, optional = Optional(step) }
+    if loose or not Optional(step) then
+      r.total = r.total + 1
+      if state == "done" then r.done = r.done + 1 end
+    end
+    if state == "done" then last = i end
+    if state == "unknown" then anyUnknown = true end
+  end
+  if loose then
+    -- the next: one in your log, else the first you can take, else the first not done
+    local firstOpen, firstFree
+    for i, s in ipairs(r.steps) do
+      if s.state == "log" then r.next = i; break end
+      if s.state ~= "done" then
+        firstOpen = firstOpen or i
+        if not firstFree and s.state ~= "unknown" and not Blocked(s) then firstFree = i end
+      end
+    end
+    r.next = r.next or firstFree or firstOpen
+  else
+    -- the next step: the first one not done after the furthest one done (a breadcrumb you skipped
+    -- doesn't hold you back)
+    for i = last + 1, #track.steps do
+      if not r.steps[i].optional and r.steps[i].state ~= "done" then r.next = i; break end
+    end
+  end
+  r.hasItem = (not manualOnly) and PR.HasItem(track) or nil
+  local finalDone = r.next == nil and last > 0
+  if finalDone or r.hasItem then
+    r.status = "done"
+    r.complete = true
+    r.next = nil
+    return r
+  end
+  if manualOnly then r.status = "manual"; return r end
+  if anyUnknown and r.next and r.steps[r.next].state == "unknown" then r.status = "unknown"; return r end
+  local n = r.next and r.steps[r.next]
+  if not n then r.status = "unknown"; return r end
+  if n.state == "log" then r.status = "active"; return r end
+  -- not in your log: can you take it?
+  local blocked, level, missing, canTell = Blocked(n)
   if blocked then r.level, r.missing = level, missing end
   if blocked then r.status = "prereq"
   elseif r.done > 0 or n.state == "partial" then r.status = "ready"
@@ -325,7 +372,7 @@ end
 
 -- The tracks followed in the tracker, in data order: { track, instance, r }; completed ones only
 -- in the window.
-function PR.Followed()
+local function Followed()
   local out = {}
   for _, inst in ipairs(ns.PROGRESSION or {}) do
     for _, t in ipairs(inst.tracks) do
@@ -341,13 +388,16 @@ function PR.Followed()
   end
   return out
 end
+function PR.Followed() return (PR.Batch(Followed)) end
 
 ---------------------------------------------------------------------------
 -- Checks: each quest against Questie (and the game, when it gives a title); each item against the
 -- game. A mismatch is flagged in the window, never fixed on a guess.
 -- Returns { [questID] = "why" }, { [itemID] = "why" }
 ---------------------------------------------------------------------------
+local verified
 function PR.Verify()
+  if verified then return verified[1], verified[2] end
   local quests, items = {}, {}
   local Q = ns.Questie
   local haveQuestie = Q and Q.QuestInfo and Q.Available and Q.Available()
@@ -366,6 +416,8 @@ function PR.Verify()
     local ok, n = Call(C_Item and C_Item.GetItemNameByID, id)
     if ok and type(n) == "string" and n ~= "" and n ~= name then items[id] = "the game calls it \"" .. n .. "\"" end
   end
+  -- (kept once Questie has answered: the names don't change while you play)
+  if haveQuestie then verified = { quests, items } end
   return quests, items
 end
 

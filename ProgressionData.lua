@@ -71,7 +71,7 @@ ns.PROGRESSION = {
   { key = "blackwinglair", name = "Blackwing Lair", kind = "raid", tracks = {
     { key = "blackwinglair-attunement", kind = "attunement", name = "Blackhand's Command", steps = { 7761 } },
   } },
-  { key = "ubrs", name = "Upper Blackrock Spire", kind = "dungeon", tracks = {
+  { key = "blackrockspire", name = "Blackrock Spire", kind = "dungeon", tracks = {
     { key = "ubrs-seal", kind = "key", name = "Seal of Ascension", item = 12344, steps = { 4742, 4743 } },
   } },
   { key = "scholomance", name = "Scholomance", kind = "dungeon", tracks = {

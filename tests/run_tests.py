@@ -1770,6 +1770,48 @@ def _():
     """
 
 
+@test("dungeon chains (3.1.0 test 3): class quests only for that class; quests on their own count in any order; chains through two dungeons listed under both", saved=PROG_WORLD, pre=PROG_SETUP)
+def _():
+    """
+    -- the paladin's Test of Righteousness: not for a warrior (the mock's class)
+    local tor = T("dq-deadmines-1806-a")
+    assert(tor and tor.classes == 2)
+    FACTION = "Alliance"
+    assert(not PR.Mine(tor), "a warrior doesn't see a paladin chain")
+    UnitClass = function() return "Paladin", "PALADIN" end
+    assert(PR.Mine(tor))
+    UnitClass = function() return "Warrior", "WARRIOR" end
+    -- Wailing Caverns' other quests (Alliance): each optional, any order
+    local other = T("dq-wailingcaverns-other-a")
+    assert(other and other.loose)
+    local r = PR.Evaluate(other)
+    assert(r.status == "notstarted" and r.total == #other.steps and r.next == 1, r.status)
+    local second = other.steps[2].quest
+    MOCK.quests = { { questID = second, title = "x", level = 20, complete = false } }
+    r = PR.Evaluate(other)
+    assert(r.status == "active" and r.next == 2, r.status .. " " .. tostring(r.next))
+    MOCK.quests = {}
+    DONE[second] = true
+    r = PR.Evaluate(other)
+    assert(r.status == "ready" and r.done == 1 and r.next == 1, r.status)
+    for _, s in ipairs(other.steps) do DONE[s.quest] = true end
+    r = PR.Evaluate(other)
+    assert(r.status == "done" and r.complete)
+    -- a chain with an optional side quest: done without it (the Defias Brotherhood, Red Silk Bandanas)
+    local defias = T("dq-deadmines-166-a")
+    for _, s in ipairs(defias.steps) do if type(s) == "number" then DONE[s] = true end end
+    r = PR.Evaluate(defias)
+    assert(r.status == "done" and r.done == r.total, r.status)
+    -- PROG_ALSO points at real tracks, for other dungeons
+    for inst, keys in pairs(NS.PROG_ALSO) do
+      for _, k in ipairs(keys) do
+        local t, home = PR.Track(k)
+        assert(t and home.key ~= inst, k)
+      end
+    end
+    """
+
+
 if __name__ == '__main__':
     print(f"\n{count - len(failures)}/{count} passed")
     sys.exit(1 if failures else 0)

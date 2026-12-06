@@ -116,14 +116,34 @@ local function Quest(q, indent, manualOnly, flags, prefix)
   if not info then Add(indent + 18, Colored("Questie doesn't answer for this quest: no giver or level shown", DIM), { font = "GameFontHighlightSmall" }) end
 end
 
+local Refresh
 function ns.RefreshProgression()
   if not (win and win:IsShown()) then return end
+  PR.Batch(Refresh)
+end
+function Refresh()
   n = 0
   local saved = PR.Saved()
   local flags, itemFlags = PR.Verify()
-  for _, inst in ipairs(ns.PROGRESSION or {}) do
-    local mine = {}
+  -- dungeons by level (PROG_ORDER), then raids
+  local list, rank = {}, {}
+  for i, k in ipairs(ns.PROG_ORDER or {}) do rank[k] = i end
+  for i, inst in ipairs(ns.PROGRESSION or {}) do list[#list + 1] = { inst = inst, i = i } end
+  table.sort(list, function(a, b)
+    local ra = (a.inst.kind == "raid" and 1000 or 0) + (rank[a.inst.key] or 500)
+    local rb = (b.inst.kind == "raid" and 1000 or 0) + (rank[b.inst.key] or 500)
+    if ra ~= rb then return ra < rb end
+    return a.i < b.i
+  end)
+  for _, e in ipairs(list) do
+    local inst = e.inst
+    local mine, elsewhere = {}, {}
     for _, t in ipairs(inst.tracks) do if PR.Mine(t) then mine[#mine + 1] = t end end
+    -- chains that also run through here, listed where they end (DungeonChainsData: PROG_ALSO)
+    for _, key in ipairs(ns.PROG_ALSO and ns.PROG_ALSO[inst.key] or {}) do
+      local t, home = PR.Track(key)
+      if t and PR.Mine(t) then mine[#mine + 1] = t; elsewhere[t.key] = home and home.name end
+    end
     if #mine > 0 then
       local open = saved.open[inst.key] == true
       local results = {}
@@ -132,11 +152,25 @@ function ns.RefreshProgression()
         local ok, r = pcall(PR.Evaluate, t)
         results[t.key] = ok and r or nil
         if not ok and ns.NoteError then ns.NoteError("Progression " .. t.key, r) end
-        if ok then summary[#summary + 1] = Colored(PR.STATUS[r.status], PR.COLOR[r.status]) end
+        if ok then summary[#summary + 1] = r.status end
+      end
+      -- a few: each one's status; more: how many are done, and in progress
+      local right
+      if #summary <= 2 then
+        local t = {}
+        for _, st in ipairs(summary) do t[#t + 1] = Colored(PR.STATUS[st], PR.COLOR[st]) end
+        right = table.concat(t, ", ")
+      else
+        local done, active = 0, 0
+        for _, st in ipairs(summary) do
+          if st == "done" then done = done + 1 elseif st == "active" then active = active + 1 end
+        end
+        right = Colored(format("%d/%d done", done, #summary), done == #summary and PR.COLOR.done or DIM)
+          .. (active > 0 and Colored(format(", %d in progress", active), PR.COLOR.active) or "")
       end
       Add(0, inst.name .. Colored(inst.kind == "raid" and "  Raid" or "  Dungeon", DIM),
         { fold = open, onFold = function() saved.open[inst.key] = not open or nil; ns.RefreshProgression() end,
-          right = table.concat(summary, ", "), font = "GameFontNormal" })
+          right = right, font = "GameFontNormal" })
       if open then
         for _, t in ipairs(mine) do
           local r = results[t.key]
@@ -149,6 +183,8 @@ function ns.RefreshProgression()
             onButton = function() PR.SetManual(t.key, not manualOnly); ns.Refresh(); ns.RefreshProgression() end,
             right = st })
           if r then
+            if elsewhere[t.key] then Add(58, Colored("Listed under " .. elsewhere[t.key] .. ", where it ends", DIM), { font = "GameFontHighlightSmall" })
+            elseif t.also then Add(58, Colored("Also goes through " .. table.concat(t.also, ", "), DIM), { font = "GameFontHighlightSmall" }) end
             Add(58, Colored(PR.NextLine(t, r), DIM), { font = "GameFontHighlightSmall" })
             if t.item then
               local have = PR.HasItem(t)
@@ -162,7 +198,7 @@ function ns.RefreshProgression()
               local mark = (r.next == i) and Colored("> ", PR.COLOR.active) or ""
               if how == "one" then
                 Quest(s.quests[1], 40, manualOnly, flags,
-                  mark .. Colored(format("%d.", i), DIM) .. (s.optional and Colored(" (optional)", DIM) or "") .. " ")
+                  mark .. Colored(format("%d.", i), DIM) .. ((s.optional and not t.loose) and Colored(" (optional)", DIM) or "") .. " ")
               else
                 Add(40, mark .. Colored(format("%d.", i), DIM) .. " " .. (how == "all" and "All of these, in any order:" or "One of these:"),
                   { font = "GameFontHighlightSmall" })

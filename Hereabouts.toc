@@ -13,6 +13,7 @@ Core.lua
 Theme.lua
 Dungeons.lua
 ProgressionData.lua
+DungeonChainsData.lua
 Locations.lua
 QuestieSource.lua
 TrainerData.lua
