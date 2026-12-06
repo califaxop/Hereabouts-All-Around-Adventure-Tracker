@@ -310,7 +310,7 @@ local function Tooltip(self)
     Line("Last session", kind == "gold" and format("%s, %s gained", Duration(last.dur), Money(last.gold))
       or format("%s, %s XP, %d quest%s", Duration(last.dur), Short(last.xp), last.quests, last.quests == 1 and "" or "s"))
   end
-  Note("Right-click to reset (it goes into the history). Pick what shows in /hab, Session. /hab progress: your progress.")
+  Note("Right-click to reset (it asks first; the session goes into the history). Pick what shows in /hab, Session. /hab progress: your progress.")
   GameTooltip:Show()
 end
 
@@ -325,7 +325,7 @@ local function Bar(i)
   bar:SetScript("OnEnter", Tooltip)
   bar:SetScript("OnLeave", function() GameTooltip:Hide() end)
   bar:SetScript("OnMouseUp", function(_, button)
-    if button == "RightButton" then S.Reset(); ns.Print("session stats reset.") end
+    if button == "RightButton" then S.ConfirmReset() end
   end)
   bars[i] = bar
   if i == 1 then S.bar = bar end
@@ -369,3 +369,17 @@ end
 
 -- keep the numbers moving
 C_Timer.NewTicker(2, function() if bars[1] and bars[1]:IsVisible() then S.Paint() end end)
+
+-- (2.4.0) right-clicking a session bar asks before it resets (the game's own Yes / No dialog), so a
+-- stray click doesn't wipe the session. Without the game's dialog it resets as before.
+function S.ConfirmReset()
+  local function reset() S.Reset(); ns.Print("session stats reset.") end
+  if not (StaticPopupDialogs and StaticPopup_Show) then reset(); return end
+  StaticPopupDialogs.HEREABOUTS_RESET_SESSION = StaticPopupDialogs.HEREABOUTS_RESET_SESSION or {
+    text = "Do you want to reset your current session stats?",
+    button1 = YES or "Yes", button2 = NO or "No",
+    timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+  }
+  StaticPopupDialogs.HEREABOUTS_RESET_SESSION.OnAccept = reset
+  StaticPopup_Show("HEREABOUTS_RESET_SESSION")
+end

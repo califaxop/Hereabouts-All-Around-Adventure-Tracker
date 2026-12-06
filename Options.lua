@@ -542,7 +542,7 @@ local function PageSession(p)
   local R = Rows(p)
   R:Section("Session bar")
   R:Check("Show the session bar", Setting("showSession", repaint),
-    "A small bar under Hereabouts with this session's numbers. Hover it for all of them, right-click it to reset.")
+    "A small bar under Hereabouts with this session's numbers. Hover it for all of them, right-click it to reset (it asks first).")
   R:Section("What it shows")
   for _, st in ipairs(ns.Session.STATS) do
     local key = st[1]

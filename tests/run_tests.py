@@ -118,6 +118,33 @@ def _():
 # ---------------------------------------------------------------------------------------------
 # H. Session statistics
 # ---------------------------------------------------------------------------------------------
+@test("session (2.4.0): right-clicking a session bar asks first; No keeps the session, Yes resets it")
+def _():
+    """
+    local shown
+    StaticPopupDialogs = {}
+    StaticPopup_Show = function(name) shown = name end
+    MOCK.xp, MOCK.xpMax = 0, 10000
+    NS.Session.Reset()
+    MOCK.Fire("QUEST_TURNED_IN", 123, 1000, 0)
+    assert(NS.Session.Values().quests:find("1 quest", 1, true))
+    NS.Session.Paint()
+    local bar = NS.Session.bars[1]
+    assert(bar and bar._scripts.OnMouseUp, "a session bar")
+    bar._scripts.OnMouseUp(bar, "RightButton")
+    local d = StaticPopupDialogs[shown or ""]
+    assert(d and d.text == "Do you want to reset your current session stats?", "asked: " .. tostring(shown))
+    assert(d.button1 and d.button2, "Yes / No")
+    -- No (the dialog closes, OnAccept isn't called): nothing reset
+    assert(NS.Session.Values().quests:find("1 quest", 1, true), "No: kept")
+    -- Yes
+    d.OnAccept()
+    assert(not NS.Session.Values().quests:find("1 quest", 1, true), "Yes: reset")
+    -- a left click doesn't ask
+    shown = nil; bar._scripts.OnMouseUp(bar, "LeftButton"); assert(shown == nil)
+    StaticPopupDialogs, StaticPopup_Show = nil, nil
+    """
+
 @test("session: XP across one level-up is exact; several at once is marked approximate")
 def _():
     """

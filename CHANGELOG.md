@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0
+
+- We've made right-clicking a session bar ask "Do you want to reset your current session stats?" (Yes / No) before it resets, so a stray click no longer clears your session. The Reset button in the settings and `/hab session` still reset at once.
+
 ## 2.3.2
 
 - We've fixed Active Quests' zone filter counting a quest as in your zone when its marker was only on a neighbouring zone's edge of your map (Krom'Grul, in the Burning Steppes, showed in Rivergladess). A quest marker on your zone's map now counts only if it's in your zone (the marker's own map
