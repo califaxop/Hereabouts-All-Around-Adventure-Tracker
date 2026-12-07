@@ -37,6 +37,9 @@ ns.PROG_QUESTS = {
   -- Molten Core, Blackwing Lair
   [7848] = "Attunement to the Core",
   [7761] = "Blackhand's Command",
+  -- Naxxramas (3.2.1): one of three, by Argent Dawn standing (Honored, Revered, Exalted)
+  [9121] = "The Dread Citadel - Naxxramas", [9122] = "The Dread Citadel - Naxxramas",
+  [9123] = "The Dread Citadel - Naxxramas",
   -- Upper Blackrock Spire: the Seal of Ascension
   [4742] = "Seal of Ascension", [4743] = "Seal of Ascension",
   -- Scholomance, Alliance: the Skeleton Key
@@ -70,6 +73,11 @@ ns.PROGRESSION = {
   } },
   { key = "blackwinglair", name = "Blackwing Lair", kind = "raid", area = 2677, tracks = {
     { key = "blackwinglair-attunement", kind = "attunement", name = "Blackhand's Command", steps = { 7761 } },
+  } },
+  -- (3.2.1) Zul'Gurub and both Ahn'Qiraj raids need no attunement: none in Questie's Forever data
+  { key = "naxxramas", name = "Naxxramas", kind = "raid", area = 3456, tracks = {
+    { key = "naxxramas-attunement", kind = "attunement", name = "The Dread Citadel - Naxxramas",
+      steps = { { any = { 9121, 9122, 9123 } } } },
   } },
   { key = "blackrockspire", name = "Blackrock Spire", kind = "dungeon", area = 1583, tracks = {
     { key = "ubrs-seal", kind = "key", name = "Seal of Ascension", item = 12344, steps = { 4742, 4743 } },

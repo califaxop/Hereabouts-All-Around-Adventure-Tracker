@@ -304,6 +304,7 @@ numbers that count are `/hab perf` in game (checklist below).
 - Forever's own dungeons use their instance's area ID from AreaTable (client 1.60.1.71309).
 - Left out: curated tracks (ProgressionData.lua), the Scepter of the Shifting Sands chain (Brood of Nozdormu reputation), profession quests (no skill check yet).
 - A chain through several dungeons keeps its key where its last quest is done, else where Questie itself finds one of its quests, so followed tracks keep their keys. "Other quests" that became per faction (`dq-zulfarrak-other`, `dq-stratholme-other`) are moved to `-other-a` / `-other-h` once (`PR.MoveRenamed`).
+- Raids (ProgressionData.lua, by hand): Onyxia, Molten Core, Blackwing Lair and (3.2.1) Naxxramas (9121 / 9122 / 9123, one of them by Argent Dawn standing). Questie's Forever data has no attunement quest for Zul'Gurub, Ruins or Temple of Ahn'Qiraj, and no quests for Hyjal.
 - Coverage check: every quest NeedRoll lists for a dungeon is in that dungeon's tracks (or a chain listed there with "also"), except the curated, profession and Scepter ones.
 
 ## Testing

@@ -2107,6 +2107,20 @@ def _():
     """
 
 
+@test("raids (3.2.1): Naxxramas' attunement is any one of the three Dread Citadel quests", saved=PROG_WORLD, pre=PROG_SETUP)
+def _():
+    """
+    local t, inst = PR.Track("naxxramas-attunement")
+    assert(t and inst.kind == "raid" and inst.area == 3456)
+    assert(PR.Evaluate(t).status ~= "done")
+    DONE[9122] = true
+    local r = PR.Evaluate(t)
+    assert(r.status == "done", r.status)
+    NS.OpenProgression("naxxramas")
+    assert(#NS.errors == 0, NS.errors[1] and NS.errors[1].msg)
+    """
+
+
 @test("dungeon chains (3.1.0 test 3): class quests only for that class; quests on their own count in any order; chains through two dungeons listed under both", saved=PROG_WORLD, pre=PROG_SETUP)
 def _():
     """
