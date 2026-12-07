@@ -1381,39 +1381,67 @@ def _():
     """
 
 
-@test("3.2.0: under Siobi Minimap's frame look (API 5) the bar is its nameplate: 18 tall, the headings' font, the zone in its tooltip; folded, the housing ends on the row")
+@test("3.2.0 (test 2): under Siobi Minimap's frame look (API 5) no bar of ours: the sections right under the map, the gear and the fold on its top border; folded, just the map window")
 def _():
     """
     MOCK.methods.SetHeight = function(s, h) s._h = h end
     MOCK.methods.GetHeight = function(s) return s._h or 20 end
+    MOCK.methods.SetScale = function(s, v) s._scale = v end
+    MOCK.methods.EnableMouse = function(s, v) s._mouse = v end
+    MOCK.methods.SetSize = function(s, w, h) s._w, s._h = w, h end
+    MOCK.methods.GetWidth = function(s) return s._w or 250 end
     MOCK.quests = { { questID = 1, title = "Q1", level = 20 } }
     GetMinimapZoneText = function() return "Razor Hill" end
     C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
     local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
     local look = "frame"
-    SiobiMinimap = { API = 5, GetFrame = function() return sf end, SetJoinedBelow = function() end,
+    SiobiMinimap = { API = 5, GetFrame = function() return sf end, SetJoinedBelow = function(on) JOINED = on end,
       SetZoneShown = function(on) SIOBI_ZONE = on end, GetLook = function() return look end,
-      SetNameplate = function(bar, zt, reserve) PLATE = { bar = bar, zt = zt, reserve = reserve } end,
       GetBorder = function() return { kind = "unitframe", line = 3.5, inset = 3, size = 6 } end }
+    local box = NS.TrackerBox
+    box.SetPoint = function(s, pt, ...) s._at = s._at or {}; s._at[pt] = { pt, ... }; s._points = { pt, ... } end
     NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
-    local bar = NS.topBar
-    assert(NS.attached and bar._h == 18, "18 tall: " .. tostring(bar._h))
-    assert(PLATE and PLATE.bar == bar and PLATE.zt == bar.zoneText and PLATE.reserve == (13 + 6) + (16 + 8), "Siobi Minimap told: the bar, its zone, the buttons' room")
-    assert(bar.zoneText._font == HereaboutsHeaderFont, "the headings' font")
+    NS.topBar.fold._w = 13; NS.Refresh(); MOCK.RunTimers()   -- (its size, as the game gives it)
+    local F, bar = XPPlannerFrame, NS.topBar
+    assert(NS.attached and NS._plate() and JOINED == true)
+    -- the frame's top 6 under the map's bottom edge (the minimap's inset 3 over its frame's bottom);
+    -- the box's top on that edge: no band between the divider and the first section
+    local p = F._points
+    assert(p[2] == sf and p[3] == "BOTTOMLEFT" and p[5] == 3 - 6, "frame: " .. tostring(p[5]))
+    local bt = box._at.TOPLEFT
+    assert(bt[2] == NS.TrackerInner and bt[5] == 3 - (10 - 6), "box top: " .. tostring(bt[5]))
+    -- no bar row: the list starts at the frame's top; the bar itself 1 tall, no zone, no line, no clicks
+    assert(bar._h == 1 and not bar.zoneText._shown and not bar.rule._shown and bar._mouse == false, "no row")
+    -- the gear and the fold, small, on the minimap's top border's right
+    local fp = bar.fold._points
+    assert(fp[1] == "CENTER" and fp[2] == sf and fp[3] == "TOPRIGHT" and bar.fold._scale == 0.85)
+    assert(math.abs(fp[5] + 1.75) < 1e-9, "on the border's middle: " .. fp[5])
+    assert(math.abs(fp[4] + (5 + 13 / 2)) < 1e-9, "at the right, 5 in from the corner: " .. fp[4])
+    local gp = bar.gear._points
+    assert(gp[1] == "RIGHT" and gp[2] == bar.fold and gp[3] == "LEFT" and bar.gear._scale == 0.85)
+    -- no SetNameplate any more (Siobi Minimap's title names the zone)
+    assert(NS.SiobiNameplate == nil)
     local lines = {}
     GameTooltip.AddLine = function(_, t) lines[#lines + 1] = t end
-    bar._scripts.OnEnter(bar)
-    assert(lines[1] == "Razor Hill", "the full zone in the tooltip")
-    -- folded: the row, then the box's bottom 2 under it (no dark band)
-    NS.db.collapsed = true; NS.Refresh("redraw"); MOCK.RunTimers()
-    assert(XPPlannerFrame._h == 18 - 1.5, tostring(XPPlannerFrame._h))
-    -- detached: Siobi Minimap gets its own row back
-    NS.db.collapsed = false
+    bar.fold.OnHover(bar.fold, true)
+    assert(#lines == 1 and lines[1]:find("under the minimap"), tostring(lines[1]))
+    -- folded (snapped: animations off): no box, the minimap's own frame closed again
+    NS.db.animations = false
+    bar.fold._scripts.OnClick(bar.fold); MOCK.RunTimers()
+    local _, _, shut = NS._plate()
+    assert(NS.db.collapsed and shut and not box._shown and JOINED == false and F._h == 1, "just the map window")
+    assert(bar.fold._shown and bar.fold._points[2] == sf, "the fold still on the border")
+    bar.fold._scripts.OnClick(bar.fold); MOCK.RunTimers()
+    _, _, shut = NS._plate()
+    assert(not NS.db.collapsed and not shut and box._shown and JOINED == true, "open: joined again")
+    NS.db.animations = true
+    -- detached: the bar as before
     NS.db.attachMinimap = false; NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
-    assert(not NS.attached and PLATE.bar == nil and NS.topBar._h == 25, "detached: nil, and the bar as before")
+    assert(not NS.attached and not NS._plate() and NS.topBar._h == 25 and NS.topBar.fold._points[2] == NS.topBar and NS.topBar.fold._scale == 1)
     -- the header look: today's bar under it
     NS.db.attachMinimap = true; look = "header"; NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
-    assert(NS.attached and NS.topBar._h == 25 and NS.topBar.zoneText._font == HereaboutsBarFont)
+    assert(NS.attached and not NS._plate() and NS.topBar._h == 25 and NS.topBar.zoneText._font == HereaboutsBarFont)
+    assert(XPPlannerFrame._points[5] == 3 - 10)
     SiobiMinimap = nil
     """
 
@@ -1428,51 +1456,52 @@ def _():
     C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
     local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
     SiobiMinimap = { API = 5, GetFrame = function() return sf end, SetJoinedBelow = function() end,
-      SetZoneShown = function() end, GetLook = function() return "frame" end, SetNameplate = function() end,
+      SetZoneShown = function() end, GetLook = function() return "frame" end,
       GetBorder = function() return { kind = "unitframe", line = 3.5, inset = 3, size = 6 } end }
     local clip = NS.TrackerClip
     clip.SetClipsChildren = function(s, on) s._clips = on end
     NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
     local F = XPPlannerFrame
-    local openH, hs = F._h, NS.Session.InsideHeight()
+    local function H() local _, lift = NS._plate(); return F._h - lift end   -- (below 1: the box's bottom lifted)
+    local openH, hs = H(), NS.Session.InsideHeight()
     assert(hs > 0 and hs % 22 == 0 and NS.Session.bars[1]._points[2] == NS.TrackerInner, "session rows inside the frame: " .. tostring(hs))
-    local openVis, closed = openH + hs + 4, 18 - 1.5
+    local openVis, closed = openH + hs + 4, 3 - 6 - 4 - 3   -- (closed: the box only its bottom edge, on the minimap's)
     local function step(t) MOCK.now = MOCK.now + t; if F._scripts.OnUpdate then F._scripts.OnUpdate(F, t) end end
     -- fold: starts from the open list and its row, the box ending with the frame, clipped
     NS.topBar.fold._scripts.OnClick(NS.topBar.fold)
-    assert(F._h == openVis and F._scripts.OnUpdate and clip._clips, "from where it is: " .. tostring(F._h) .. " " .. openVis)
+    assert(H() == openVis and F._scripts.OnUpdate and clip._clips, "from where it is: " .. tostring(H()) .. " " .. openVis)
     assert(NS.db.collapsed == false and NS.HeaderCount() > 0, "folded only at the end")
     assert(NS.Session.bars[1]._points[2] ~= NS.TrackerInner, "the session row hangs where the open list ends")
     assert(NS.QuestItems.veiled, "quest item buttons see-through")
     step(0.05)
     local e = 1 - (1 - 0.25) ^ 3
-    assert(math.abs(F._h - (openVis + (closed - openVis) * e)) < 1e-6, "ease-out: " .. F._h)
+    assert(math.abs(H() - (openVis + (closed - openVis) * e)) < 1e-6, "ease-out: " .. H())
     step(0.16)
-    assert(F._h == closed and NS.db.collapsed == true and not F._scripts.OnUpdate and clip._clips == false, "folded: " .. tostring(F._h) .. tostring(NS.db.collapsed) .. tostring(F._scripts.OnUpdate) .. tostring(clip._clips))
+    assert(select(3, NS._plate()) and H() == 1 and NS.db.collapsed == true and not F._scripts.OnUpdate and clip._clips == false, "folded: " .. tostring(H()) .. tostring(NS.db.collapsed) .. tostring(F._scripts.OnUpdate) .. tostring(clip._clips))
     assert(NS.HeaderCount() == 0 and not NS.QuestItems.veiled, "drawn folded once: rows let go")
     for _, b in ipairs(NS.Session.bars) do assert(not b._shown) end
     -- open: laid out open at once, the frame from the folded row down
     NS.topBar.fold._scripts.OnClick(NS.topBar.fold)
-    assert(NS.db.collapsed == false and NS.HeaderCount() > 0 and F._h == closed, "open at once, from the row")
+    assert(NS.db.collapsed == false and NS.HeaderCount() > 0 and H() == closed, "open at once, from the minimap's bottom edge")
     step(0.1)
-    local mid = F._h
+    local mid = H()
     assert(mid > closed and mid < openVis)
     -- a quest update mid-way: a taller list; the height doesn't jump, it eases on toward the new end
     MOCK.quests[3] = { questID = 3, title = "Q3", level = 22 }
     NS.Refresh(); MOCK.RunTimers()
-    assert(F._h == mid, "no jump on a redraw")
+    assert(H() == mid, "no jump on a redraw")
     step(0.3)
-    assert(F._h > openH and not F._scripts.OnUpdate and NS.Session.bars[1]._points[2] == NS.TrackerInner, "open, the rows back under the list")
-    openH = F._h; openVis = openH + hs + 4
+    assert(H() > openH and not F._scripts.OnUpdate and NS.Session.bars[1]._points[2] == NS.TrackerInner, "open, the rows back under the list")
+    openH = H(); openVis = openH + hs + 4
     -- turned round mid-way: back from where it is, not from the end
     NS.topBar.fold._scripts.OnClick(NS.topBar.fold)
     step(0.08)
-    local at = F._h
+    local at = H()
     NS.topBar.fold._scripts.OnClick(NS.topBar.fold)
     step(0.0001)
-    assert(F._h > at and F._h < at + 1 and NS.db.collapsed == false, "turned round where it was (now growing): " .. F._h .. " " .. at)
+    assert(H() > at and H() < at + 1 and NS.db.collapsed == false, "turned round where it was (now growing): " .. H() .. " " .. at)
     step(0.3)
-    assert(F._h == openH and not F._scripts.OnUpdate and NS.db.collapsed == false, "open again")
+    assert(H() == openH and not F._scripts.OnUpdate and NS.db.collapsed == false, "open again")
     -- a section's +/- snaps
     NS._headers[1]._scripts.OnClick(NS._headers[1]); MOCK.RunTimers()
     assert(not F._scripts.OnUpdate)
@@ -1480,7 +1509,7 @@ def _():
     -- soft animations off: it snaps
     NS.db.animations = false
     NS.topBar.fold._scripts.OnClick(NS.topBar.fold); MOCK.RunTimers()
-    assert(NS.db.collapsed == true and not F._scripts.OnUpdate and F._h == closed)
+    assert(NS.db.collapsed == true and not F._scripts.OnUpdate and H() == 1)
     NS.topBar.fold._scripts.OnClick(NS.topBar.fold); MOCK.RunTimers()
     NS.db.animations = true
     -- the list on its own (not attached): it snaps
@@ -1489,6 +1518,90 @@ def _():
     assert(not F._scripts.OnUpdate and NS.db.collapsed == true, "on its own: folded as before")
     MOCK.RunTimers()
     assert(NS.HeaderCount() == 0)
+    SiobiMinimap = nil
+    """
+
+
+@test("3.2.0 (test 2): a section's +/- attached eases its rows shut or open (a clip, the same 0.2 s ease-out), what follows riding up with the frame's bottom; turns round, follows a redraw; elsewhere it snaps")
+def _():
+    """
+    MOCK.methods.SetHeight = function(s, h) s._h = h end
+    MOCK.methods.GetHeight = function(s) return s._h or 20 end
+    MOCK.methods.SetClipsChildren = function(s, on) s._clips = on end
+    MOCK.methods.SetParent = function(s, p) s._parent = p end
+    MOCK.methods.GetParent = function(s) return s._parent end
+    MOCK.quests = { { questID = 1, title = "Q1", level = 20 }, { questID = 2, title = "Q2", level = 21 } }
+    NS.db.showSession = true
+    C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
+    local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
+    SiobiMinimap = { API = 5, GetFrame = function() return sf end, SetJoinedBelow = function() end,
+      SetZoneShown = function() end, GetLook = function() return "frame" end,
+      GetBorder = function() return { kind = "unitframe", line = 3.5, inset = 3, size = 6 } end }
+    NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
+    local F = XPPlannerFrame
+    local openH = F._h
+    local _, clipF, rider, driver = NS._sec()
+    local function step(t) MOCK.now = MOCK.now + t; if driver._scripts.OnUpdate then driver._scripts.OnUpdate(driver, t) end end
+    local h1 = NS._headers[1]
+    assert(h1.text._text:find("Active Quests"))
+    -- fold it: laid out open, the clip its rows' height, nothing moved yet
+    h1._scripts.OnClick(h1)
+    local s = NS._sec()
+    assert(s and s.key == "quests" and s.closing and s.open > 0 and clipF._clips, "moving")
+    local open = s.open
+    assert(F._h == openH and clipF._h == open and clipF._shown, "from where it is")
+    assert(NS.db.collapsedSections.quests == false and NS._headers[1].toggle._text == "+", "laid out open, its sign where it's going")
+    assert(NS.QuestItems.veiled, "item buttons hidden while it moves")
+    assert(driver._scripts.OnUpdate and not F._scripts.OnUpdate, "its own driver, not the whole list's")
+    step(0.05)
+    local e = 1 - (1 - 0.25) ^ 3
+    local cur = open * (1 - e)
+    assert(math.abs(clipF._h - cur) < 1e-6, "the clip eases: " .. clipF._h)
+    assert(math.abs(rider._points[5] - (open - cur)) < 1e-6, "what follows rides up with it")
+    assert(math.abs(F._h - (openH - (open - cur))) < 1e-6, "the frame's bottom follows: " .. F._h)
+    -- turned round mid-way: from where it is
+    h1 = NS._headers[1]; h1._scripts.OnClick(h1)
+    local at = clipF._h
+    assert(not NS._sec().closing and NS._headers[1].toggle._text == "-")
+    step(0.0001)
+    assert(clipF._h > at and clipF._h < at + 1, "turned round where it was")
+    step(0.3)
+    assert(NS._sec() == nil and F._h == openH and NS.db.collapsedSections.quests == false and not NS.QuestItems.veiled, "open again")
+    assert(not driver._scripts.OnUpdate)
+    -- shut all the way: the rows gone, the frame shorter by them
+    NS._headers[1]._scripts.OnClick(NS._headers[1]); step(0.3)
+    assert(NS._sec() == nil and NS.db.collapsedSections.quests == true and math.abs(F._h - (openH - open)) < 1e-6, "shut: " .. F._h)
+    local shutH = F._h
+    -- open: from shut; a quest update mid-way changes where it's going, never a jump
+    NS._headers[1]._scripts.OnClick(NS._headers[1])
+    assert(F._h == shutH and NS._sec().cur == 0)
+    step(0.1)
+    local mid = F._h
+    MOCK.quests[3] = { questID = 3, title = "Q3", level = 22 }
+    NS.Refresh(); MOCK.RunTimers()
+    assert(math.abs(F._h - mid) < 1e-6, "no jump on a redraw: " .. F._h .. " " .. mid)
+    assert(NS._sec().open > open and NS._sec().to == NS._sec().open, "toward the new height")
+    step(0.3)
+    assert(NS._sec() == nil and F._h > openH, "open, taller")
+    openH = F._h
+    -- another section's click mid-way finishes this one first; the whole list's fold too
+    NS._headers[1]._scripts.OnClick(NS._headers[1]); step(0.05)
+    NS.topBar.fold._scripts.OnClick(NS.topBar.fold)
+    assert(NS._sec() == nil and NS.db.collapsedSections.quests == true and F._scripts.OnUpdate, "finished, then the list folds")
+    MOCK.now = MOCK.now + 1; F._scripts.OnUpdate(F, 1)
+    NS.topBar.fold._scripts.OnClick(NS.topBar.fold); MOCK.now = MOCK.now + 1; F._scripts.OnUpdate(F, 1)
+    NS.db.collapsedSections.quests = false; NS.Refresh(); MOCK.RunTimers()
+    -- animations off, or on its own: it snaps
+    NS.db.animations = false
+    NS._headers[1]._scripts.OnClick(NS._headers[1]); MOCK.RunTimers()
+    assert(NS._sec() == nil and NS.db.collapsedSections.quests == true)
+    NS._headers[1]._scripts.OnClick(NS._headers[1]); MOCK.RunTimers()
+    NS.db.animations = true
+    NS.db.attachMinimap = false; NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
+    NS._headers[1]._scripts.OnClick(NS._headers[1])
+    assert(NS._sec() == nil and not driver._scripts.OnUpdate, "on its own: as before")
+    MOCK.RunTimers()
+    assert(NS.db.collapsedSections.quests == true)
     SiobiMinimap = nil
     """
 

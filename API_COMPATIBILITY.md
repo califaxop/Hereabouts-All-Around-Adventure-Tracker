@@ -46,6 +46,7 @@ specific behaviour was observed.
 | `debugprofilestop()` (ms, precise) | `/hab perf` timings (2.0.0); falls back to `GetTime` | Documentation; timings seen in game (2.0.0 check 2), which clock gave them not checked |
 | `UnitClass("player")` | `/hab report`: your class | Verified in WoW Forever (Training uses it) |
 | `C_Reputation.GetFactionDataByID` (older `GetFactionInfoByID`) | training: city reputation | In use |
+| `Frame:SetClipsChildren(on)`, `Region:SetParent(frame)` (font strings and textures) | 3.2.0: the attached list's fold clips at the box's edge; (test 2) a section's +/- moves its rows into a clipping frame while it eases, and back | `SetClipsChildren`: called only when the frame has it (else it snaps). Offline tests only; in-game check pending (3.2.0 test builds) |
 | `C_SkillInfo.GetSkillLineInfoByID(skillLine)` → { name, rank, maxRank, modifier } | professions and weapon skills (`/hab progress`, 1.11.0) | Verified in WoW Forever for weapon skill lines (Equip This!: "Two-Handed Maces 209/210"); profession lines: Verified in WoW Forever for 171 Alchemy, 185 Cooking, 129 First Aid, 182 Herbalism (1.11.0 `/hab progress`); 164 Blacksmithing, 333 Enchanting, 202 Engineering, 165 Leatherworking, 186 Mining, 393 Skinning, 197 Tailoring, 356 Fishing: same API, not yet seen (a line the game doesn't answer for isn't shown) |
 
 ## Secure frames
@@ -107,7 +108,7 @@ Quests Nearby is off. `/hab questie` shows what's bound.
 | FlareUI: `FlareUI.ObjectiveTracker:SetNever`, its profile's `objectivetracker.enabled`, its media | hide its tracker when replacing; its look | Verified in WoW Forever |
 | EllesmereUI: `_EQT_SetSuppressed`, `EllesmereUIQuestTracker.Cfg("enabled")`, its skin API | hide its tracker when replacing; its look | Verified in WoW Forever; since 1.9.0 an unreadable setting is "can't tell", never "on" |
 | Siobi Minimap: `SiobiMinimap.SetZoneShown(on)` (its API 4; called only when it is a function) | 3.0.0: the top bar names the zone, so the minimap's header drops its own (and gets it back when the bar is off) | Verified in WoW Forever (Siobi Minimap 1.1.0 test builds) |
-| Siobi Minimap: `SiobiMinimap.GetLook()`, `SiobiMinimap.SetNameplate(bar, zoneText, rightReserve)` (its API 5; each called only when it is a function) | 3.2.0: in its "frame" look the top bar is the minimap's nameplate (18 tall); Siobi Minimap puts the coordinates on it and fits the zone; nil when the bar goes | Offline tests only; in-game check pending (Siobi Minimap 1.2.0 test builds) |
+| Siobi Minimap: `SiobiMinimap.GetLook()` (its API 5; called only when it is a function) | 3.2.0: in its "frame" look (a map window) no bar row of ours: the list's box starts at the map's bottom edge, the gear and the fold sit on the minimap frame's top border, and folded, the box goes and `SetJoinedBelow(false)` closes the minimap's frame | Offline tests only; in-game check pending (Siobi Minimap 1.2.0 test builds) |
 | TomTom: `TomTom:AddWaypoint(map, x, y, opts)` → uid, `TomTom:RemoveWaypoint(uid)` | Show on Map's arrow, one at a time (1.9.0) | Verified in WoW Forever (1.9.0: one arrow after Show on Map on two quests) |
 
 ## Testing an API in game
