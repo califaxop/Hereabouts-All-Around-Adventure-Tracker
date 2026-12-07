@@ -39,6 +39,7 @@ function PR.Saved()
   local p = db.progression
   p.enabled = type(p.enabled) == "table" and p.enabled or {}
   p.open = type(p.open) == "table" and p.open or {}
+  if not p.moved321 and ns.PROGRESSION then p.moved321 = true; PR.MoveRenamed(p.enabled) end
   return p
 end
 function PR.Char()
@@ -47,6 +48,7 @@ function PR.Char()
   HereaboutsCharDB.progression = c
   c.manual = type(c.manual) == "table" and c.manual or {}
   c.marks = type(c.marks) == "table" and c.marks or {}
+  if not c.moved321 and ns.PROGRESSION then c.moved321 = true; PR.MoveRenamed(c.manual) end
   return c
 end
 
@@ -85,6 +87,21 @@ function PR.Track(key)
   end
   local e = byKey[key]
   return e and e.track, e and e.instance
+end
+
+-- (3.2.1) a dungeon's "Other quests" split by faction where they differ (dq-<dungeon>-other ->
+-- -other-a / -other-h): what was ticked or set by hand moves to the faction tracks
+function PR.MoveRenamed(map)
+  local moves = {}
+  for key, v in pairs(map) do
+    if type(key) == "string" and key:match("^dq%-.+%-other$") and not PR.Track(key) then moves[key] = v end
+  end
+  for key, v in pairs(moves) do
+    map[key] = nil
+    for _, side in ipairs({ "-a", "-h" }) do
+      if PR.Track(key .. side) and map[key .. side] == nil then map[key .. side] = v end
+    end
+  end
 end
 
 function PR.IsEnabled(key) return PR.Saved().enabled[key] == true end

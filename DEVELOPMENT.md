@@ -297,12 +297,14 @@ numbers that count are `/hab perf` in game (checklist below).
 
 `DungeonChainsData.lua` is generated, never edited by hand:
 
-    lua5.1 tools/gen_dungeon_chains.lua <Questie Forever DB folder> [<NeedRoll>/Data/Quests.lua] > DungeonChainsData.lua
+    lua5.1 tools/gen_dungeon_chains.lua <Questie Forever DB folder> <NeedRoll>/Data > DungeonChainsData.lua
 
 - Five dungeons have two area IDs (entrance and inside); Questie files their quests under the inside one.
-- NeedRoll's dungeon quest lists (optional second argument) add quests Questie doesn't tie to the dungeon; only their IDs are read, everything else comes from Questie. Quests Questie's raw DB doesn't have (Forever's own dungeons, newer Forever quests) aren't covered yet.
-- Left out: curated tracks (ProgressionData.lua), tier 0.5, the Scepter of the Shifting Sands chain (Brood of Nozdormu reputation), profession quests.
-- A chain through several dungeons keeps its key where its last quest is done, else where Questie itself finds one of its quests, so followed tracks keep their keys.
+- NeedRoll's `Data/Quests.lua` (quests per dungeon) and `Data/Chains.lua` (chains, step info) are read at generation time; nothing of NeedRoll's ships. Questie comes first; a quest Questie's raw DB lacks (WoW: Forever's own) is made from NeedRoll's name, level, side, classes and the step before it in its chain. NeedRoll's raid attunement data isn't used: its source is CMaNGOS and Wowhead.
+- Forever's own dungeons use their instance's area ID from AreaTable (client 1.60.1.71309).
+- Left out: curated tracks (ProgressionData.lua), the Scepter of the Shifting Sands chain (Brood of Nozdormu reputation), profession quests (no skill check yet).
+- A chain through several dungeons keeps its key where its last quest is done, else where Questie itself finds one of its quests, so followed tracks keep their keys. "Other quests" that became per faction (`dq-zulfarrak-other`, `dq-stratholme-other`) are moved to `-other-a` / `-other-h` once (`PR.MoveRenamed`).
+- Coverage check: every quest NeedRoll lists for a dungeon is in that dungeon's tracks (or a chain listed there with "also"), except the curated, profession and Scepter ones.
 
 ## Testing
 

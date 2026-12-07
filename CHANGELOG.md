@@ -3,6 +3,7 @@
 ## 3.2.1
 
 - We've fixed Progression missing dungeon quests filed under a dungeon's inside, among them Sunken Temple's Into the Depths (The Stone Circle), The Temple of Atal'Hakkar and In Eranikus' Own Words, and more chains for Gnomeregan, Razorfen Kraul, Uldaman and Zul'Farrak. Quests started by an item that drops inside (The Unsent Letter, Baron Aquanis) and a few more are now listed too.
+- We've added WoW: Forever's own dungeons to Progression, from the Hall of Thanes to the Shaper's Terrace, with their quest chains and other quests, and the tier 0.5 armor quests (Saving the Best for Last). Where a dungeon's other quests now differ by faction, what you followed or set by hand there carries over.
 
 ## 3.2.0
 

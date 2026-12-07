@@ -2080,6 +2080,33 @@ def _():
     """
 
 
+@test("dungeon chains (3.2.1): WoW: Forever's own dungeons from NeedRoll's lists; a ticked \"Other quests\" split by faction stays ticked", saved=PROG_WORLD + """
+HereaboutsDB = { progression = { enabled = { ["dq-zulfarrak-other"] = true, ["dq-stratholme-other"] = false } } }
+HereaboutsCharDB = { progression = { manual = { ["dq-zulfarrak-other"] = true } } }
+""", pre=PROG_SETUP)
+def _():
+    """
+    local keys = {}
+    for _, inst in ipairs(NS.PROGRESSION) do keys[inst.key] = inst end
+    for _, k in ipairs({ "hallofthanes", "ruinsoflordaeron", "excavationsite", "cityofdalaran", "drownedcity",
+        "kroldokstronghold", "alcazprison", "blackmawhold", "shapersterrace" }) do
+      assert(keys[k] and #keys[k].tracks > 0, k)
+    end
+    -- Alcaz Prison's Kor'kron chain, from NeedRoll (Questie's DB doesn't have it)
+    local found
+    for _, t in ipairs(keys.alcazprison.tracks) do
+      for _, s in ipairs(t.steps) do if s == 95283 or s == 95483 then found = t end end
+    end
+    assert(found and found.faction == "Horde", "The Missing Kor'kron")
+    assert(NS.PROG_QUESTS[95483] == "Thrall Needs to Know")
+    -- the old shared keys moved to the faction tracks
+    assert(PR.IsEnabled("dq-zulfarrak-other-a") and PR.IsEnabled("dq-zulfarrak-other-h"))
+    assert(PR.Saved().enabled["dq-zulfarrak-other"] == nil)
+    assert(PR.Saved().enabled["dq-stratholme-other-h"] == false)
+    assert(PR.IsManual("dq-zulfarrak-other-a") and PR.IsManual("dq-zulfarrak-other-h"))
+    """
+
+
 @test("dungeon chains (3.1.0 test 3): class quests only for that class; quests on their own count in any order; chains through two dungeons listed under both", saved=PROG_WORLD, pre=PROG_SETUP)
 def _():
     """

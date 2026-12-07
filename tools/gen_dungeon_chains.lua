@@ -6,18 +6,19 @@
 -- A quest belongs to a dungeon when Questie files it under the dungeon (zoneOrSort), or one of its
 -- objectives (a mob, an object, or an item only dropped there) is found only inside. Its lead-in
 -- quests (prerequisites) and follow-ups come with it, wherever they are. (3.2.1) So does a quest
--- NeedRoll lists for the dungeon, when given its Data/Quests.lua as a second argument:
---   lua5.1 tools/gen_dungeon_chains.lua <Questie folder> <NeedRoll>/Data/Quests.lua > DungeonChainsData.lua
--- (only its quest IDs per dungeon are read; everything else still comes from Questie).
--- Left out: quests ProgressionData.lua already has (attunements, keys); the tier 0.5 armor quests
--- and the Scourge Invasion's (TIER05 below).
+-- NeedRoll lists for the dungeon, when given its Data folder as a second argument:
+--   lua5.1 tools/gen_dungeon_chains.lua <Questie folder> <NeedRoll>/Data > DungeonChainsData.lua
+-- Questie's data comes first; a quest Questie's DB doesn't have (WoW: Forever's own) is made from
+-- NeedRoll's: its name, level, side, classes, and the step before it in NeedRoll's chain.
+-- Left out: quests ProgressionData.lua already has (attunements, keys), the Scepter of the Shifting
+-- Sands chain, and profession quests. (3.2.1: the tier 0.5 armor quests are in now.)
 -- Each faction's quests are worked out separately; a track both factions share has no faction.
 -- A chain's steps: the quests leading to its last quest (the one with the longest lead-in), in
 -- order; several at one point are "all of these", or "one of these" when Questie says one is
 -- enough. Quests branching off the way to the end are optional. Quests on their own go into one
 -- "Other quests" track per dungeon, each optional.
 local dir = arg[1] or "."
-local needroll = arg[2] -- optional: NeedRoll's Data/Quests.lua (see HINTS below)
+local needroll = arg[2] -- optional: NeedRoll's Data folder (see HINTS below)
 
 local function load(file, dataKey, keysKey)
   local src = assert(io.open(dir .. "/" .. file)):read("*a")
@@ -41,26 +42,25 @@ local CURATED = ns.PROG_QUESTS
 -- under another area (the instance's) than the one kept for its entrance, both: { entrance's, Questie's }
 -- (Sunken Temple: 1477 outside, 1417 inside; Gnomeregan 721 / 133; Razorfen Kraul 491 / 1717;
 -- Uldaman 1337 / 1517; Zul'Farrak 1176 / 978). Before, their quests filed inside were missed.
+-- WoW: Forever's own dungeons (3.2.1): their instance's area (AreaTable, client 1.60.1.71309); their
+-- quests come from NeedRoll's lists, so they're left out without it.
 local DUNGEONS = {
-  { 2437, "ragefirechasm", "Ragefire Chasm" }, { 718, "wailingcaverns", "Wailing Caverns" },
-  { 1581, "deadmines", "The Deadmines" }, { 209, "shadowfangkeep", "Shadowfang Keep" },
+  { 2437, "ragefirechasm", "Ragefire Chasm" }, { 16919, "hallofthanes", "Hall of Thanes" },
+  { 718, "wailingcaverns", "Wailing Caverns" }, { 1581, "deadmines", "The Deadmines" },
+  { 16611, "ruinsoflordaeron", "Ruins of Lordaeron" }, { 209, "shadowfangkeep", "Shadowfang Keep" },
   { 719, "blackfathomdeeps", "Blackfathom Deeps" }, { 717, "stockade", "The Stockade" },
+  { 16732, "excavationsite", "Excavation Site: Wetlands" },
   { { 721, 133 }, "gnomeregan", "Gnomeregan" }, { { 491, 1717 }, "razorfenkraul", "Razorfen Kraul" },
-  { 796, "scarletmonastery", "Scarlet Monastery" }, { 722, "razorfendowns", "Razorfen Downs" },
+  { 16560, "cityofdalaran", "City of Dalaran" }, { 796, "scarletmonastery", "Scarlet Monastery" },
+  { 16550, "drownedcity", "The Drowned City" }, { 722, "razorfendowns", "Razorfen Downs" },
+  { 16842, "kroldokstronghold", "Krol'dok Stronghold" },
   { { 1337, 1517 }, "uldaman", "Uldaman" }, { { 1176, 978 }, "zulfarrak", "Zul'Farrak" }, { 2100, "maraudon", "Maraudon" },
+  { 16620, "alcazprison", "Alcaz Prison" },
   { { 1477, 1417 }, "sunkentemple", "Sunken Temple" }, { 1584, "blackrockdepths", "Blackrock Depths" },
+  { 16554, "blackmawhold", "Blackmaw Hold" },
   { 1583, "blackrockspire", "Blackrock Spire" }, { 2557, "diremaul", "Dire Maul" },
   { 2057, "scholomance", "Scholomance" }, { 2017, "stratholme", "Stratholme" },
-}
-local TIER05 = {
-  ["Anthion's Parting Words"] = true, ["Just Compensation"] = true, ["An Earnest Proposition"] = true,
-  ["Saving the Best for Last"] = true, ["Mea Culpa, Lord Valthalak"] = true, ["Three Kings of Flame"] = true,
-  ["The Left Piece of Lord Valthalak's Amulet"] = true, ["The Right Piece of Lord Valthalak's Amulet"] = true,
-  ["Dead Man's Plea"] = true, ["Anthion's Old Friend"] = true, ["Falrin's Vendetta"] = true,
-  ["The Instigator's Enchantment"] = true, ["A Light in Dark Places"] = true, ["Bodley's Unfortunate Fate"] = true,
-  ["Components of Importance"] = true, ["Never Ask Me About My Business"] = true, ["Kinelory Strikes"] = true,
-  ["The Prophecy of Tyr's Fall"] = true, ["Seeking Spiritual Aid"] = true, ["Restoring Fiery Flux"] = true,
-  ["Ogre Head On A Stick = Party"] = true, ["Lord Valthalak's Amulet"] = true, ["Rise, Lord Valthalak!"] = true,
+  { 16667, "shapersterrace", "The Shaper's Terrace" },
 }
 local ALLIANCE, HORDE = 77, 178 -- race bits (Questie adds 2^32 / 2^33 as a marker)
 
@@ -73,10 +73,10 @@ local function scepter(r)
   end
   return false
 end
--- left out: the curated quests, tier 0.5, the Scepter chain, and profession quests (they need a skill: not checked yet)
+-- left out: the curated quests, the Scepter chain, and profession quests (they need a skill: not checked yet)
 local function skip(id)
   local r = Q[id]
-  return not r or CURATED[id] or TIER05[r[QK.name]] or scepter(r) or r[QK.requiredSkill] ~= nil or false
+  return not r or CURATED[id] or scepter(r) or r[QK.requiredSkill] ~= nil or false
 end
 -- (3.2.1) a dungeon's zone: one area ID, or several (the area the game names it by, and the one
 -- Questie files its quests and spawns under, where they differ)
@@ -101,8 +101,8 @@ local function itemIn(id, z)
   return any and all
 end
 local function first(c) return type(c) == "table" and c[1] or c end
--- (3.2.1) NeedRoll's dungeon quest lists: its dungeon -> ours; its own (Forever's new dungeons)
--- aren't read, as Questie has no data for their quests yet
+-- (3.2.1) NeedRoll's dungeon quests and chains (its Data folder, the optional second argument).
+-- Its dungeon -> ours:
 local NR_KEYS = {
   RAGEFIRE = "ragefirechasm", WAILING_CAVERNS = "wailingcaverns", DEADMINES = "deadmines",
   SHADOWFANG = "shadowfangkeep", BLACKFATHOM = "blackfathomdeeps", STOCKADE = "stockade",
@@ -112,18 +112,100 @@ local NR_KEYS = {
   SUNKEN_TEMPLE = "sunkentemple", BRD = "blackrockdepths", LBRS = "blackrockspire", UBRS = "blackrockspire",
   DM_EAST = "diremaul", DM_WEST = "diremaul", DM_NORTH = "diremaul", SCHOLOMANCE = "scholomance",
   STRAT_LIVE = "stratholme", STRAT_UNDEAD = "stratholme",
+  -- WoW: Forever's own
+  HALL_OF_THANES = "hallofthanes", RUINS_OF_LORDAERON = "ruinsoflordaeron",
+  EXCAVATION_SITE_WETLANDS = "excavationsite", CITY_OF_DALARAN = "cityofdalaran",
+  THE_DROWNED_CITY = "drownedcity", KROLDOK_STRONGHOLD = "kroldokstronghold", ALCAZ_PRISON = "alcazprison",
+  BLACKMAW_HOLD = "blackmawhold", SHAPERS_TERRACE = "shapersterrace",
 }
-local HINTS = {} -- our dungeon key -> { [quest ID] = true }
+local HINTS = {} -- our dungeon key -> { [quest ID] = true }: the quests NeedRoll lists for it
+local MADE = {} -- quests Questie's DB doesn't have, made from NeedRoll's (name, level, side, classes, chain)
 if needroll then
-  local src = assert(io.open(needroll)):read("*a")
-  for nrKey, body in src:gmatch('RegisterQuests%("([%w_]+)", {(.-)\n}%)') do
-    local ours = NR_KEYS[nrKey]
-    if ours then
-      HINTS[ours] = HINTS[ours] or {}
-      for id in body:gmatch("{ id = (%d+),") do HINTS[ours][tonumber(id)] = true end
+  -- its files call ns.Data:Register...(...): keep what they register
+  local got = {}
+  local Data = setmetatable({}, { __index = function(_, method)
+    return function(_, a, b) got[method] = got[method] or {}; table.insert(got[method], { a, b }) end
+  end })
+  local nrNs = setmetatable({ Data = Data }, { __index = function(t, k)
+    local v = setmetatable({}, { __index = function(_, s) return s end }); rawset(t, k, v); return v
+  end })
+  for _, file in ipairs({ "Quests.lua", "Chains.lua" }) do assert(loadfile(needroll .. "/" .. file))("NeedRoll", nrNs) end
+  local info = {} -- quest ID -> NeedRoll's entry (a chain step's, else a dungeon list's)
+  for _, call in ipairs(got.RegisterQuests or {}) do
+    local ours = NR_KEYS[call[1]]
+    for _, q in ipairs(call[2]) do
+      info[q.id] = info[q.id] or q
+      if ours then HINTS[ours] = HINTS[ours] or {}; HINTS[ours][q.id] = true end
     end
   end
   assert(next(HINTS), "no dungeon quest lists found in " .. needroll)
+  for id, q in pairs(got.RegisterChainSteps and got.RegisterChainSteps[1][1] or {}) do info[id] = q end
+  local CLASS_BITS = { WARRIOR = 1, PALADIN = 2, HUNTER = 4, ROGUE = 8, PRIEST = 16, SHAMAN = 64, MAGE = 128,
+    WARLOCK = 256, DRUID = 1024 }
+  local function make(id, side)
+    if Q[id] then return end
+    local q = info[id]
+    if not q then return end
+    local cls = 0
+    -- a chain step's are tokens ({ "DRUID" }); a dungeon list's a label ("Warrior / Paladin")
+    local list = q.classes or {}
+    if type(list) == "string" then
+      local t = {}
+      for c in list:gmatch("[^/]+") do t[#t + 1] = c:gsub("^%s+", ""):gsub("%s+$", ""):upper() end
+      list = t
+    end
+    for _, c in ipairs(list) do cls = cls + assert(CLASS_BITS[c], c) end
+    side = q.side or side
+    Q[id] = { [QK.name] = q.name, [QK.questLevel] = q.level, [QK.requiredLevel] = q.minLevel,
+      [QK.requiredRaces] = side == "Alliance" and ALLIANCE or side == "Horde" and HORDE or 0,
+      [QK.requiredClasses] = cls > 0 and cls or nil }
+    MADE[id] = true
+  end
+  for id in pairs(info) do make(id) end
+  -- a made quest's lead-ins: the step before it in NeedRoll's chain (skippable lead-ins left out)
+  local function add(id, field, list)
+    if not MADE[id] or #list == 0 then return end
+    local r = Q[id]
+    r[field] = r[field] or {}
+    for _, p in ipairs(list) do
+      local dup = false
+      for _, x in ipairs(r[field]) do if x == p then dup = true end end
+      if not dup then table.insert(r[field], p) end
+    end
+  end
+  -- a step's quests: where it's entered and where it ends ({ a, b } inside "all" is a run: a, then b)
+  local function ends(step)
+    if type(step) == "number" then return { step }, { step }, false end
+    if step.all then
+      local ins, outs = {}, {}
+      for _, m in ipairs(step.all) do
+        if type(m) == "table" then
+          for i = 2, #m do add(m[i], QK.preQuestSingle, { m[i - 1] }) end
+          ins[#ins + 1], outs[#outs + 1] = m[1], m[#m]
+        else ins[#ins + 1], outs[#outs + 1] = m, m end
+      end
+      return ins, outs, true
+    end
+    return step, step, false -- one of these
+  end
+  for _, chain in ipairs(got.RegisterChains and got.RegisterChains[1][1] or {}) do
+    local skippable = {}
+    for _, l in ipairs({ chain.optional or {}, chain.breadcrumbs or {} }) do for _, id in ipairs(l) do skippable[id] = true end end
+    for _, step in ipairs(chain) do
+      local ins, outs = ends(step)
+      for _, id in ipairs(ins) do make(id, chain.side) end
+      for _, id in ipairs(outs) do make(id, chain.side) end
+    end
+    local prevOuts, prevAll
+    for _, step in ipairs(chain) do
+      local ins, outs, all = ends(step)
+      local lead = type(step) == "number" and skippable[step]
+      if prevOuts then
+        for _, id in ipairs(ins) do add(id, prevAll and QK.preQuestGroup or QK.preQuestSingle, prevOuts) end
+      end
+      if not lead then prevOuts, prevAll = outs, all end
+    end
+  end
 end
 local function inDungeon(id, z, key)
   local r = Q[id]

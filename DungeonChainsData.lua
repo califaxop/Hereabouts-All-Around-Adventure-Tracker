@@ -6,140 +6,225 @@ local _, ns = ...
 local Q = ns.PROG_QUESTS
 Q[17] = "Uldaman Reagent Run"; Q[65] = "The Defias Brotherhood"; Q[132] = "The Defias Brotherhood"; Q[135] = "The Defias Brotherhood"
 Q[141] = "The Defias Brotherhood"; Q[142] = "The Defias Brotherhood"; Q[155] = "The Defias Brotherhood"; Q[166] = "The Defias Brotherhood"
-Q[167] = "Oh Brother. . ."; Q[168] = "Collecting Memories"; Q[214] = "Red Silk Bandanas"; Q[261] = "Down the Scarlet Path"
-Q[303] = "The Dark Iron War"; Q[350] = "Look to an Old Friend"; Q[373] = "The Unsent Letter"; Q[377] = "Crime and Punishment"
-Q[378] = "The Fury Runs Deep"; Q[386] = "What Comes Around..."; Q[387] = "Quell The Uprising"; Q[388] = "The Color of Blood"
-Q[389] = "Bazil Thredd"; Q[391] = "The Stockade Riots"; Q[392] = "The Curious Visitor"; Q[393] = "Shadow of the Past"
-Q[394] = "The Head of the Beast"; Q[395] = "Brotherhood's End"; Q[396] = "An Audience with the King"; Q[434] = "The Attack!"
-Q[619] = "Enticing Negolash"; Q[704] = "Agmond's Fate"; Q[707] = "Ironband Wants You!"; Q[709] = "Solution to Doom"
-Q[720] = "A Sign of Hope"; Q[721] = "A Sign of Hope"; Q[722] = "Amulet of Secrets"; Q[723] = "Prospect of Faith"
-Q[724] = "Prospect of Faith"; Q[725] = "Passing Word of a Threat"; Q[726] = "Passing Word of a Threat"; Q[727] = "To Ironforge for Yagyin's Digest"
-Q[728] = "To the Undercity for Yagyin's Digest"; Q[735] = "The Star, the Hand and the Heart"; Q[736] = "The Star, the Hand and the Heart"; Q[737] = "Forbidden Knowledge"
-Q[738] = "Find Agmond"; Q[739] = "Murdaloc"; Q[762] = "An Ambassador of Evil"; Q[865] = "Raptor Horns"
-Q[870] = "The Forgotten Pools"; Q[877] = "The Stagnant Oasis"; Q[880] = "Altered Beings"; Q[914] = "Leaders of the Fang"
-Q[959] = "Trouble at the Docks"; Q[962] = "Serpentbloom"; Q[971] = "Knowledge in the Deeps"; Q[1013] = "The Book of Ur"
-Q[1014] = "Arugal Must Die"; Q[1048] = "Into The Scarlet Monastery"; Q[1049] = "Compendium of the Fallen"; Q[1050] = "Mythology of the Titans"
-Q[1051] = "Vorrel's Revenge"; Q[1052] = "Down the Scarlet Path"; Q[1053] = "In the Name of the Light"; Q[1098] = "Deathstalkers in Shadowfang"
-Q[1100] = "Lonebrow's Journal"; Q[1101] = "The Crone of the Kraul"; Q[1102] = "A Vengeful Fate"; Q[1106] = "Martek the Exiled"
-Q[1108] = "Indurium"; Q[1109] = "Going, Going, Guano!"; Q[1113] = "Hearts of Zeal"; Q[1137] = "News for Fizzle"
-Q[1139] = "The Lost Tablets of Will"; Q[1142] = "Mortality Wanes"; Q[1144] = "Willix the Importer"; Q[1149] = "Test of Faith"
-Q[1150] = "Test of Endurance"; Q[1151] = "Test of Strength"; Q[1152] = "Test of Lore"; Q[1154] = "Test of Lore"
-Q[1159] = "Test of Lore"; Q[1160] = "Test of Lore"; Q[1190] = "Keeping Pace"; Q[1192] = "Indurium Ore"
-Q[1193] = "A Broken Trap"; Q[1194] = "Rizzle's Schematics"; Q[1198] = "In Search of Thaelrid"; Q[1199] = "Twilight Falls"
-Q[1200] = "Blackfathom Villainy"; Q[1221] = "Blueleaf Tubers"; Q[1275] = "Researching the Corruption"; Q[1318] = "Unfinished Gordok Business"
-Q[1360] = "Reclaimed Treasures"; Q[1394] = "Final Passage"; Q[1424] = "Pool of Tears"; Q[1429] = "The Atal'ai Exile"
-Q[1442] = "Seeking the Kor Gem"; Q[1444] = "Return to Fel'Zerul"; Q[1445] = "The Temple of Atal'Hakkar"; Q[1446] = "Jammal'an the Prophet"
-Q[1448] = "In Search of The Temple"; Q[1449] = "To The Hinterlands"; Q[1450] = "Gryphon Master Talonaxe"; Q[1451] = "Rhapsody Shindigger"
-Q[1452] = "Rhapsody's Kalimdor Kocktail"; Q[1469] = "Rhapsody's Tale"; Q[1475] = "Into The Temple of Atal'Hakkar"; Q[1486] = "Deviate Hides"
-Q[1487] = "Deviate Eradication"; Q[1489] = "Hamuul Runetotem"; Q[1490] = "Nara Wildmane"; Q[1491] = "Smart Drinks"
-Q[1649] = "The Tome of Valor"; Q[1650] = "The Tome of Valor"; Q[1651] = "The Tome of Valor"; Q[1652] = "The Tome of Valor"
-Q[1653] = "The Test of Righteousness"; Q[1654] = "The Test of Righteousness"; Q[1698] = "Yorus Barleybrew"; Q[1699] = "The Rethban Gauntlet"
-Q[1700] = "Grimand Elmore"; Q[1701] = "Fire Hardened Mail"; Q[1702] = "The Shieldsmith"; Q[1703] = "Mathiel"
-Q[1704] = "Klockmort Spannerspan"; Q[1705] = "Burning Blood"; Q[1706] = "Grimand's Armor"; Q[1708] = "Iron Coral"
-Q[1709] = "Klockmort's Creation"; Q[1710] = "Sunscorched Shells"; Q[1711] = "Mathiel's Armor"; Q[1740] = "The Orb of Soran'ruk"
-Q[1782] = "Furen's Armor"; Q[1806] = "The Test of Righteousness"; Q[1823] = "Speak with Ruga"; Q[1824] = "Trial at the Field of Giants"
-Q[1825] = "Speak with Thun'grim"; Q[1838] = "Brutal Armor"; Q[1839] = "Ula'elek and the Brutal Gauntlets"; Q[1840] = "Orm Stonehoof and the Brutal Helm"
-Q[1841] = "Velora Nitely and the Brutal Legguards"; Q[1842] = "Satyr Hooves"; Q[1843] = "Brutal Gauntlets"; Q[1844] = "Chimaeric Horn"
-Q[1845] = "Brutal Helm"; Q[1846] = "Dragonmaw Shinbones"; Q[1847] = "Brutal Legguards"; Q[1848] = "Brutal Hauberk"
-Q[1947] = "Journey to the Marsh"; Q[1949] = "Hidden Secrets"; Q[1950] = "Get the Scoop"; Q[1951] = "Rituals of Power"
-Q[1952] = "Mage's Wand"; Q[1953] = "Return to the Marsh"; Q[1954] = "The Infernal Orb"; Q[1955] = "The Exorcism"
-Q[1956] = "Power in Uldaman"; Q[1957] = "Mana Surges"; Q[1958] = "Celestial Power"; Q[2040] = "Underground Assault"
-Q[2198] = "The Shattered Necklace"; Q[2199] = "Lore for a Price"; Q[2200] = "Back to Uldaman"; Q[2201] = "Find the Gems"
-Q[2202] = "Uldaman Reagent Run"; Q[2204] = "Restoring the Necklace"; Q[2240] = "The Hidden Chamber"; Q[2258] = "Badlands Reagent Run"
-Q[2278] = "The Platinum Discs"; Q[2279] = "The Platinum Discs"; Q[2280] = "The Platinum Discs"; Q[2283] = "Necklace Recovery"
-Q[2284] = "Necklace Recovery, Take 2"; Q[2318] = "Translating the Journal"; Q[2338] = "Translating the Journal"; Q[2339] = "Find the Gems and Power Source"
-Q[2340] = "Deliver the Gems"; Q[2341] = "Necklace Recovery, Take 3"; Q[2342] = "Reclaimed Treasures"; Q[2361] = "Restoring the Necklace"
-Q[2398] = "The Lost Dwarves"; Q[2418] = "Power Stones"; Q[2439] = "The Platinum Discs"; Q[2440] = "The Platinum Discs"
-Q[2500] = "Badlands Reagent Run"; Q[2745] = "Infiltrating the Castle"; Q[2746] = "Items of Some Consequence"; Q[2768] = "Divino-matic Rod"
-Q[2770] = "Gahz'rilla"; Q[2841] = "Rig Wars"; Q[2842] = "Chief Engineer Scooty"; Q[2843] = "Gnomer-gooooone!"
-Q[2846] = "Tiara of the Deep"; Q[2861] = "Tabetha's Task"; Q[2864] = "Tran'rek"; Q[2865] = "Scarab Shells"
-Q[2904] = "A Fine Mess"; Q[2922] = "Save Techbot's Brain!"; Q[2923] = "Tinkmaster Overspark"; Q[2924] = "Essential Artificials"
-Q[2925] = "Klockmort's Essentials"; Q[2926] = "Gnogaine"; Q[2927] = "The Day After"; Q[2928] = "Gyrodrillmatic Excavationators"
-Q[2929] = "The Grand Betrayal"; Q[2930] = "Data Rescue"; Q[2931] = "Castpipe's Task"; Q[2933] = "Venom Bottles"
-Q[2934] = "Undamaged Venom Sac"; Q[2935] = "Consult Master Gadrin"; Q[2936] = "The Spider God"; Q[2937] = "Summoning Shadra"
-Q[2938] = "Venom to the Undercity"; Q[2945] = "Grime-Encrusted Ring"; Q[2946] = "Seeing What Happens"; Q[2947] = "Return of the Ring"
-Q[2948] = "Gnome Improvement"; Q[2949] = "Return of the Ring"; Q[2950] = "Nogg's Ring Redo"; Q[2951] = "The Sparklematic 5200!"
-Q[2952] = "The Sparklematic 5200!"; Q[2953] = "More Sparklematic Action"; Q[2954] = "The Stone Watcher"; Q[2962] = "The Only Cure is More Green Glow"
-Q[2963] = "Portents of Uldum"; Q[2964] = "A Future Task"; Q[2965] = "Portents of Uldum"; Q[2966] = "Seeing What Happens"
-Q[2967] = "Return to Thunder Bluff"; Q[2968] = "A Future Task"; Q[2977] = "Return to Ironforge"; Q[2988] = "Witherbark Cages"
-Q[2989] = "The Altar of Zul"; Q[2990] = "Thadius Grimshade"; Q[2991] = "Nekrum's Medallion"; Q[2992] = "The Divination"
-Q[2993] = "Return to the Hinterlands"; Q[2994] = "Saving Sharpbeak"; Q[3042] = "Troll Temper"; Q[3301] = "Mura Runetotem"
-Q[3341] = "Bring the End"; Q[3369] = "In Nightmares"; Q[3370] = "In Nightmares"; Q[3373] = "The Essence of Eranikus"
-Q[3374] = "The Essence of Eranikus"; Q[3375] = "Replacement Phial"; Q[3380] = "The Sunken Temple"; Q[3441] = "Divine Retribution"
-Q[3442] = "The Flawless Flame"; Q[3443] = "Forging the Shaft"; Q[3444] = "The Stone Circle"; Q[3445] = "The Sunken Temple"
-Q[3446] = "Into the Depths"; Q[3447] = "Secret of the Circle"; Q[3452] = "The Flame's Casing"; Q[3453] = "The Torch of Retribution"
-Q[3454] = "The Torch of Retribution"; Q[3462] = "Squire Maltrake"; Q[3463] = "Set Them Ablaze!"; Q[3481] = "Trinkets..."
-Q[3512] = "In Eranikus' Own Words"; Q[3520] = "Screecher Spirits"; Q[3523] = "Scourge of the Downs"; Q[3525] = "Extinguishing the Idol"
-Q[3527] = "The Prophecy of Mosh'aru"; Q[3528] = "The God Hakkar"; Q[3636] = "Bring the Light"; Q[3701] = "The Smoldering Ruins of Thaurissan"
-Q[3702] = "The Smoldering Ruins of Thaurissan"; Q[3765] = "The Corruption Abroad"; Q[3801] = "Dark Iron Legacy"; Q[3802] = "Dark Iron Legacy"
-Q[3906] = "Disharmony of Flame"; Q[3907] = "Disharmony of Fire"; Q[3981] = "Commander Gor'shak"; Q[3982] = "What Is Going On?"
-Q[4001] = "What Is Going On?"; Q[4002] = "The Eastern Kingdom"; Q[4003] = "The Royal Rescue"; Q[4004] = "The Princess Saved?"
-Q[4022] = "A Taste of Flame"; Q[4023] = "A Taste of Flame"; Q[4024] = "A Taste of Flame"; Q[4061] = "The Rise of the Machines"
-Q[4062] = "The Rise of the Machines"; Q[4063] = "The Rise of the Machines"; Q[4081] = "KILL ON SIGHT: Dark Iron Dwarves"; Q[4082] = "KILL ON SIGHT: High Ranking Dark Iron Officials"
-Q[4083] = "The Spectral Chalice"; Q[4121] = "Precarious Predicament"; Q[4122] = "Grark Lorkrub"; Q[4123] = "The Heart of the Mountain"
-Q[4126] = "Hurley Blackbreath"; Q[4128] = "Ragnar Thunderbrew"; Q[4132] = "Operation: Death to Angerforge"; Q[4133] = "Vivian Lagrave"
-Q[4134] = "Lost Thunderbrew Recipe"; Q[4136] = "Ribbly Screwspigot"; Q[4141] = "Muigin and Larion"; Q[4142] = "A Visit to Gregan"
-Q[4143] = "Haze of Evil"; Q[4144] = "Bloodpetal Sprouts"; Q[4145] = "Larion and Muigin"; Q[4146] = "Zapper Fuel"
-Q[4147] = "Marvon's Workshop"; Q[4148] = "Bloodpetal Zapper"; Q[4201] = "The Love Potion"; Q[4262] = "Overmaster Pyron"
-Q[4263] = "Incendius!"; Q[4286] = "The Good Stuff"; Q[4295] = "Rocknot's Ale"; Q[4324] = "Yuka Screwspigot"
-Q[4341] = "Kharan Mighthammer"; Q[4342] = "Kharan's Tale"; Q[4361] = "The Bearer of Bad News"; Q[4362] = "The Fate of the Kingdom"
-Q[4363] = "The Princess's Surprise"; Q[4601] = "The Sparklematic 5200!"; Q[4602] = "The Sparklematic 5200!"; Q[4603] = "More Sparklematic Action"
-Q[4604] = "More Sparklematic Action"; Q[4605] = "The Sparklematic 5200!"; Q[4606] = "The Sparklematic 5200!"; Q[4701] = "Put Her Down"
-Q[4724] = "The Pack Mistress"; Q[4726] = "Broodling Essence"; Q[4729] = "Kibler's Exotic Pets"; Q[4734] = "Egg Freezing"
-Q[4735] = "Egg Collection"; Q[4764] = "Doomrigger's Clasp"; Q[4765] = "Delivery to Ridgewell"; Q[4766] = "Mayara Brightwing"
-Q[4768] = "The Darkstone Tablet"; Q[4769] = "Vivian Lagrave and the Darkstone Tablet"; Q[4771] = "Dawn's Gambit"; Q[4787] = "The Ancient Egg"
-Q[4788] = "The Final Tablets"; Q[4808] = "Felnok Steelspring"; Q[4809] = "Chillwind Horns"; Q[4810] = "Return to Tinkee"
-Q[4862] = "En-Ay-Es-Tee-Why"; Q[4866] = "Mother's Milk"; Q[4867] = "Urok Doomhowl"; Q[4907] = "Tinkee Steamboil"
-Q[4981] = "Operative Bijou"; Q[4982] = "Bijou's Belongings"; Q[4983] = "Bijou's Reconnaissance Report"; Q[5001] = "Bijou's Belongings"
-Q[5002] = "Message to Maxwell"; Q[5047] = "Finkle Einhorn, At Your Service!"; Q[5063] = "Cap of the Scarlet Savant"; Q[5065] = "The Lost Tablets of Mosh'aru"
-Q[5067] = "Leggings of Arcana"; Q[5068] = "Breastplate of Bloodthirst"; Q[5081] = "Maxwell's Mission"; Q[5089] = "General Drakkisath's Command"
-Q[5102] = "General Drakkisath's Demise"; Q[5122] = "The Medallion of Faith"; Q[5124] = "Fiery Plate Gauntlets"; Q[5125] = "Aurius' Reckoning"
-Q[5160] = "The Matron Protectorate"; Q[5161] = "Wrath of the Blue Flight"; Q[5162] = "Wrath of the Blue Flight"; Q[5164] = "Catalogue of the Wayward"
-Q[5166] = "Breastplate of the Chromatic Flight"; Q[5167] = "Legplates of the Chromatic Defier"; Q[5212] = "The Flesh Does Not Lie"; Q[5213] = "The Active Agent"
-Q[5214] = "The Great Fras Siabi"; Q[5243] = "Houses of the Holy"; Q[5244] = "The Ruins of Kel'Theril"; Q[5245] = "Troubled Spirits of Kel'Theril"
-Q[5246] = "Fragments of the Past"; Q[5247] = "Fragments of the Past"; Q[5248] = "Tormented By the Past"; Q[5251] = "The Archivist"
-Q[5252] = "Remorseful Highborne"; Q[5253] = "The Crystal of Zin-Malor"; Q[5262] = "The Truth Comes Crashing Down"; Q[5263] = "Above and Beyond"
-Q[5264] = "Lord Maxwell Tyrosus"; Q[5265] = "The Argent Hold"; Q[5281] = "The Restless Souls"; Q[5282] = "The Restless Souls"
-Q[5341] = "Barov Family Fortune"; Q[5342] = "The Last Barov"; Q[5343] = "Barov Family Fortune"; Q[5344] = "The Last Barov"
-Q[5382] = "Doctor Theolen Krastinov, the Butcher"; Q[5384] = "Kirtonos the Herald"; Q[5461] = "The Human, Ras Frostwhisper"; Q[5462] = "The Dying, Ras Frostwhisper"
-Q[5463] = "Menethil's Gift"; Q[5464] = "Menethil's Gift"; Q[5465] = "Soulbound Keepsake"; Q[5466] = "The Lich, Ras Frostwhisper"
-Q[5515] = "Krastinov's Bag of Horrors"; Q[5518] = "The Gordok Ogre Suit"; Q[5519] = "The Gordok Ogre Suit"; Q[5522] = "Leonid Barthalomew"
-Q[5525] = "Free Knot!"; Q[5526] = "Shards of the Felvine"; Q[5527] = "A Reliquary of Purity"; Q[5528] = "The Gordok Taste Test"
-Q[5529] = "Plagued Hatchlings"; Q[5531] = "Betina Bigglezink"; Q[5542] = "Demon Dogs"; Q[5543] = "Blood Tinged Skies"
-Q[5544] = "Carrion Grubbage"; Q[5582] = "Healthy Dragon Scale"; Q[5722] = "Searching for the Lost Satchel"; Q[5723] = "Testing an Enemy's Strength"
-Q[5724] = "Returning the Lost Satchel"; Q[5725] = "The Power to Destroy..."; Q[5726] = "Hidden Enemies"; Q[5727] = "Hidden Enemies"
-Q[5728] = "Hidden Enemies"; Q[5729] = "Hidden Enemies"; Q[5730] = "Hidden Enemies"; Q[5742] = "Redemption"
-Q[5761] = "Slaying the Beast"; Q[5781] = "Of Forgotten Memories"; Q[5845] = "Of Lost Honor"; Q[5846] = "Of Love and Family"
-Q[5848] = "Of Love and Family"; Q[5861] = "Find Myranda"; Q[5862] = "Scarlet Subterfuge"; Q[5944] = "In Dreams"
-Q[6133] = "The Ranger Lord's Behest"; Q[6135] = "Duskwing, Oh How I Hate Thee..."; Q[6163] = "Ramstein"; Q[6521] = "An Unholy Alliance"
-Q[6522] = "An Unholy Alliance"; Q[6561] = "Blackfathom Villainy"; Q[6562] = "Trouble in the Deeps"; Q[6563] = "The Essence of Aku'Mai"
-Q[6564] = "Allegiance to the Old Gods"; Q[6565] = "Allegiance to the Old Gods"; Q[6626] = "A Host of Evil"; Q[6627] = "Test of Lore"
-Q[6628] = "Test of Lore"; Q[6804] = "Poisoned Water"; Q[6805] = "Stormers and Rumblers"; Q[6821] = "Eye of the Emberseer"
-Q[6822] = "The Molten Core"; Q[6823] = "Agent of Hydraxis"; Q[6824] = "Hands of the Enemy"; Q[6921] = "Amongst the Ruins"
-Q[6922] = "Baron Aquanis"; Q[6981] = "The Glowing Shard"; Q[7028] = "Twisted Evils"; Q[7029] = "Vyletongue Corruption"
-Q[7041] = "Vyletongue Corruption"; Q[7044] = "Legends of Maraudon"; Q[7046] = "The Scepter of Celebras"; Q[7064] = "Corruption of Earth and Seed"
-Q[7065] = "Corruption of Earth and Seed"; Q[7066] = "Seed of Life"; Q[7067] = "The Pariah's Instructions"; Q[7068] = "Shadowshard Fragments"
-Q[7070] = "Shadowshard Fragments"; Q[7201] = "The Last Element"; Q[7429] = "Free Knot!"; Q[7441] = "Pusillin and the Elder Azj'Tordin"
-Q[7461] = "The Madness Within"; Q[7462] = "The Treasure of the Shen'dralar"; Q[7463] = "Arcane Refreshment"; Q[7481] = "Elven Legends"
-Q[7482] = "Elven Legends"; Q[7483] = "Libram of Rapidity"; Q[7484] = "Libram of Focus"; Q[7485] = "Libram of Protection"
-Q[7486] = "A Hero's Reward"; Q[7488] = "Lethtendris's Web"; Q[7489] = "Lethtendris's Web"; Q[7492] = "Camp Mojache"
-Q[7494] = "Feathermoon Stronghold"; Q[7498] = "Garona: A Study on Stealth and Treachery"; Q[7499] = "Codex of Defense"; Q[7500] = "The Arcanist's Cookbook"
-Q[7501] = "The Light and How To Swing It"; Q[7502] = "Harnessing Shadows"; Q[7503] = "The Greatest Race of Hunters"; Q[7504] = "Holy Bologna: What the Light Won't Tell You"
-Q[7505] = "Frost Shock and You"; Q[7506] = "The Emerald Dream..."; Q[7507] = "Foror's Compendium"; Q[7508] = "The Forging of Quel'Serrar"
-Q[7509] = "The Forging of Quel'Serrar"; Q[7581] = "The Prison's Bindings"; Q[7582] = "The Prison's Casing"; Q[7583] = "Suppression"
-Q[7604] = "A Binding Contract"; Q[7637] = "Emphasis on Sacrifice"; Q[7638] = "Lord Grayson Shadowbreaker"; Q[7639] = "To Show Due Judgment"
-Q[7640] = "Exorcising Terrordale"; Q[7641] = "The Work of Grimand Elmore"; Q[7642] = "Collection of Goods"; Q[7643] = "Ancient Equine Spirit"
-Q[7644] = "Blessed Arcanite Barding"; Q[7646] = "The Divination Scryer"; Q[7647] = "Judgment and Redemption"; Q[7648] = "Grimand's Finest Work"
-Q[7666] = "Again Into the Great Ossuary"; Q[7703] = "Unfinished Gordok Business"; Q[7877] = "The Treasure of the Shen'dralar"; Q[8151] = "The Hunter's Charm"
-Q[8153] = "Courser Antlers"; Q[8181] = "Confront Yeh'kinya"; Q[8182] = "The Hand of Rastakhan"; Q[8231] = "Wavethrashing"
-Q[8232] = "The Green Drake"; Q[8233] = "A Simple Request"; Q[8234] = "Sealed Azure Bag"; Q[8235] = "Encoded Fragments"
-Q[8236] = "The Azure Key"; Q[8250] = "Magecraft"; Q[8251] = "Magic Dust"; Q[8252] = "The Siren's Coral"
-Q[8253] = "Destroy Morphaz"; Q[8254] = "Cenarion Aid"; Q[8255] = "Of Coursers We Know"; Q[8256] = "The Ichor of Undeath"
-Q[8257] = "Blood of Morphaz"; Q[8410] = "Elemental Mastery"; Q[8412] = "Spirit Totem"; Q[8413] = "Da Voodoo"
-Q[8414] = "Dispelling Evil"; Q[8415] = "Chillwind Point"; Q[8416] = "Inert Scourgestones"; Q[8418] = "Forging the Mightstone"
-Q[8419] = "An Imp's Request"; Q[8420] = "Hot and Itchy"; Q[8421] = "The Wrong Stuff"; Q[8422] = "Trolls of a Feather"
-Q[8423] = "Warrior Kinship"; Q[8424] = "War on the Shadowsworn"; Q[8425] = "Voodoo Feathers"; Q[8780] = "Armor Kits for the Field"
-Q[8787] = "Armor Kits for the Field"; Q[9015] = "The Challenge"
+Q[167] = "Oh Brother. . ."; Q[168] = "Collecting Memories"; Q[202] = "Colonel Kurzen"; Q[203] = "The Second Rebellion"
+Q[204] = "Bad Medicine"; Q[205] = "Troll Witchery"; Q[206] = "Mai'Zoth"; Q[207] = "Kurzen's Mystery"
+Q[214] = "Red Silk Bandanas"; Q[261] = "Down the Scarlet Path"; Q[275] = "Blisters on The Land"; Q[276] = "Tramping Paws"
+Q[277] = "Fire Taboo"; Q[303] = "The Dark Iron War"; Q[350] = "Look to an Old Friend"; Q[356] = "Rear Guard Patrol"
+Q[373] = "The Unsent Letter"; Q[377] = "Crime and Punishment"; Q[378] = "The Fury Runs Deep"; Q[386] = "What Comes Around..."
+Q[387] = "Quell The Uprising"; Q[388] = "The Color of Blood"; Q[389] = "Bazil Thredd"; Q[391] = "The Stockade Riots"
+Q[392] = "The Curious Visitor"; Q[393] = "Shadow of the Past"; Q[394] = "The Head of the Beast"; Q[395] = "Brotherhood's End"
+Q[396] = "An Audience with the King"; Q[434] = "The Attack!"; Q[447] = "A Recipe For Death"; Q[450] = "A Recipe For Death"
+Q[451] = "A Recipe For Death"; Q[469] = "Daily Delivery"; Q[544] = "Prison Break In"; Q[545] = "Dalaran Patrols"
+Q[574] = "Special Forces"; Q[619] = "Enticing Negolash"; Q[629] = "The Vile Reef"; Q[704] = "Agmond's Fate"
+Q[707] = "Ironband Wants You!"; Q[709] = "Solution to Doom"; Q[720] = "A Sign of Hope"; Q[721] = "A Sign of Hope"
+Q[722] = "Amulet of Secrets"; Q[723] = "Prospect of Faith"; Q[724] = "Prospect of Faith"; Q[725] = "Passing Word of a Threat"
+Q[726] = "Passing Word of a Threat"; Q[727] = "To Ironforge for Yagyin's Digest"; Q[728] = "To the Undercity for Yagyin's Digest"; Q[735] = "The Star, the Hand and the Heart"
+Q[736] = "The Star, the Hand and the Heart"; Q[737] = "Forbidden Knowledge"; Q[738] = "Find Agmond"; Q[739] = "Murdaloc"
+Q[762] = "An Ambassador of Evil"; Q[865] = "Raptor Horns"; Q[870] = "The Forgotten Pools"; Q[877] = "The Stagnant Oasis"
+Q[880] = "Altered Beings"; Q[914] = "Leaders of the Fang"; Q[959] = "Trouble at the Docks"; Q[962] = "Serpentbloom"
+Q[971] = "Knowledge in the Deeps"; Q[1013] = "The Book of Ur"; Q[1014] = "Arugal Must Die"; Q[1048] = "Into The Scarlet Monastery"
+Q[1049] = "Compendium of the Fallen"; Q[1050] = "Mythology of the Titans"; Q[1051] = "Vorrel's Revenge"; Q[1052] = "Down the Scarlet Path"
+Q[1053] = "In the Name of the Light"; Q[1098] = "Deathstalkers in Shadowfang"; Q[1100] = "Lonebrow's Journal"; Q[1101] = "The Crone of the Kraul"
+Q[1102] = "A Vengeful Fate"; Q[1106] = "Martek the Exiled"; Q[1108] = "Indurium"; Q[1109] = "Going, Going, Guano!"
+Q[1113] = "Hearts of Zeal"; Q[1137] = "News for Fizzle"; Q[1139] = "The Lost Tablets of Will"; Q[1142] = "Mortality Wanes"
+Q[1144] = "Willix the Importer"; Q[1149] = "Test of Faith"; Q[1150] = "Test of Endurance"; Q[1151] = "Test of Strength"
+Q[1152] = "Test of Lore"; Q[1154] = "Test of Lore"; Q[1159] = "Test of Lore"; Q[1160] = "Test of Lore"
+Q[1190] = "Keeping Pace"; Q[1192] = "Indurium Ore"; Q[1193] = "A Broken Trap"; Q[1194] = "Rizzle's Schematics"
+Q[1198] = "In Search of Thaelrid"; Q[1199] = "Twilight Falls"; Q[1200] = "Blackfathom Villainy"; Q[1221] = "Blueleaf Tubers"
+Q[1275] = "Researching the Corruption"; Q[1318] = "Unfinished Gordok Business"; Q[1360] = "Reclaimed Treasures"; Q[1394] = "Final Passage"
+Q[1424] = "Pool of Tears"; Q[1429] = "The Atal'ai Exile"; Q[1442] = "Seeking the Kor Gem"; Q[1444] = "Return to Fel'Zerul"
+Q[1445] = "The Temple of Atal'Hakkar"; Q[1446] = "Jammal'an the Prophet"; Q[1448] = "In Search of The Temple"; Q[1449] = "To The Hinterlands"
+Q[1450] = "Gryphon Master Talonaxe"; Q[1451] = "Rhapsody Shindigger"; Q[1452] = "Rhapsody's Kalimdor Kocktail"; Q[1469] = "Rhapsody's Tale"
+Q[1475] = "Into The Temple of Atal'Hakkar"; Q[1486] = "Deviate Hides"; Q[1487] = "Deviate Eradication"; Q[1489] = "Hamuul Runetotem"
+Q[1490] = "Nara Wildmane"; Q[1491] = "Smart Drinks"; Q[1649] = "The Tome of Valor"; Q[1650] = "The Tome of Valor"
+Q[1651] = "The Tome of Valor"; Q[1652] = "The Tome of Valor"; Q[1653] = "The Test of Righteousness"; Q[1654] = "The Test of Righteousness"
+Q[1698] = "Yorus Barleybrew"; Q[1699] = "The Rethban Gauntlet"; Q[1700] = "Grimand Elmore"; Q[1701] = "Fire Hardened Mail"
+Q[1702] = "The Shieldsmith"; Q[1703] = "Mathiel"; Q[1704] = "Klockmort Spannerspan"; Q[1705] = "Burning Blood"
+Q[1706] = "Grimand's Armor"; Q[1708] = "Iron Coral"; Q[1709] = "Klockmort's Creation"; Q[1710] = "Sunscorched Shells"
+Q[1711] = "Mathiel's Armor"; Q[1740] = "The Orb of Soran'ruk"; Q[1782] = "Furen's Armor"; Q[1806] = "The Test of Righteousness"
+Q[1823] = "Speak with Ruga"; Q[1824] = "Trial at the Field of Giants"; Q[1825] = "Speak with Thun'grim"; Q[1838] = "Brutal Armor"
+Q[1839] = "Ula'elek and the Brutal Gauntlets"; Q[1840] = "Orm Stonehoof and the Brutal Helm"; Q[1841] = "Velora Nitely and the Brutal Legguards"; Q[1842] = "Satyr Hooves"
+Q[1843] = "Brutal Gauntlets"; Q[1844] = "Chimaeric Horn"; Q[1845] = "Brutal Helm"; Q[1846] = "Dragonmaw Shinbones"
+Q[1847] = "Brutal Legguards"; Q[1848] = "Brutal Hauberk"; Q[1947] = "Journey to the Marsh"; Q[1949] = "Hidden Secrets"
+Q[1950] = "Get the Scoop"; Q[1951] = "Rituals of Power"; Q[1952] = "Mage's Wand"; Q[1953] = "Return to the Marsh"
+Q[1954] = "The Infernal Orb"; Q[1955] = "The Exorcism"; Q[1956] = "Power in Uldaman"; Q[1957] = "Mana Surges"
+Q[1958] = "Celestial Power"; Q[2040] = "Underground Assault"; Q[2198] = "The Shattered Necklace"; Q[2199] = "Lore for a Price"
+Q[2200] = "Back to Uldaman"; Q[2201] = "Find the Gems"; Q[2202] = "Uldaman Reagent Run"; Q[2204] = "Restoring the Necklace"
+Q[2240] = "The Hidden Chamber"; Q[2258] = "Badlands Reagent Run"; Q[2278] = "The Platinum Discs"; Q[2279] = "The Platinum Discs"
+Q[2280] = "The Platinum Discs"; Q[2283] = "Necklace Recovery"; Q[2284] = "Necklace Recovery, Take 2"; Q[2318] = "Translating the Journal"
+Q[2338] = "Translating the Journal"; Q[2339] = "Find the Gems and Power Source"; Q[2340] = "Deliver the Gems"; Q[2341] = "Necklace Recovery, Take 3"
+Q[2342] = "Reclaimed Treasures"; Q[2361] = "Restoring the Necklace"; Q[2398] = "The Lost Dwarves"; Q[2418] = "Power Stones"
+Q[2439] = "The Platinum Discs"; Q[2440] = "The Platinum Discs"; Q[2500] = "Badlands Reagent Run"; Q[2745] = "Infiltrating the Castle"
+Q[2746] = "Items of Some Consequence"; Q[2768] = "Divino-matic Rod"; Q[2770] = "Gahz'rilla"; Q[2841] = "Rig Wars"
+Q[2842] = "Chief Engineer Scooty"; Q[2843] = "Gnomer-gooooone!"; Q[2846] = "Tiara of the Deep"; Q[2861] = "Tabetha's Task"
+Q[2864] = "Tran'rek"; Q[2865] = "Scarab Shells"; Q[2904] = "A Fine Mess"; Q[2922] = "Save Techbot's Brain!"
+Q[2923] = "Tinkmaster Overspark"; Q[2924] = "Essential Artificials"; Q[2925] = "Klockmort's Essentials"; Q[2926] = "Gnogaine"
+Q[2927] = "The Day After"; Q[2928] = "Gyrodrillmatic Excavationators"; Q[2929] = "The Grand Betrayal"; Q[2930] = "Data Rescue"
+Q[2931] = "Castpipe's Task"; Q[2933] = "Venom Bottles"; Q[2934] = "Undamaged Venom Sac"; Q[2935] = "Consult Master Gadrin"
+Q[2936] = "The Spider God"; Q[2937] = "Summoning Shadra"; Q[2938] = "Venom to the Undercity"; Q[2945] = "Grime-Encrusted Ring"
+Q[2946] = "Seeing What Happens"; Q[2947] = "Return of the Ring"; Q[2948] = "Gnome Improvement"; Q[2949] = "Return of the Ring"
+Q[2950] = "Nogg's Ring Redo"; Q[2951] = "The Sparklematic 5200!"; Q[2952] = "The Sparklematic 5200!"; Q[2953] = "More Sparklematic Action"
+Q[2954] = "The Stone Watcher"; Q[2962] = "The Only Cure is More Green Glow"; Q[2963] = "Portents of Uldum"; Q[2964] = "A Future Task"
+Q[2965] = "Portents of Uldum"; Q[2966] = "Seeing What Happens"; Q[2967] = "Return to Thunder Bluff"; Q[2968] = "A Future Task"
+Q[2977] = "Return to Ironforge"; Q[2988] = "Witherbark Cages"; Q[2989] = "The Altar of Zul"; Q[2990] = "Thadius Grimshade"
+Q[2991] = "Nekrum's Medallion"; Q[2992] = "The Divination"; Q[2993] = "Return to the Hinterlands"; Q[2994] = "Saving Sharpbeak"
+Q[3042] = "Troll Temper"; Q[3301] = "Mura Runetotem"; Q[3341] = "Bring the End"; Q[3369] = "In Nightmares"
+Q[3370] = "In Nightmares"; Q[3373] = "The Essence of Eranikus"; Q[3374] = "The Essence of Eranikus"; Q[3375] = "Replacement Phial"
+Q[3380] = "The Sunken Temple"; Q[3441] = "Divine Retribution"; Q[3442] = "The Flawless Flame"; Q[3443] = "Forging the Shaft"
+Q[3444] = "The Stone Circle"; Q[3445] = "The Sunken Temple"; Q[3446] = "Into the Depths"; Q[3447] = "Secret of the Circle"
+Q[3452] = "The Flame's Casing"; Q[3453] = "The Torch of Retribution"; Q[3454] = "The Torch of Retribution"; Q[3462] = "Squire Maltrake"
+Q[3463] = "Set Them Ablaze!"; Q[3481] = "Trinkets..."; Q[3512] = "In Eranikus' Own Words"; Q[3520] = "Screecher Spirits"
+Q[3523] = "Scourge of the Downs"; Q[3525] = "Extinguishing the Idol"; Q[3527] = "The Prophecy of Mosh'aru"; Q[3528] = "The God Hakkar"
+Q[3636] = "Bring the Light"; Q[3701] = "The Smoldering Ruins of Thaurissan"; Q[3702] = "The Smoldering Ruins of Thaurissan"; Q[3765] = "The Corruption Abroad"
+Q[3801] = "Dark Iron Legacy"; Q[3802] = "Dark Iron Legacy"; Q[3906] = "Disharmony of Flame"; Q[3907] = "Disharmony of Fire"
+Q[3981] = "Commander Gor'shak"; Q[3982] = "What Is Going On?"; Q[4001] = "What Is Going On?"; Q[4002] = "The Eastern Kingdom"
+Q[4003] = "The Royal Rescue"; Q[4004] = "The Princess Saved?"; Q[4022] = "A Taste of Flame"; Q[4023] = "A Taste of Flame"
+Q[4024] = "A Taste of Flame"; Q[4061] = "The Rise of the Machines"; Q[4062] = "The Rise of the Machines"; Q[4063] = "The Rise of the Machines"
+Q[4081] = "KILL ON SIGHT: Dark Iron Dwarves"; Q[4082] = "KILL ON SIGHT: High Ranking Dark Iron Officials"; Q[4083] = "The Spectral Chalice"; Q[4121] = "Precarious Predicament"
+Q[4122] = "Grark Lorkrub"; Q[4123] = "The Heart of the Mountain"; Q[4126] = "Hurley Blackbreath"; Q[4128] = "Ragnar Thunderbrew"
+Q[4132] = "Operation: Death to Angerforge"; Q[4133] = "Vivian Lagrave"; Q[4134] = "Lost Thunderbrew Recipe"; Q[4136] = "Ribbly Screwspigot"
+Q[4141] = "Muigin and Larion"; Q[4142] = "A Visit to Gregan"; Q[4143] = "Haze of Evil"; Q[4144] = "Bloodpetal Sprouts"
+Q[4145] = "Larion and Muigin"; Q[4146] = "Zapper Fuel"; Q[4147] = "Marvon's Workshop"; Q[4148] = "Bloodpetal Zapper"
+Q[4201] = "The Love Potion"; Q[4262] = "Overmaster Pyron"; Q[4263] = "Incendius!"; Q[4286] = "The Good Stuff"
+Q[4295] = "Rocknot's Ale"; Q[4324] = "Yuka Screwspigot"; Q[4341] = "Kharan Mighthammer"; Q[4342] = "Kharan's Tale"
+Q[4361] = "The Bearer of Bad News"; Q[4362] = "The Fate of the Kingdom"; Q[4363] = "The Princess's Surprise"; Q[4601] = "The Sparklematic 5200!"
+Q[4602] = "The Sparklematic 5200!"; Q[4603] = "More Sparklematic Action"; Q[4604] = "More Sparklematic Action"; Q[4605] = "The Sparklematic 5200!"
+Q[4606] = "The Sparklematic 5200!"; Q[4701] = "Put Her Down"; Q[4724] = "The Pack Mistress"; Q[4726] = "Broodling Essence"
+Q[4729] = "Kibler's Exotic Pets"; Q[4734] = "Egg Freezing"; Q[4735] = "Egg Collection"; Q[4764] = "Doomrigger's Clasp"
+Q[4765] = "Delivery to Ridgewell"; Q[4766] = "Mayara Brightwing"; Q[4768] = "The Darkstone Tablet"; Q[4769] = "Vivian Lagrave and the Darkstone Tablet"
+Q[4771] = "Dawn's Gambit"; Q[4787] = "The Ancient Egg"; Q[4788] = "The Final Tablets"; Q[4808] = "Felnok Steelspring"
+Q[4809] = "Chillwind Horns"; Q[4810] = "Return to Tinkee"; Q[4862] = "En-Ay-Es-Tee-Why"; Q[4866] = "Mother's Milk"
+Q[4867] = "Urok Doomhowl"; Q[4907] = "Tinkee Steamboil"; Q[4981] = "Operative Bijou"; Q[4982] = "Bijou's Belongings"
+Q[4983] = "Bijou's Reconnaissance Report"; Q[5001] = "Bijou's Belongings"; Q[5002] = "Message to Maxwell"; Q[5047] = "Finkle Einhorn, At Your Service!"
+Q[5063] = "Cap of the Scarlet Savant"; Q[5065] = "The Lost Tablets of Mosh'aru"; Q[5067] = "Leggings of Arcana"; Q[5068] = "Breastplate of Bloodthirst"
+Q[5081] = "Maxwell's Mission"; Q[5089] = "General Drakkisath's Command"; Q[5102] = "General Drakkisath's Demise"; Q[5122] = "The Medallion of Faith"
+Q[5124] = "Fiery Plate Gauntlets"; Q[5125] = "Aurius' Reckoning"; Q[5160] = "The Matron Protectorate"; Q[5161] = "Wrath of the Blue Flight"
+Q[5162] = "Wrath of the Blue Flight"; Q[5164] = "Catalogue of the Wayward"; Q[5166] = "Breastplate of the Chromatic Flight"; Q[5167] = "Legplates of the Chromatic Defier"
+Q[5212] = "The Flesh Does Not Lie"; Q[5213] = "The Active Agent"; Q[5214] = "The Great Fras Siabi"; Q[5243] = "Houses of the Holy"
+Q[5244] = "The Ruins of Kel'Theril"; Q[5245] = "Troubled Spirits of Kel'Theril"; Q[5246] = "Fragments of the Past"; Q[5247] = "Fragments of the Past"
+Q[5248] = "Tormented By the Past"; Q[5251] = "The Archivist"; Q[5252] = "Remorseful Highborne"; Q[5253] = "The Crystal of Zin-Malor"
+Q[5262] = "The Truth Comes Crashing Down"; Q[5263] = "Above and Beyond"; Q[5264] = "Lord Maxwell Tyrosus"; Q[5265] = "The Argent Hold"
+Q[5281] = "The Restless Souls"; Q[5282] = "The Restless Souls"; Q[5341] = "Barov Family Fortune"; Q[5342] = "The Last Barov"
+Q[5343] = "Barov Family Fortune"; Q[5344] = "The Last Barov"; Q[5382] = "Doctor Theolen Krastinov, the Butcher"; Q[5384] = "Kirtonos the Herald"
+Q[5461] = "The Human, Ras Frostwhisper"; Q[5462] = "The Dying, Ras Frostwhisper"; Q[5463] = "Menethil's Gift"; Q[5464] = "Menethil's Gift"
+Q[5465] = "Soulbound Keepsake"; Q[5466] = "The Lich, Ras Frostwhisper"; Q[5515] = "Krastinov's Bag of Horrors"; Q[5518] = "The Gordok Ogre Suit"
+Q[5519] = "The Gordok Ogre Suit"; Q[5522] = "Leonid Barthalomew"; Q[5525] = "Free Knot!"; Q[5526] = "Shards of the Felvine"
+Q[5527] = "A Reliquary of Purity"; Q[5528] = "The Gordok Taste Test"; Q[5529] = "Plagued Hatchlings"; Q[5531] = "Betina Bigglezink"
+Q[5542] = "Demon Dogs"; Q[5543] = "Blood Tinged Skies"; Q[5544] = "Carrion Grubbage"; Q[5582] = "Healthy Dragon Scale"
+Q[5722] = "Searching for the Lost Satchel"; Q[5723] = "Testing an Enemy's Strength"; Q[5724] = "Returning the Lost Satchel"; Q[5725] = "The Power to Destroy..."
+Q[5726] = "Hidden Enemies"; Q[5727] = "Hidden Enemies"; Q[5728] = "Hidden Enemies"; Q[5729] = "Hidden Enemies"
+Q[5730] = "Hidden Enemies"; Q[5742] = "Redemption"; Q[5761] = "Slaying the Beast"; Q[5781] = "Of Forgotten Memories"
+Q[5845] = "Of Lost Honor"; Q[5846] = "Of Love and Family"; Q[5848] = "Of Love and Family"; Q[5861] = "Find Myranda"
+Q[5862] = "Scarlet Subterfuge"; Q[5944] = "In Dreams"; Q[6133] = "The Ranger Lord's Behest"; Q[6135] = "Duskwing, Oh How I Hate Thee..."
+Q[6163] = "Ramstein"; Q[6521] = "An Unholy Alliance"; Q[6522] = "An Unholy Alliance"; Q[6561] = "Blackfathom Villainy"
+Q[6562] = "Trouble in the Deeps"; Q[6563] = "The Essence of Aku'Mai"; Q[6564] = "Allegiance to the Old Gods"; Q[6565] = "Allegiance to the Old Gods"
+Q[6626] = "A Host of Evil"; Q[6627] = "Test of Lore"; Q[6628] = "Test of Lore"; Q[6804] = "Poisoned Water"
+Q[6805] = "Stormers and Rumblers"; Q[6821] = "Eye of the Emberseer"; Q[6822] = "The Molten Core"; Q[6823] = "Agent of Hydraxis"
+Q[6824] = "Hands of the Enemy"; Q[6921] = "Amongst the Ruins"; Q[6922] = "Baron Aquanis"; Q[6981] = "The Glowing Shard"
+Q[7028] = "Twisted Evils"; Q[7029] = "Vyletongue Corruption"; Q[7041] = "Vyletongue Corruption"; Q[7044] = "Legends of Maraudon"
+Q[7046] = "The Scepter of Celebras"; Q[7064] = "Corruption of Earth and Seed"; Q[7065] = "Corruption of Earth and Seed"; Q[7066] = "Seed of Life"
+Q[7067] = "The Pariah's Instructions"; Q[7068] = "Shadowshard Fragments"; Q[7070] = "Shadowshard Fragments"; Q[7201] = "The Last Element"
+Q[7429] = "Free Knot!"; Q[7441] = "Pusillin and the Elder Azj'Tordin"; Q[7461] = "The Madness Within"; Q[7462] = "The Treasure of the Shen'dralar"
+Q[7463] = "Arcane Refreshment"; Q[7481] = "Elven Legends"; Q[7482] = "Elven Legends"; Q[7483] = "Libram of Rapidity"
+Q[7484] = "Libram of Focus"; Q[7485] = "Libram of Protection"; Q[7486] = "A Hero's Reward"; Q[7488] = "Lethtendris's Web"
+Q[7489] = "Lethtendris's Web"; Q[7492] = "Camp Mojache"; Q[7494] = "Feathermoon Stronghold"; Q[7498] = "Garona: A Study on Stealth and Treachery"
+Q[7499] = "Codex of Defense"; Q[7500] = "The Arcanist's Cookbook"; Q[7501] = "The Light and How To Swing It"; Q[7502] = "Harnessing Shadows"
+Q[7503] = "The Greatest Race of Hunters"; Q[7504] = "Holy Bologna: What the Light Won't Tell You"; Q[7505] = "Frost Shock and You"; Q[7506] = "The Emerald Dream..."
+Q[7507] = "Foror's Compendium"; Q[7508] = "The Forging of Quel'Serrar"; Q[7509] = "The Forging of Quel'Serrar"; Q[7581] = "The Prison's Bindings"
+Q[7582] = "The Prison's Casing"; Q[7583] = "Suppression"; Q[7604] = "A Binding Contract"; Q[7637] = "Emphasis on Sacrifice"
+Q[7638] = "Lord Grayson Shadowbreaker"; Q[7639] = "To Show Due Judgment"; Q[7640] = "Exorcising Terrordale"; Q[7641] = "The Work of Grimand Elmore"
+Q[7642] = "Collection of Goods"; Q[7643] = "Ancient Equine Spirit"; Q[7644] = "Blessed Arcanite Barding"; Q[7646] = "The Divination Scryer"
+Q[7647] = "Judgment and Redemption"; Q[7648] = "Grimand's Finest Work"; Q[7666] = "Again Into the Great Ossuary"; Q[7667] = "Material Assistance"
+Q[7668] = "The Darkreaver Menace"; Q[7669] = "Again Into the Great Ossuary"; Q[7703] = "Unfinished Gordok Business"; Q[7877] = "The Treasure of the Shen'dralar"
+Q[8151] = "The Hunter's Charm"; Q[8153] = "Courser Antlers"; Q[8181] = "Confront Yeh'kinya"; Q[8182] = "The Hand of Rastakhan"
+Q[8231] = "Wavethrashing"; Q[8232] = "The Green Drake"; Q[8233] = "A Simple Request"; Q[8234] = "Sealed Azure Bag"
+Q[8235] = "Encoded Fragments"; Q[8236] = "The Azure Key"; Q[8250] = "Magecraft"; Q[8251] = "Magic Dust"
+Q[8252] = "The Siren's Coral"; Q[8253] = "Destroy Morphaz"; Q[8254] = "Cenarion Aid"; Q[8255] = "Of Coursers We Know"
+Q[8256] = "The Ichor of Undeath"; Q[8257] = "Blood of Morphaz"; Q[8258] = "The Darkreaver Menace"; Q[8410] = "Elemental Mastery"
+Q[8412] = "Spirit Totem"; Q[8413] = "Da Voodoo"; Q[8414] = "Dispelling Evil"; Q[8415] = "Chillwind Point"
+Q[8416] = "Inert Scourgestones"; Q[8418] = "Forging the Mightstone"; Q[8419] = "An Imp's Request"; Q[8420] = "Hot and Itchy"
+Q[8421] = "The Wrong Stuff"; Q[8422] = "Trolls of a Feather"; Q[8423] = "Warrior Kinship"; Q[8424] = "War on the Shadowsworn"
+Q[8425] = "Voodoo Feathers"; Q[8780] = "Armor Kits for the Field"; Q[8787] = "Armor Kits for the Field"; Q[8905] = "An Earnest Proposition"
+Q[8906] = "An Earnest Proposition"; Q[8907] = "An Earnest Proposition"; Q[8908] = "An Earnest Proposition"; Q[8909] = "An Earnest Proposition"
+Q[8910] = "An Earnest Proposition"; Q[8911] = "An Earnest Proposition"; Q[8912] = "An Earnest Proposition"; Q[8913] = "An Earnest Proposition"
+Q[8914] = "An Earnest Proposition"; Q[8915] = "An Earnest Proposition"; Q[8916] = "An Earnest Proposition"; Q[8917] = "An Earnest Proposition"
+Q[8918] = "An Earnest Proposition"; Q[8919] = "An Earnest Proposition"; Q[8920] = "An Earnest Proposition"; Q[8921] = "The Ectoplasmic Distiller"
+Q[8922] = "A Supernatural Device"; Q[8923] = "A Supernatural Device"; Q[8924] = "Hunting for Ectoplasm"; Q[8925] = "A Portable Power Source"
+Q[8926] = "Just Compensation"; Q[8927] = "Just Compensation"; Q[8928] = "A Shifty Merchant"; Q[8929] = "In Search of Anthion"
+Q[8930] = "In Search of Anthion"; Q[8931] = "Just Compensation"; Q[8932] = "Just Compensation"; Q[8933] = "Just Compensation"
+Q[8934] = "Just Compensation"; Q[8935] = "Just Compensation"; Q[8936] = "Just Compensation"; Q[8937] = "Just Compensation"
+Q[8938] = "Just Compensation"; Q[8939] = "Just Compensation"; Q[8940] = "Just Compensation"; Q[8941] = "Just Compensation"
+Q[8942] = "Just Compensation"; Q[8943] = "Just Compensation"; Q[8944] = "Just Compensation"; Q[8945] = "Dead Man's Plea"
+Q[8946] = "Proof of Life"; Q[8947] = "Anthion's Strange Request"; Q[8948] = "Anthion's Old Friend"; Q[8949] = "Falrin's Vendetta"
+Q[8950] = "The Instigator's Enchantment"; Q[8951] = "Anthion's Parting Words"; Q[8952] = "Anthion's Parting Words"; Q[8953] = "Anthion's Parting Words"
+Q[8954] = "Anthion's Parting Words"; Q[8955] = "Anthion's Parting Words"; Q[8956] = "Anthion's Parting Words"; Q[8957] = "Anthion's Parting Words"
+Q[8958] = "Anthion's Parting Words"; Q[8959] = "Anthion's Parting Words"; Q[8960] = "Bodley's Unfortunate Fate"; Q[8961] = "Three Kings of Flame"
+Q[8962] = "Components of Importance"; Q[8963] = "Components of Importance"; Q[8964] = "Components of Importance"; Q[8965] = "Components of Importance"
+Q[8966] = "The Left Piece of Lord Valthalak's Amulet"; Q[8967] = "The Left Piece of Lord Valthalak's Amulet"; Q[8968] = "The Left Piece of Lord Valthalak's Amulet"; Q[8969] = "The Left Piece of Lord Valthalak's Amulet"
+Q[8970] = "I See Alcaz Island In Your Future..."; Q[8977] = "Return to Deliana"; Q[8978] = "Return to Mokvar"; Q[8985] = "More Components of Importance"
+Q[8986] = "More Components of Importance"; Q[8987] = "More Components of Importance"; Q[8988] = "More Components of Importance"; Q[8989] = "The Right Piece of Lord Valthalak's Amulet"
+Q[8990] = "The Right Piece of Lord Valthalak's Amulet"; Q[8991] = "The Right Piece of Lord Valthalak's Amulet"; Q[8992] = "The Right Piece of Lord Valthalak's Amulet"; Q[8994] = "Final Preparations"
+Q[8995] = "Mea Culpa, Lord Valthalak"; Q[8996] = "Return to Bodley"; Q[8997] = "Back to the Beginning"; Q[8998] = "Back to the Beginning"
+Q[8999] = "Saving the Best for Last"; Q[9000] = "Saving the Best for Last"; Q[9001] = "Saving the Best for Last"; Q[9002] = "Saving the Best for Last"
+Q[9003] = "Saving the Best for Last"; Q[9004] = "Saving the Best for Last"; Q[9005] = "Saving the Best for Last"; Q[9006] = "Saving the Best for Last"
+Q[9007] = "Saving the Best for Last"; Q[9008] = "Saving the Best for Last"; Q[9009] = "Saving the Best for Last"; Q[9010] = "Saving the Best for Last"
+Q[9011] = "Saving the Best for Last"; Q[9012] = "Saving the Best for Last"; Q[9013] = "Saving the Best for Last"; Q[9014] = "Saving the Best for Last"
+Q[9015] = "The Challenge"; Q[9016] = "Anthion's Parting Words"; Q[9017] = "Anthion's Parting Words"; Q[9018] = "Anthion's Parting Words"
+Q[9019] = "Anthion's Parting Words"; Q[9020] = "Anthion's Parting Words"; Q[9021] = "Anthion's Parting Words"; Q[9022] = "Anthion's Parting Words"
+Q[9032] = "Bodley's Unfortunate Fate"; Q[9319] = "A Light in Dark Places"; Q[9386] = "A Light in Dark Places"; Q[78088] = "A Strange Artifact"
+Q[78089] = "Advice From Stormwind"; Q[78090] = "A Second Opinion"; Q[78091] = "Earning Your Salt"; Q[78092] = "It Must Be Destroyed"
+Q[78093] = "Return to Delgren"; Q[79358] = "Storm, Earth, and Fire"; Q[79360] = "Elemental Aid"; Q[79361] = "Storm, Earth, and Fire"
+Q[79364] = "Eyes on the Sky"; Q[79366] = "Heed My Call"; Q[79442] = "The Tempest's Weapons"; Q[79939] = "The Broken Hammer"
+Q[79940] = "A Lost Brother"; Q[79945] = "Orders from the Grand Crusader"; Q[79946] = "A Brother In Need"; Q[79963] = "By The Light's Grace"
+Q[79970] = "Aeonas the Vindicated"; Q[82084] = "A Lesson in Literacy"; Q[86777] = "Master Feardred"; Q[86792] = "Thinning Their Forces"
+Q[86796] = "Later, Satyr"; Q[86797] = "Return to Rageroar"; Q[86798] = "Timbermaw Reinforcements"; Q[86814] = "Blackmaw Counter-Offensive"
+Q[87346] = "Chieftain Bloodmaw"; Q[91858] = "Diplomatic Incident"; Q[91859] = "A Curious Pair"; Q[91860] = "A Grim Fate"
+Q[91861] = "Into Fenris Keep"; Q[91862] = "Lumina Windsinger"; Q[92065] = "Blackmaw Reclamation"; Q[92066] = "The Twin Bears"
+Q[92067] = "Feeding Time!"; Q[92069] = "Claws That Rend, Tusks that Gore"; Q[92070] = "A Lost Memento"; Q[92343] = "Get to the Roots of It"
+Q[92344] = "Get to the Roots of It"; Q[92345] = "Beneath Nordrassil"; Q[92346] = "Beneath Nordrassil"; Q[92401] = "A Frightened Request"
+Q[92415] = "Remember That I Love You"; Q[92421] = "Light's Justice"; Q[92422] = "The Wrath of Rath'mael"; Q[92432] = "An Alarming Request"
+Q[92434] = "Blood in the Streets"; Q[92456] = "A Green Sample"; Q[92457] = "Starving Arcane"; Q[92458] = "Heart of Disruption"
+Q[92489] = "Power Overwhelming"; Q[92742] = "Testing the Wells"; Q[92744] = "Murloc Gills"; Q[92745] = "The State of the Mines"
+Q[92747] = "Moonbrook Espionage"; Q[92748] = "Explosive Consultation"; Q[92749] = "A Dynamite Plan"; Q[92750] = "Detonation at a Distance"
+Q[92751] = "Detonation at a Distance"; Q[92752] = "Explosive Consultation"; Q[92753] = "Destruction in Deadmines"; Q[92819] = "Destruction in Deadmines"
+Q[92914] = "Strange Pylons"; Q[93016] = "A Brief History Lesson"; Q[93341] = "Forlorn Gardens"; Q[93394] = "Meeting the Magister"
+Q[93404] = "Rot and Regret"; Q[93594] = "Word of the Woods"; Q[93601] = "Passing the Blame"; Q[93604] = "Agamaggan's Blood"
+Q[93680] = "Key to the City"; Q[93786] = "A Message in Blood"; Q[93787] = "Food for the Taking"; Q[94483] = "Show Them How It's Done"
+Q[94672] = "Encroaching Twilight"; Q[94680] = "Twilight Missives"; Q[94727] = "Digging for Answers"; Q[94744] = "The Wayward Warrior"
+Q[94745] = "Carving a Path"; Q[94748] = "Break Their Chains"; Q[94768] = "Bring Me His Head"; Q[94877] = "Saving Sunnyglade"
+Q[94879] = "Scraps of Knowledge"; Q[94881] = "Curious Trinkets"; Q[94886] = "The Western Front"; Q[94888] = "No Soldier Left Behind"
+Q[94889] = "Carving a Path"; Q[94890] = "Bring Me His Head"; Q[94891] = "News to Farholde"; Q[94907] = "A Small Favor"
+Q[94968] = "Eye of Mugg"; Q[94972] = "Tome of Twilight"; Q[94973] = "Krol'dok Moulding"; Q[94974] = "Key Ingredients"
+Q[94975] = "A Token of Vengeance"; Q[94980] = "Krol'dok Moulding"; Q[94981] = "Key Ingredients"; Q[94982] = "Eye of Mugg"
+Q[94983] = "Twilight Mementos"; Q[94984] = "Tome of Twilight"; Q[94997] = "Lingering Essence"; Q[94998] = "Curios of Curiosity"
+Q[95034] = "The Debt"; Q[95036] = "A Moon-Kissed Blade"; Q[95111] = "An Underrated Talent"; Q[95125] = "Ott's Masterwork"
+Q[95126] = "The Moonsilver Blade"; Q[95140] = "Old Fire-Eye"; Q[95161] = "Remember That I Love You"; Q[95189] = "Crest of Lordaeron"
+Q[95194] = "Our Man in Theramore"; Q[95195] = "Bloodied Insignia"; Q[95196] = "Watch Yer Back"; Q[95198] = "The Return of the King?"
+Q[95204] = "Crest of Lordaeron"; Q[95216] = "The New Plague"; Q[95250] = "Abominable Creatures"; Q[95262] = "The Secret Prison"
+Q[95263] = "Somber News"; Q[95278] = "It Is Time, Brother..."; Q[95283] = "The Missing Kor'kron"; Q[95284] = "The Elite of the Elite"
+Q[95285] = "Right Place, Wrong Time"; Q[95309] = "No Orc Left Behind"; Q[95417] = "The Purple Ones"; Q[95418] = "Spread the Word"
+Q[95420] = "Land of Giants"; Q[95424] = "Might Makes Right"; Q[95425] = "Unworthy Champion"; Q[95427] = "Twilight No More!"
+Q[95428] = "Clugfist's Decree"; Q[95431] = "Rumblings of Discontent"; Q[95432] = "Rise Up!"; Q[95454] = "The Honor of the Kor'kron"
+Q[95483] = "Thrall Needs to Know"; Q[95601] = "The Purple Ones"; Q[95602] = "Sickening Lights"; Q[95646] = "Horrors in the Highland"
+Q[95647] = "Lost in the Thicket Things"; Q[95663] = "Dragonmaw Rumors"; Q[95664] = "Elder Knowledge"; Q[95682] = "Open the Maw"
+Q[95697] = "Changing Tastes"; Q[95737] = "Seeking Caitlin"; Q[95748] = "The Gurubashi Legends of Old"; Q[95770] = "Locating the Lost City"
+Q[95772] = "Songblade Search"; Q[95773] = "Enemies in the Water"; Q[95775] = "The Drowned City"; Q[95776] = "The Only Good Brinescale..."
+Q[95786] = "An Acquaintance in Southshore"; Q[95787] = "Take Two With Water"; Q[95788] = "Magics of the Drowned City"; Q[95789] = "Shady Saltseers"
+Q[95790] = "Digestible Research"; Q[95791] = "The Saltseer Captain"; Q[95795] = "Fallen in the Fen"; Q[95798] = "The Web of Magic"
+Q[95799] = "Findings for the Explorer's League"; Q[95809] = "Heartwoven"; Q[95810] = "Lost Relic Carry"; Q[95924] = "Panic at the Digsite"
+Q[95925] = "Mapping the Way Forward"; Q[95926] = "The Dark Crystal"; Q[95928] = "Crystalline Elements"; Q[96010] = "Fragments of the Pylons"
+Q[96016] = "The Tempest's Weapons"; Q[96018] = "Powering the Pylons"; Q[96078] = "A Tale Spun Around the Fire"; Q[96135] = "Heed My Call"
+Q[96204] = "The Windshaper's Wrath"; Q[96264] = "Elemental Aid"; Q[96332] = "A Little Payback"; Q[96334] = "Blood Red Bandanas"
+Q[96335] = "The Man in the Iron Chains"; Q[96337] = "More Valuable Than Gold"; Q[96369] = "Bad News for Folkar"; Q[96381] = "A Bit of Wet Work"
+Q[96391] = "Underground Map"; Q[96393] = "Old Ironforge Incursion"; Q[96394] = "The Restless Dead"; Q[96395] = "An Ancient Grudge"
+Q[96403] = "Important Heirlooms"; Q[96438] = "Battle at the Mannoroc Coven"; Q[96770] = "The Witch Doctor's Head"; Q[96771] = "Vengeance of the Highborne"
+Q[96772] = "The Dragon's Journal"; Q[96773] = "The Coldbringer's Eye"; Q[96774] = "Ancient Gurubashi Idol"; Q[96775] = "Zum'rah's Head"
+Q[96776] = "An'she's Radiance"; Q[96800] = "Past Due"; Q[96984] = "Heart of Disruption"; Q[96986] = "The Grave Knight"
+Q[96987] = "Opportunistic Education"; Q[96988] = "Source of Power"; Q[97049] = "Essence of Seeping Slimes"; Q[97130] = "Ancient Gurubashi Secrets"
+Q[97173] = "Blackmaw Magic"; Q[97196] = "The Coldbringer's Eye"; Q[97197] = "Fragment of the Firelands"; Q[97198] = "Blackmaw Magic"
+Q[97287] = "Shrewd Negotiations"; Q[97288] = "Unending Torment"; Q[97289] = "Unending Torment"; Q[97290] = "Unending Torment"
+Q[97291] = "Unending Torment"; Q[97292] = "Unending Torment"; Q[97327] = "Blackmaw Pouches"; Q[98423] = "The Treaty of Understanding"
+Q[98815] = "Highland Hides"; Q[98823] = "Earthen Echo"; Q[98824] = "Prehistoric Prism"; Q[99156] = "Rear Guard Patrol"
 local function add(inst)
   for _, x in ipairs(ns.PROGRESSION) do
     if x.key == inst.key then for _, t in ipairs(inst.tracks) do table.insert(x.tracks, t) end return end
@@ -153,6 +238,14 @@ add({ key = "ragefirechasm", name = "Ragefire Chasm", kind = "dungeon", area = 2
     steps = { 5726, 5727, 5728, 5729, 5730 } },
   { key = "dq-ragefirechasm-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
     steps = { { quest = 5723, optional = true }, { quest = 5725, optional = true }, { quest = 5761, optional = true } } },
+} })
+add({ key = "hallofthanes", name = "Hall of Thanes", kind = "dungeon", area = 16919, tracks = {
+  { key = "dq-hallofthanes-96393-a", kind = "chain", name = "Old Ironforge Incursion", faction = "Alliance",
+    steps = { 96391, 96393 } },
+  { key = "dq-hallofthanes-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
+    steps = { { quest = 96394, optional = true }, { quest = 96395, optional = true }, { quest = 96403, optional = true }, { quest = 98423, optional = true } } },
+  { key = "dq-hallofthanes-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
+    steps = { { quest = 96395, optional = true }, { quest = 96403, optional = true } } },
 } })
 add({ key = "wailingcaverns", name = "Wailing Caverns", kind = "dungeon", area = 718, tracks = {
   { key = "dq-wailingcaverns-1491", kind = "chain", name = "Smart Drinks",
@@ -169,12 +262,30 @@ add({ key = "wailingcaverns", name = "Wailing Caverns", kind = "dungeon", area =
     steps = { { quest = 959, optional = true }, { quest = 962, optional = true }, { quest = 1486, optional = true }, { quest = 1487, optional = true } } },
 } })
 add({ key = "deadmines", name = "The Deadmines", kind = "dungeon", area = 1581, tracks = {
+  { key = "dq-deadmines-92819-a", kind = "chain", name = "Destruction in Deadmines", faction = "Alliance",
+    steps = { 92742, 92744, 92745, 92747, 92748, 92749, 92750, 92751, 92752, 92753, 92819 } },
   { key = "dq-deadmines-166-a", kind = "chain", name = "The Defias Brotherhood", faction = "Alliance",
     steps = { 65, 132, 135, 141, 142, 155, 166, { quest = 214, optional = true } } },
   { key = "dq-deadmines-1806-a", kind = "chain", name = "The Test of Righteousness", faction = "Alliance", classes = 2, also = { "Shadowfang Keep", "Blackfathom Deeps" },
     steps = { 1649, 1650, 1651, 1652, 1653, 1654, { quest = 1442, optional = true }, 1806 } },
+  { key = "dq-deadmines-95140-h", kind = "chain", name = "Old Fire-Eye", faction = "Horde", classes = 2, also = { "Shadowfang Keep" },
+    steps = { 91858, 91859, 91860, 91861, 91862, 96204, 95034, 95036, 95111, 95125, 95126, 95140 } },
   { key = "dq-deadmines-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
     steps = { { quest = 167, optional = true }, { quest = 168, optional = true }, { quest = 2040, optional = true } } },
+} })
+add({ key = "ruinsoflordaeron", name = "Ruins of Lordaeron", kind = "dungeon", area = 16611, tracks = {
+  { key = "dq-ruinsoflordaeron-97292-h", kind = "chain", name = "Unending Torment", faction = "Horde",
+    steps = { 97288, 97289, 97290, 97291, 97292 } },
+  { key = "dq-ruinsoflordaeron-92422-h", kind = "chain", name = "The Wrath of Rath'mael", faction = "Horde",
+    steps = { 356, 99156, 92422 } },
+  { key = "dq-ruinsoflordaeron-95161-a", kind = "chain", name = "Remember That I Love You", faction = "Alliance",
+    steps = { 92415, 95161 } },
+  { key = "dq-ruinsoflordaeron-95216-h", kind = "chain", name = "The New Plague", faction = "Horde",
+    steps = { 447, 450, 451, 95216 } },
+  { key = "dq-ruinsoflordaeron-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
+    steps = { { quest = 95189, optional = true }, { quest = 95195, optional = true }, { quest = 95250, optional = true } } },
+  { key = "dq-ruinsoflordaeron-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
+    steps = { { quest = 92401, optional = true }, { quest = 92421, optional = true }, { quest = 95204, optional = true } } },
 } })
 add({ key = "shadowfangkeep", name = "Shadowfang Keep", kind = "dungeon", area = 209, tracks = {
   { key = "dq-shadowfangkeep-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
@@ -206,6 +317,26 @@ add({ key = "stockade", name = "The Stockade", kind = "dungeon", area = 717, tra
   { key = "dq-stockade-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
     steps = { { quest = 377, optional = true }, { quest = 386, optional = true }, { quest = 387, optional = true }, { quest = 388, optional = true } } },
 } })
+add({ key = "excavationsite", name = "Excavation Site: Wetlands", kind = "dungeon", area = 16732, tracks = {
+  { key = "dq-excavationsite-98815-a", kind = "chain", name = "Highland Hides", faction = "Alliance",
+    steps = { 469, 98815 } },
+  { key = "dq-excavationsite-95646-a", kind = "chain", name = "Horrors in the Highland", faction = "Alliance",
+    steps = { 276, 277, 275, 95646 } },
+  { key = "dq-excavationsite-95682-h", kind = "chain", name = "Open the Maw", faction = "Horde",
+    steps = { 95663, 95682 } },
+  { key = "dq-excavationsite-95795-a", kind = "chain", name = "Fallen in the Fen", faction = "Alliance",
+    steps = { 95772, 95795 } },
+  { key = "dq-excavationsite-95809-a", kind = "chain", name = "Heartwoven", faction = "Alliance",
+    steps = { 95647, 95809 } },
+  { key = "dq-excavationsite-98823-h", kind = "chain", name = "Earthen Echo", faction = "Horde",
+    steps = { 95664, 98823 } },
+  { key = "dq-excavationsite-98824-a", kind = "chain", name = "Prehistoric Prism", faction = "Alliance",
+    steps = { 95810, 98824 } },
+  { key = "dq-excavationsite-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
+    steps = { { quest = 95737, optional = true } } },
+  { key = "dq-excavationsite-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
+    steps = { { quest = 95697, optional = true } } },
+} })
 add({ key = "gnomeregan", name = "Gnomeregan", kind = "dungeon", area = 721, tracks = {
   { key = "dq-gnomeregan-2922-a", kind = "chain", name = "Save Techbot's Brain!", faction = "Alliance",
     steps = { 2923, 2922 } },
@@ -235,10 +366,24 @@ add({ key = "razorfenkraul", name = "Razorfen Kraul", kind = "dungeon", area = 4
     steps = { 1823, 1824, 1825, 1838, 1839, { quest = 1840, optional = true }, { quest = 1841, optional = true }, { quest = 1848, optional = true }, 1842, { quest = 1844, optional = true }, { quest = 1846, optional = true }, 1843, { quest = 1845, optional = true }, { quest = 1847, optional = true } } },
   { key = "dq-razorfenkraul-1101-a", kind = "chain", name = "The Crone of the Kraul", faction = "Alliance",
     steps = { 1100, 1101 } },
+  { key = "dq-razorfenkraul-79442-h", kind = "chain", name = "The Tempest's Weapons", faction = "Horde", classes = 64,
+    steps = { 79360, 79364, 79361, 79366, 79442 } },
+  { key = "dq-razorfenkraul-96016-a", kind = "chain", name = "The Tempest's Weapons", faction = "Alliance", classes = 64,
+    steps = { 96264, 79358, 96135, 96016 } },
   { key = "dq-razorfenkraul-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
     steps = { { quest = 1142, optional = true }, { quest = 1144, optional = true }, { quest = 1221, optional = true } } },
   { key = "dq-razorfenkraul-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
     steps = { { quest = 1102, optional = true }, { quest = 1144, optional = true }, { quest = 1221, optional = true } } },
+} })
+add({ key = "cityofdalaran", name = "City of Dalaran", kind = "dungeon", area = 16560, tracks = {
+  { key = "dq-cityofdalaran-92457-a", kind = "chain", name = "Starving Arcane", faction = "Alliance",
+    steps = { 92432, 92457, { quest = 92458, optional = true } } },
+  { key = "dq-cityofdalaran-97287-h", kind = "chain", name = "Shrewd Negotiations", faction = "Horde",
+    steps = { { all = { 544, 93680 } }, 545, 92434, 96984, 97287 } },
+  { key = "dq-cityofdalaran-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
+    steps = { { quest = 92456, optional = true }, { quest = 92489, optional = true } } },
+  { key = "dq-cityofdalaran-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
+    steps = { { quest = 96986, optional = true }, { quest = 96987, optional = true }, { quest = 96988, optional = true } } },
 } })
 add({ key = "scarletmonastery", name = "Scarlet Monastery", kind = "dungeon", area = 796, tracks = {
   { key = "dq-scarletmonastery-1113-h", kind = "chain", name = "Hearts of Zeal", faction = "Horde", also = { "Razorfen Kraul" },
@@ -249,20 +394,46 @@ add({ key = "scarletmonastery", name = "Scarlet Monastery", kind = "dungeon", ar
     steps = { 261, 1052, 1053 } },
   { key = "dq-scarletmonastery-1952", kind = "chain", name = "Mage's Wand", classes = 128,
     steps = { 1947, 1949, 1950, 1951, 1952 } },
+  { key = "dq-scarletmonastery-79970-a", kind = "chain", name = "Aeonas the Vindicated", faction = "Alliance", classes = 2,
+    steps = { 78088, 78089, 78090, 78091, 78092, 78093, 96438, 79939, 79940, 79945, 79946, 79963, 79970 } },
   { key = "dq-scarletmonastery-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
-    steps = { { quest = 1050, optional = true } } },
+    steps = { { quest = 1050, optional = true }, { quest = 96800, optional = true } } },
   { key = "dq-scarletmonastery-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
     steps = { { quest = 1048, optional = true }, { quest = 1049, optional = true }, { quest = 1051, optional = true } } },
+} })
+add({ key = "drownedcity", name = "The Drowned City", kind = "dungeon", area = 16550, tracks = {
+  { key = "dq-drownedcity-95798-a", kind = "chain", name = "The Web of Magic", faction = "Alliance",
+    steps = { { all = { 203, 204 } }, 207, { quest = 574, optional = true }, 205, { quest = 202, optional = true }, 95786, { quest = 206, optional = true }, 95788, { quest = 95787, optional = true }, 95798, { quest = 95799, optional = true } } },
+  { key = "dq-drownedcity-96078-h", kind = "chain", name = "A Tale Spun Around the Fire", faction = "Horde",
+    steps = { 629, 95748, 95770, 95775, { quest = 95773, optional = true }, 96078, { quest = 95776, optional = true } } },
+  { key = "dq-drownedcity-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
+    steps = { { quest = 95789, optional = true }, { quest = 95791, optional = true }, { quest = 97130, optional = true } } },
+  { key = "dq-drownedcity-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
+    steps = { { quest = 95789, optional = true }, { quest = 95791, optional = true }, { quest = 96774, optional = true } } },
 } })
 add({ key = "razorfendowns", name = "Razorfen Downs", kind = "dungeon", area = 722, tracks = {
   { key = "dq-razorfendowns-6521-h", kind = "chain", name = "An Unholy Alliance", faction = "Horde", also = { "Razorfen Kraul" },
     steps = { 6522, 6521 } },
   { key = "dq-razorfendowns-3525", kind = "chain", name = "Extinguishing the Idol",
     steps = { 3523, 3525 } },
+  { key = "dq-razorfendowns-93604", kind = "chain", name = "Agamaggan's Blood", also = { "Maraudon" },
+    steps = { 92914, 96010, 96018, 93016, 93394, 93341, 93594, 93404, 93601, 93604 } },
   { key = "dq-razorfendowns-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
-    steps = { { quest = 3636, optional = true }, { quest = 6626, optional = true } } },
+    steps = { { quest = 3636, optional = true }, { quest = 6626, optional = true }, { quest = 96773, optional = true } } },
   { key = "dq-razorfendowns-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
-    steps = { { quest = 3341, optional = true }, { quest = 6626, optional = true } } },
+    steps = { { quest = 3341, optional = true }, { quest = 6626, optional = true }, { quest = 97196, optional = true } } },
+} })
+add({ key = "kroldokstronghold", name = "Krol'dok Stronghold", kind = "dungeon", area = 16842, tracks = {
+  { key = "dq-kroldokstronghold-94974-h", kind = "chain", name = "Key Ingredients", faction = "Horde",
+    steps = { 94973, 94974 } },
+  { key = "dq-kroldokstronghold-94981-a", kind = "chain", name = "Key Ingredients", faction = "Alliance",
+    steps = { 94980, 94981 } },
+  { key = "dq-kroldokstronghold-94998-a", kind = "chain", name = "Curios of Curiosity", faction = "Alliance",
+    steps = { 94881, { any = { 94877, 94879 } }, 94886, { quest = 94907, optional = true }, 94888, { quest = 94984, optional = true }, 94889, 94890, 94983, { quest = 94891, optional = true }, 94997, { quest = 94982, optional = true }, 94998 } },
+  { key = "dq-kroldokstronghold-94968-h", kind = "chain", name = "Eye of Mugg", faction = "Horde",
+    steps = { 93786, 93787, 94483, { all = { 94672, 94680 } }, 94727, 95417, { all = { 95601, 95602 } }, 95427, 95418, 95420, { all = { 95424, 95425 } }, 95428, 94744, 94748, 94745, 95431, 95432, 94768, 95278, { quest = 94975, optional = true }, 94968, { quest = 94972, optional = true } } },
+  { key = "dq-kroldokstronghold-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
+    steps = { { quest = 96771, optional = true } } },
 } })
 add({ key = "uldaman", name = "Uldaman", kind = "dungeon", area = 1337, tracks = {
   { key = "dq-uldaman-704-a", kind = "chain", name = "Agmond's Fate", faction = "Alliance",
@@ -305,8 +476,12 @@ add({ key = "zulfarrak", name = "Zul'Farrak", kind = "dungeon", area = 1176, tra
     steps = { 2933, 2934, 2935, 2936, 2937, 2938 } },
   { key = "dq-zulfarrak-8182", kind = "chain", name = "The Hand of Rastakhan", also = { "Sunken Temple", "Blackrock Spire" },
     steps = { 3520, 3527, 4787, 3528, 5065, 4788, 8181, 8182 } },
-  { key = "dq-zulfarrak-other", kind = "optional", name = "Other quests", loose = true,
-    steps = { { quest = 2768, optional = true }, { quest = 2770, optional = true }, { quest = 2846, optional = true }, { quest = 2861, optional = true }, { quest = 3042, optional = true } } },
+  { key = "dq-zulfarrak-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
+    steps = { { quest = 2768, optional = true }, { quest = 2770, optional = true }, { quest = 2846, optional = true }, { quest = 2861, optional = true }, { quest = 3042, optional = true }, { quest = 96770, optional = true } } },
+  { key = "dq-zulfarrak-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
+    steps = { { quest = 2768, optional = true }, { quest = 2770, optional = true }, { quest = 2846, optional = true }, { quest = 2861, optional = true }, { quest = 3042, optional = true }, { quest = 96775, optional = true } } },
+  { key = "dq-zulfarrak-class128", kind = "optional", name = "Class quests", classes = 128, loose = true,
+    steps = { { quest = 82084, optional = true } } },
 } })
 add({ key = "maraudon", name = "Maraudon", kind = "dungeon", area = 2100, tracks = {
   { key = "dq-maraudon-7046", kind = "chain", name = "The Scepter of Celebras",
@@ -314,7 +489,17 @@ add({ key = "maraudon", name = "Maraudon", kind = "dungeon", area = 2100, tracks
   { key = "dq-maraudon-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
     steps = { { quest = 7028, optional = true }, { quest = 7041, optional = true }, { quest = 7065, optional = true }, { quest = 7066, optional = true }, { quest = 7067, optional = true }, { quest = 7070, optional = true } } },
   { key = "dq-maraudon-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
-    steps = { { quest = 7028, optional = true }, { quest = 7029, optional = true }, { quest = 7064, optional = true }, { quest = 7066, optional = true }, { quest = 7067, optional = true }, { quest = 7068, optional = true } } },
+    steps = { { quest = 7028, optional = true }, { quest = 7029, optional = true }, { quest = 7064, optional = true }, { quest = 7066, optional = true }, { quest = 7067, optional = true }, { quest = 7068, optional = true }, { quest = 96776, optional = true } } },
+} })
+add({ key = "alcazprison", name = "Alcaz Prison", kind = "dungeon", area = 16620, tracks = {
+  { key = "dq-alcazprison-95263-a", kind = "chain", name = "Somber News", faction = "Alliance",
+    steps = { 95194, 95196, 95198, 95262, { quest = 96381, optional = true }, 95263 } },
+  { key = "dq-alcazprison-95483-h", kind = "chain", name = "Thrall Needs to Know", faction = "Horde",
+    steps = { 95283, 95284, 95285, 95309, { quest = 96332, optional = true }, { quest = 96334, optional = true }, 95454, 96369, 95483 } },
+  { key = "dq-alcazprison-96337", kind = "chain", name = "More Valuable Than Gold",
+    steps = { 96335, 96337 } },
+  { key = "dq-alcazprison-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
+    steps = { { quest = 96772, optional = true } } },
 } })
 add({ key = "sunkentemple", name = "Sunken Temple", kind = "dungeon", area = 1477, tracks = {
   { key = "dq-sunkentemple-1445-h", kind = "chain", name = "The Temple of Atal'Hakkar", faction = "Horde",
@@ -374,9 +559,21 @@ add({ key = "blackrockdepths", name = "Blackrock Depths", kind = "dungeon", area
   { key = "dq-blackrockdepths-4004-h", kind = "chain", name = "The Princess Saved?", faction = "Horde",
     steps = { 3906, 3981, { quest = 3907, optional = true }, 3982, 4001, 4002, 4003, 4004 } },
   { key = "dq-blackrockdepths-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
-    steps = { { quest = 4083, optional = true }, { quest = 4123, optional = true }, { quest = 4201, optional = true }, { quest = 4286, optional = true }, { quest = 4295, optional = true }, { quest = 4342, optional = true }, { quest = 7604, optional = true }, { quest = 9015, optional = true } } },
+    steps = { { quest = 4083, optional = true }, { quest = 4123, optional = true }, { quest = 4201, optional = true }, { quest = 4286, optional = true }, { quest = 4295, optional = true }, { quest = 4342, optional = true }, { quest = 7604, optional = true } } },
   { key = "dq-blackrockdepths-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
-    steps = { { quest = 4083, optional = true }, { quest = 4123, optional = true }, { quest = 4201, optional = true }, { quest = 4295, optional = true }, { quest = 7201, optional = true }, { quest = 7604, optional = true }, { quest = 9015, optional = true } } },
+    steps = { { quest = 4083, optional = true }, { quest = 4123, optional = true }, { quest = 4201, optional = true }, { quest = 4295, optional = true }, { quest = 7201, optional = true }, { quest = 7604, optional = true }, { quest = 97197, optional = true } } },
+} })
+add({ key = "blackmawhold", name = "Blackmaw Hold", kind = "dungeon", area = 16554, tracks = {
+  { key = "dq-blackmawhold-92343-h", kind = "chain", name = "Get to the Roots of It", faction = "Horde",
+    steps = { 92346, 92343 } },
+  { key = "dq-blackmawhold-92344-a", kind = "chain", name = "Get to the Roots of It", faction = "Alliance",
+    steps = { 92345, 92344 } },
+  { key = "dq-blackmawhold-92065", kind = "chain", name = "Blackmaw Reclamation",
+    steps = { 86777, 86792, 86796, 86797, 86798, 87346, 86814, 92065 } },
+  { key = "dq-blackmawhold-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
+    steps = { { quest = 92066, optional = true }, { quest = 92067, optional = true }, { quest = 92069, optional = true }, { quest = 92070, optional = true }, { quest = 97173, optional = true }, { quest = 97327, optional = true } } },
+  { key = "dq-blackmawhold-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
+    steps = { { quest = 92066, optional = true }, { quest = 92067, optional = true }, { quest = 92069, optional = true }, { quest = 92070, optional = true }, { quest = 97198, optional = true }, { quest = 97327, optional = true } } },
 } })
 add({ key = "blackrockspire", name = "Blackrock Spire", kind = "dungeon", area = 1583, tracks = {
   { key = "dq-blackrockspire-4983-h", kind = "chain", name = "Bijou's Reconnaissance Report", faction = "Horde",
@@ -393,10 +590,14 @@ add({ key = "blackrockspire", name = "Blackrock Spire", kind = "dungeon", area =
     steps = { 5160, 5161, 5162, 5164, 5166, { quest = 5167, optional = true } } },
   { key = "dq-blackrockspire-7486", kind = "chain", name = "A Hero's Reward",
     steps = { { all = { 6804, 6805 } }, 6821, 6822, 6823, 6824, 7486 } },
+  { key = "dq-blackrockspire-8999-a", kind = "chain", name = "Saving the Best for Last", faction = "Alliance", classes = 1439, also = { "Blackrock Depths", "Dire Maul", "Scholomance", "Stratholme" },
+    steps = { { any = { 8905, 8906, 8907, 8908, 8909, 8910, 8911, 8912 } }, 8922, 8921, 8924, 8925, 8928, 8977, { any = { 8926, 8931, 8932, 8933, 8934, 8935, 8936, 8937 } }, 8929, 8945, 8946, 8947, 8948, 8949, 8950, 9015, { any = { 8951, 8952, 8953, 8954, 8955, 8956, 8958, 8959 } }, 8960, 8961, { all = { 8962, 8963, 8964, 8965 } }, { any = { 8966, 8967, 8968, 8969 } }, 8970, { all = { 8985, 8986, 8987, 8988 } }, { any = { 8989, 8990, 8991, 8992 } }, 8994, 8995, 8996, 8997, 8999, { quest = 9000, optional = true }, { quest = 9001, optional = true }, { quest = 9002, optional = true }, { quest = 9003, optional = true }, { quest = 9004, optional = true }, { quest = 9005, optional = true }, { quest = 9006, optional = true } } },
+  { key = "dq-blackrockspire-9007-h", kind = "chain", name = "Saving the Best for Last", faction = "Horde", classes = 1501, also = { "Blackrock Depths", "Dire Maul", "Scholomance", "Stratholme" },
+    steps = { { any = { 8913, 8914, 8915, 8916, 8917, 8918, 8919, 8920 } }, 8923, 8921, 8924, 8925, 8928, 8978, { any = { 8927, 8938, 8939, 8940, 8941, 8942, 8943, 8944 } }, 8930, 8945, 8946, 8947, 8948, 8949, 8950, 9015, { any = { 8957, 9016, 9017, 9018, 9019, 9020, 9021, 9022 } }, 9032, 8961, { all = { 8962, 8963, 8964, 8965 } }, { any = { 8966, 8967, 8968, 8969 } }, 8970, { all = { 8985, 8986, 8987, 8988 } }, { any = { 8989, 8990, 8991, 8992 } }, 8994, 8995, 8996, 8998, 9007, { quest = 9008, optional = true }, { quest = 9009, optional = true }, { quest = 9010, optional = true }, { quest = 9011, optional = true }, { quest = 9012, optional = true }, { quest = 9013, optional = true }, { quest = 9014, optional = true } } },
   { key = "dq-blackrockspire-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
-    steps = { { quest = 4701, optional = true }, { quest = 4729, optional = true }, { quest = 4862, optional = true }, { quest = 4866, optional = true }, { quest = 4867, optional = true }, { quest = 5124, optional = true } } },
+    steps = { { quest = 4701, optional = true }, { quest = 4729, optional = true }, { quest = 4862, optional = true }, { quest = 4866, optional = true }, { quest = 4867, optional = true }, { quest = 5124, optional = true }, { quest = 9319, optional = true } } },
   { key = "dq-blackrockspire-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
-    steps = { { quest = 4724, optional = true }, { quest = 4729, optional = true }, { quest = 4862, optional = true }, { quest = 4866, optional = true }, { quest = 4867, optional = true }, { quest = 5124, optional = true } } },
+    steps = { { quest = 4724, optional = true }, { quest = 4729, optional = true }, { quest = 4862, optional = true }, { quest = 4866, optional = true }, { quest = 4867, optional = true }, { quest = 5124, optional = true }, { quest = 9386, optional = true } } },
 } })
 add({ key = "diremaul", name = "Dire Maul", kind = "dungeon", area = 2557, tracks = {
   { key = "dq-diremaul-7488-a", kind = "chain", name = "Lethtendris's Web", faction = "Alliance",
@@ -420,9 +621,9 @@ add({ key = "diremaul", name = "Dire Maul", kind = "dungeon", area = 2557, track
   { key = "dq-diremaul-7877-h", kind = "chain", name = "The Treasure of the Shen'dralar", faction = "Horde",
     steps = { 7461, 7877 } },
   { key = "dq-diremaul-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
-    steps = { { quest = 619, optional = true }, { quest = 1193, optional = true }, { quest = 1318, optional = true }, { quest = 5528, optional = true }, { quest = 7441, optional = true }, { quest = 7482, optional = true }, { quest = 7483, optional = true }, { quest = 7484, optional = true }, { quest = 7485, optional = true }, { quest = 7703, optional = true } } },
+    steps = { { quest = 619, optional = true }, { quest = 1193, optional = true }, { quest = 1318, optional = true }, { quest = 5528, optional = true }, { quest = 7441, optional = true }, { quest = 7482, optional = true }, { quest = 7483, optional = true }, { quest = 7484, optional = true }, { quest = 7485, optional = true }, { quest = 7703, optional = true }, { quest = 9319, optional = true } } },
   { key = "dq-diremaul-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
-    steps = { { quest = 619, optional = true }, { quest = 1193, optional = true }, { quest = 1318, optional = true }, { quest = 5528, optional = true }, { quest = 7441, optional = true }, { quest = 7481, optional = true }, { quest = 7483, optional = true }, { quest = 7484, optional = true }, { quest = 7485, optional = true }, { quest = 7703, optional = true } } },
+    steps = { { quest = 619, optional = true }, { quest = 1193, optional = true }, { quest = 1318, optional = true }, { quest = 5528, optional = true }, { quest = 7441, optional = true }, { quest = 7481, optional = true }, { quest = 7483, optional = true }, { quest = 7484, optional = true }, { quest = 7485, optional = true }, { quest = 7703, optional = true }, { quest = 9386, optional = true } } },
   { key = "dq-diremaul-class1", kind = "optional", name = "Class quests", classes = 1, loose = true,
     steps = { { quest = 7499, optional = true } } },
   { key = "dq-diremaul-class2", kind = "optional", name = "Class quests", classes = 2, loose = true,
@@ -453,6 +654,12 @@ add({ key = "scholomance", name = "Scholomance", kind = "dungeon", area = 2057, 
     steps = { 5343, 5344 } },
   { key = "dq-scholomance-5466", kind = "chain", name = "The Lich, Ras Frostwhisper", also = { "Stratholme" },
     steps = { 5382, 5515, 5384, 5461, 5462, 5463, 5464, 5465, 5466 } },
+  { key = "dq-scholomance-7669-h", kind = "chain", name = "Again Into the Great Ossuary", faction = "Horde", classes = 64,
+    steps = { 7667, { any = { 7668, 8258 } }, 7669 } },
+  { key = "dq-scholomance-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
+    steps = { { quest = 9319, optional = true } } },
+  { key = "dq-scholomance-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
+    steps = { { quest = 9386, optional = true } } },
 } })
 add({ key = "stratholme", name = "Stratholme", kind = "dungeon", area = 2017, tracks = {
   { key = "dq-stratholme-5063", kind = "chain", name = "Cap of the Scarlet Savant", also = { "Scholomance", "Blackrock Spire" },
@@ -471,18 +678,29 @@ add({ key = "stratholme", name = "Stratholme", kind = "dungeon", area = 2017, tr
     steps = { 6133, 6135, 6163 } },
   { key = "dq-stratholme-7666-a", kind = "chain", name = "Again Into the Great Ossuary", faction = "Alliance", classes = 2,
     steps = { 7638, 7637, 7639, 7640, 7641, 7642, 7643, { quest = 7648, optional = true }, 7644, 7646, 7647, 7666 } },
-  { key = "dq-stratholme-other", kind = "optional", name = "Other quests", loose = true,
-    steps = { { quest = 5214, optional = true }, { quest = 5243, optional = true } } },
+  { key = "dq-stratholme-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
+    steps = { { quest = 5214, optional = true }, { quest = 5243, optional = true }, { quest = 9319, optional = true } } },
+  { key = "dq-stratholme-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
+    steps = { { quest = 5214, optional = true }, { quest = 5243, optional = true }, { quest = 9386, optional = true } } },
+} })
+add({ key = "shapersterrace", name = "The Shaper's Terrace", kind = "dungeon", area = 16667, tracks = {
+  { key = "dq-shapersterrace-other-a", kind = "optional", name = "Other quests", faction = "Alliance", loose = true,
+    steps = { { quest = 95790, optional = true }, { quest = 95924, optional = true }, { quest = 95925, optional = true } } },
+  { key = "dq-shapersterrace-other-h", kind = "optional", name = "Other quests", faction = "Horde", loose = true,
+    steps = { { quest = 95926, optional = true }, { quest = 95928, optional = true }, { quest = 97049, optional = true } } },
 } })
 -- the window's order (by level)
-ns.PROG_ORDER = { "ragefirechasm", "wailingcaverns", "deadmines", "shadowfangkeep", "blackfathomdeeps", "stockade", "gnomeregan", "razorfenkraul", "scarletmonastery", "razorfendowns", "uldaman", "zulfarrak", "maraudon", "sunkentemple", "blackrockdepths", "blackrockspire", "diremaul", "scholomance", "stratholme" }
+ns.PROG_ORDER = { "ragefirechasm", "hallofthanes", "wailingcaverns", "deadmines", "ruinsoflordaeron", "shadowfangkeep", "blackfathomdeeps", "stockade", "excavationsite", "gnomeregan", "razorfenkraul", "cityofdalaran", "scarletmonastery", "drownedcity", "razorfendowns", "kroldokstronghold", "uldaman", "zulfarrak", "maraudon", "alcazprison", "sunkentemple", "blackrockdepths", "blackmawhold", "blackrockspire", "diremaul", "scholomance", "stratholme", "shapersterrace" }
 ns.PROG_ALSO = {
   blackfathomdeeps = { "dq-deadmines-1806-a" },
+  blackrockdepths = { "dq-blackrockspire-8999-a", "dq-blackrockspire-9007-h" },
   blackrockspire = { "dq-zulfarrak-8182", "dq-scholomance-4771", "dq-stratholme-5063" },
   deadmines = { "dq-stockade-396-a" },
+  diremaul = { "dq-blackrockspire-8999-a", "dq-blackrockspire-9007-h" },
+  maraudon = { "dq-razorfendowns-93604" },
   razorfenkraul = { "dq-scarletmonastery-1113-h", "dq-razorfendowns-6521-h" },
-  scholomance = { "dq-stratholme-5063" },
-  shadowfangkeep = { "dq-deadmines-1806-a" },
-  stratholme = { "dq-scholomance-5466" },
+  scholomance = { "dq-blackrockspire-8999-a", "dq-blackrockspire-9007-h", "dq-stratholme-5063" },
+  shadowfangkeep = { "dq-deadmines-1806-a", "dq-deadmines-95140-h" },
+  stratholme = { "dq-blackrockspire-8999-a", "dq-blackrockspire-9007-h", "dq-scholomance-5466" },
   sunkentemple = { "dq-zulfarrak-8182" },
 }
