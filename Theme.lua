@@ -184,6 +184,44 @@ function UI.FoldButton(parent, size)
   return b
 end
 
+-- (3.2.0 test 5) on Siobi Minimap's bottom row its slot draws the border (the same one round the clock,
+-- the calendar and the add-on count): the +/- goes bare there, a gold glyph only. Off: back to its own.
+function UI.FoldBare(b, on)
+  on = on and true or false
+  if b.bare == on then return end
+  b.bare = on
+  if not b.gh then
+    local function bar()
+      local t = b:CreateTexture(nil, "OVERLAY")
+      t:SetTexture("Interface\\Buttons\\WHITE8X8")
+      t:SetPoint("CENTER")
+      UI.Crisp(t)
+      t:Hide()
+      return t
+    end
+    b.gh, b.gv = bar(), bar()
+    local paint = b.Paint
+    function b.Paint(...)
+      paint(...)
+      if not b.bare then b.gh:Hide(); b.gv:Hide(); return end
+      if b.icon then b.icon:Hide() end
+      if b.SetBackdropColor then b:SetBackdropColor(0, 0, 0, 0); b:SetBackdropBorderColor(0, 0, 0, 0) end
+      if b.h then b.h:Hide(); b.v:Hide() end
+      local g = b.hover and { 1, 0.86, 0.5 } or { 1, 0.82, 0 }
+      local w = math.max(5, math.floor((b:GetHeight() or 18) * 0.5))
+      b.gh:SetSize(w, 2); b.gv:SetSize(2, w)
+      b.gh:SetVertexColor(g[1], g[2], g[3], 1); b.gv:SetVertexColor(g[1], g[2], g[3], 1)
+      b.gh:Show(); b.gv:SetShown(not b.open)
+    end
+    b:HookScript("OnEnter", function(self) if self.bare then self.Paint(self.open, true) end end)
+    b:HookScript("OnLeave", function(self) if self.bare then self.Paint(self.open, false) end end)
+  end
+  if b.hi then b.hi:SetAlpha(on and 0 or 1) end
+  if b.icon then b.icon:SetShown(not on) end
+  if b.h then b.h:Show(); b.v:SetShown(not b.open) end
+  b.Paint(b.open, b.hover)
+end
+
 -- Zone / All: the damage meter's session box (dark, bronze-rimmed, lighter on hover, pressed while
 -- held) round the gold word. The art reaches about 5 past its visible box, so it's laid 7 out of the
 -- button each way as Blizzard lays it (WowStyle2DropdownTemplate). False if the client lacks it.

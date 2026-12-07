@@ -1459,6 +1459,7 @@ def _():
     C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
     local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
     local slot = MOCK.obj("SiobiMinimapFoldSlot"); slot._w, slot._h, slot._eff = 18, 18, 0.9
+    slot.siobiBezel = true; slot.GetFrameStrata = function() return "MEDIUM" end; slot.GetFrameLevel = function() return 11 end
     local gslot = MOCK.obj("SiobiMinimapGearSlot"); gslot._w, gslot._h, gslot._eff = 18, 18, 0.9
     SLOT, GSLOT = nil, nil
     SiobiMinimap = { API = 5, GetFrame = function() return sf end, SetJoinedBelow = function() end,
@@ -1466,6 +1467,10 @@ def _():
       SetFoldSlot = function(on) SLOT = on; return on and slot or nil end,
       SetGearSlot = function(on) GSLOT = on; return on and gslot or nil end,
       GetBorder = function() return { kind = "unitframe", line = 3.5, inset = 3, size = 6 } end }
+    STRATA, LEVEL = {}, {}
+    MOCK.methods.SetFrameStrata = function(s, v) STRATA[s] = v end
+    MOCK.methods.GetFrameStrata = function(s) return STRATA[s] or "LOW" end
+    MOCK.methods.SetFrameLevel = function(s, v) LEVEL[s] = v end
     NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
     NS.topBar.gear._h = 22; NS.topBar.fold._h = 18; NS.Refresh(); MOCK.RunTimers()
     local bar = NS.topBar
@@ -1473,6 +1478,7 @@ def _():
     local fp, gp = bar.fold._points, bar.gear._points
     assert(fp[1] == "CENTER" and fp[2] == slot and fp[4] == 0 and fp[5] == 0, "the fold on its slot")
     assert(math.abs(bar.fold._scale - (18 * 0.9) / 18) < 1e-9, "the slot's height on screen: " .. tostring(bar.fold._scale))
+    assert(bar.fold.bare and bar.fold.gh and bar.fold.gh._shown ~= false and STRATA[bar.fold] == "MEDIUM" and LEVEL[bar.fold] == 13, "bare: " .. tostring(bar.fold.bare) .. tostring(bar.fold.gh) .. tostring(STRATA[bar.fold]) .. tostring(LEVEL[bar.fold]) .. tostring(bar.fold.kind))
     assert(gp[1] == "CENTER" and gp[2] == gslot and gp[4] == 0 and gp[5] == 0, "the gear on its slot, inside the corner")
     assert(math.abs(bar.gear._scale - (18 * 0.9) / 22) < 1e-9, "scaled to it: " .. tostring(bar.gear._scale))
     -- folded: both still there (the fold is how the list opens again)
@@ -1487,6 +1493,7 @@ def _():
     assert(SLOT == true and GSLOT == true)
     NS.db.attachMinimap = false; NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
     assert(SLOT == false and GSLOT == false and NS.topBar.fold._points[2] == NS.topBar and NS.topBar.fold._scale == 1 and NS.topBar.gear._scale == 1, "detached: on the bar again")
+    assert(not NS.topBar.fold.bare and STRATA[NS.topBar.fold] ~= "MEDIUM", "its own look again")
     -- an older Siobi Minimap (only the fold slot): the gear on its top border's right
     NS.db.attachMinimap = true; SiobiMinimap.SetGearSlot = nil
     NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()

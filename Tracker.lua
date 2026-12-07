@@ -1298,15 +1298,34 @@ end
 -- (test 4) the gear likewise on a slot inside the minimap's top-right corner (SetGearSlot). (One
 -- table: the file's main chunk is near Lua 5.1's 200 locals.)
 local Slot = {}
-function Slot.Release()
+function Slot.Release(h)
   local api = _G.SiobiMinimap
   local ok = type(api) == "table"
   if Slot.fold and ok and type(api.SetFoldSlot) == "function" then pcall(api.SetFoldSlot, false) end
   if Slot.gear and ok and type(api.SetGearSlot) == "function" then pcall(api.SetGearSlot, false) end
   Slot.fold, Slot.gear = nil, nil
+  Slot.Home(h)
+end
+-- off the slots: its own look, strata and level again
+function Slot.Home(h)
+  h = h or ns.topBar
+  if not h then return end
+  for _, b in ipairs({ h.fold, h.gear }) do
+    if b and b.homeStrata ~= nil then
+      if b.homeStrata then b:SetFrameStrata(b.homeStrata) end
+      if b.homeLevel then b:SetFrameLevel(b.homeLevel) end
+      b.homeStrata, b.homeLevel = nil, nil
+    end
+  end
+  if h.fold and h.fold.bare then ns.UI.FoldBare(h.fold, false) end
 end
 -- a button on a slot of the minimap's: its height the slot's on screen, on its middle
-function Slot.Put(b, slot)
+function Slot.Put(b, slot, fold)
+  -- (test 5) in the slot's strata, over it (Siobi Minimap lifts its chrome above the map's icons)
+  if b.homeStrata == nil then b.homeStrata, b.homeLevel = b:GetFrameStrata() or false, b:GetFrameLevel() end
+  if slot.GetFrameStrata and slot:GetFrameStrata() then b:SetFrameStrata(slot:GetFrameStrata()) end
+  b:SetFrameLevel((slot:GetFrameLevel() or 0) + 2)
+  if fold then ns.UI.FoldBare(b, slot.siobiBezel) end
   b:SetScale(1)
   local h = b:GetHeight() or 18
   local pe = b:GetEffectiveScale()
@@ -1323,7 +1342,7 @@ end
 local function PlateButtons(h, plate)
   local sf = plate and ns.AttachTarget()
   if not sf then
-    Slot.Release()
+    Slot.Release(h)
     h.fold:SetScale(1); h.gear:SetScale(1)
     h.fold:ClearAllPoints(); h.fold:SetPoint("RIGHT", h, "RIGHT", -2, 0)
     h.gear:ClearAllPoints(); h.gear:SetPoint("RIGHT", h.fold, "LEFT", -6, h.gear.yNudge or 0)
@@ -1335,7 +1354,8 @@ local function PlateButtons(h, plate)
   Slot.gear = Slot.Ask(api, "SetGearSlot")
   local foldSlot, gearSlot = Slot.fold, Slot.gear
   if gearSlot then Slot.Put(h.gear, gearSlot) end
-  if foldSlot then Slot.Put(h.fold, foldSlot) end
+  if foldSlot then Slot.Put(h.fold, foldSlot, true) end
+  if not foldSlot and h.fold.bare then ns.UI.FoldBare(h.fold, false) end
   if not (gearSlot and foldSlot) then
     -- (an older Siobi Minimap, no slots: small on its top border's right, the fold at the corner)
     local b = SiobiBorder(api)
