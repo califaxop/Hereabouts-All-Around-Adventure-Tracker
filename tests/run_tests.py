@@ -2173,6 +2173,30 @@ def _():
     """
 
 
+@test("3.2.0: a tip, once per account, to pair it with Siobi Minimap (not when it's loaded)")
+def _():
+    """
+    local function count() local n = 0; for _, l in ipairs(PRINTS) do if l:find("use Hereabouts with Siobi Minimap", 1, true) then n = n + 1 end end; return n end
+    assert(count() == 1 and NS.db.pairTipShown == true, "shown after login")
+    MOCK.Fire("PLAYER_LOGIN"); MOCK.RunTimers()
+    assert(count() == 1, "never again")
+    """
+
+
+@test("3.2.0: no pairing tip with Siobi Minimap loaded")
+def _():
+    """
+    NS.db.pairTipShown = nil; PRINTS = {}
+    C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
+    MOCK.Fire("PLAYER_LOGIN"); MOCK.RunTimers()
+    for _, l in ipairs(PRINTS) do assert(not l:find("use Hereabouts with Siobi Minimap", 1, true), "no tip") end
+    assert(NS.db.pairTipShown == nil)
+    C_AddOns.IsAddOnLoaded = function() return false end
+    MOCK.Fire("PLAYER_LOGIN"); MOCK.RunTimers()
+    assert(NS.db.pairTipShown == true, "(the same login, without it: the tip)")
+    """
+
+
 if __name__ == '__main__':
     print(f"\n{count - len(failures)}/{count} passed")
     sys.exit(1 if failures else 0)

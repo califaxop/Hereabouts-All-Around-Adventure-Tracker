@@ -2,6 +2,8 @@
 
 **Your quest tracker, filtered to where you are.**
 
+> For the best experience, use Hereabouts with **Siobi Minimap**: the list attaches under its square map as one frame.
+
 Hereabouts shows only the quests you can work on in the zone you're in, judged by where their objectives and turn-ins are, not just the quest log heading. It also shows what to hand in, what to train and which dungeons fit your level. It works on its own; Questie and What's Training add more.
 
 ## Highlights

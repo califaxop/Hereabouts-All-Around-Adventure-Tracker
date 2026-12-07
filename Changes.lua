@@ -4,6 +4,7 @@ local _, ns = ...
 ns.Suite.Changes("Hereabouts", {
   { "3.2.0", {
     "We've refit the minimap to the player frame. The zone's name sits on a pill at the top, with the tracking button and the day / night badge right against it (both in the same round frame), above anything on the map, the clock, calendar, add-on count and the list's fold button (Hereabouts' logo while the list is folded) sit in one row at the bottom left, each in the same border, level with the coordinates in the bottom right, the settings button sits inside the top-right corner, N, E, W and S mark the edges, and the zoom buttons appear when you move the cursor over the map. The list opens under the map on the frame's own bronze band, with no extra lines over it or over the session stats. Folding the list, or one of its sections, under the minimap eases open and shut instead of popping.",
+    "We've added a tip, shown once in chat when Siobi Minimap isn't installed: for the best experience, use Hereabouts with Siobi Minimap.",
   } },
   { "3.1.0", {
     "We've added Dungeon & Raid Progression (/hab progression, or Settings, Lists): Onyxia's Drakefire Amulet (Alliance and Horde), Molten Core and Blackwing Lair attunement, the Seal of Ascension and the Scholomance Skeleton Key. Open a dungeon or raid for every step, who gives it, what's left and what comes next.",

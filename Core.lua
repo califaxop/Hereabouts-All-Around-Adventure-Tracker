@@ -238,3 +238,23 @@ function ns.IsTrivial(level)
   end
   return level < me - 8
 end
+
+-- (3.2.0) Once per account, a tip when Siobi Minimap isn't loaded: the two are made to sit together
+-- (the list attaches under its square map as one frame). Never shown again, nor when it's loaded.
+ns.PAIR_TIP = "For the best experience, use Hereabouts with Siobi Minimap: the list attaches under its square map as one frame."
+do
+  local tip = CreateFrame("Frame")
+  tip:RegisterEvent("PLAYER_LOGIN")
+  tip:SetScript("OnEvent", function(self)
+    self:UnregisterEvent("PLAYER_LOGIN")
+    local function Show()
+      local db = ns.db
+      if not db or db.pairTipShown then return end
+      local loaded = C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("SiobiMinimap")
+      if loaded then return end
+      db.pairTipShown = true
+      ns.Print(ns.PAIR_TIP)
+    end
+    if C_Timer and C_Timer.After then C_Timer.After(5, Show) else Show() end
+  end)
+end
