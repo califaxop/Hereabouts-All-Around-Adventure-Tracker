@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.2.0
+
+- We've refit the minimap to the player frame. The zone and coordinates sit on the divider under the map, N, E, W and S mark the edges, and the clock and zoom stay in the corners until you move the cursor over them. Folding the list under the minimap eases open and shut instead of popping. (With Siobi Minimap 1.2.0.)
+
+## 3.1.0
+
+- We've added Dungeon & Raid Progression (/hab progression, or Settings, Lists): Onyxia's Drakefire Amulet (Alliance and Horde), Molten Core and Blackwing Lair attunement, the Seal of Ascension and the Scholomance Skeleton Key. Open a dungeon or raid for every step, who gives it, what's left and what comes next.
+- We've added every classic dungeon's quest chains to Progression, from Ragefire Chasm to Stratholme: each chain step by step with its lead-in quests, side quests marked optional, and each dungeon's other quests. Class quests show only for that class; WoW: Forever's own dungeons aren't covered yet (Questie has no quests for them).
+- We've made each quest in the Progression window clickable: a waypoint to where you pick it up (for a quest giver inside a dungeon, its entrance), or, once it's in your log, to what's left of it or its turn-in.
+- We've made taking a quest from a chain, key or attunement start following it in the tracker's Progression section (untick it in the window to stop; Settings, Lists turns this off). Chains you're already on are followed when you log in.
+- We've listed each followed chain's current quest under it in the tracker: in your log, left-click opens it and right-click offers Focus Quest like any quest (its objectives show in Active Quests); not taken yet, who gives it, and a click puts a waypoint there.
+- We've added a Progression section to the tracker: tick a track in the window to follow it there, with its status and next step. Where the game can't tell, mark steps done by hand, or set a whole track to By hand.
+- We've evened out the lines under the zone name and above the session stats: they now end as far from the frame's right edge as they start from its left.
+- We've made the list start, when you open it from the bar, just where the folded frame ended, instead of moving up into the bar's row.
+- We've sharpened the frame's bottom corners: the box's bottom edge now sits on a whole screen pixel, so the corners' art no longer blurs into a bright knot.
+
 ## 3.0.2
 
 - We've switched WoW: Forever's own dungeons to the level ranges the game's group finder suggests (the numbers you see stay the same).

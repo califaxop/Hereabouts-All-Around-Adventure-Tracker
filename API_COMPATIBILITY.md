@@ -107,6 +107,7 @@ Quests Nearby is off. `/hab questie` shows what's bound.
 | FlareUI: `FlareUI.ObjectiveTracker:SetNever`, its profile's `objectivetracker.enabled`, its media | hide its tracker when replacing; its look | Verified in WoW Forever |
 | EllesmereUI: `_EQT_SetSuppressed`, `EllesmereUIQuestTracker.Cfg("enabled")`, its skin API | hide its tracker when replacing; its look | Verified in WoW Forever; since 1.9.0 an unreadable setting is "can't tell", never "on" |
 | Siobi Minimap: `SiobiMinimap.SetZoneShown(on)` (its API 4; called only when it is a function) | 3.0.0: the top bar names the zone, so the minimap's header drops its own (and gets it back when the bar is off) | Verified in WoW Forever (Siobi Minimap 1.1.0 test builds) |
+| Siobi Minimap: `SiobiMinimap.GetLook()`, `SiobiMinimap.SetNameplate(bar, zoneText, rightReserve)` (its API 5; each called only when it is a function) | 3.2.0: in its "frame" look the top bar is the minimap's nameplate (18 tall); Siobi Minimap puts the coordinates on it and fits the zone; nil when the bar goes | Offline tests only; in-game check pending (Siobi Minimap 1.2.0 test builds) |
 | TomTom: `TomTom:AddWaypoint(map, x, y, opts)` → uid, `TomTom:RemoveWaypoint(uid)` | Show on Map's arrow, one at a time (1.9.0) | Verified in WoW Forever (1.9.0: one arrow after Show on Map on two quests) |
 
 ## Testing an API in game

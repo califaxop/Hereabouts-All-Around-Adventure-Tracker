@@ -296,11 +296,13 @@ ns.attached = false
 ns.framed = false -- (3.0.0) the list, the top bar and the session rows in one frame (attached, or the bronze frame)
 -- attached, the session bars sit inside the frame, under the list: the box's bottom wraps the last
 local boxBottom
-local boxNudge = 0   -- (3.1.0) how far the box's bottom is moved down to sit on a whole screen pixel
+local boxNudge = 0
+-- (3.2.0) the attached list easing open or shut (FoldClick, below): nil, or its move
+local fold   -- (3.1.0) how far the box's bottom is moved down to sit on a whole screen pixel
 local function AnchorBox(d)
   boxed:ClearAllPoints()
   boxed:SetPoint("TOPLEFT", inner, "TOPLEFT", -d, d)
-  if boxBottom and ns.framed then
+  if boxBottom and ns.framed and not fold then   -- (3.2.0: while it folds, the box ends with the frame)
     boxed:SetPoint("BOTTOMRIGHT", boxBottom, "BOTTOMRIGHT", d, -(d + PAD_BOTTOM) - boxNudge)
   else
     boxed:SetPoint("BOTTOMRIGHT", inner, "BOTTOMRIGHT", d, -d - boxNudge)
@@ -309,7 +311,7 @@ end
 -- (3.1.0) the framed box's bottom on a whole screen pixel: between two, its corners' art (a small
 -- chamfer, 6 units) was smeared into a bright knot. Called once the list is laid out.
 local function SnapBox()
-  if not ns.framed or type(GetPhysicalScreenSize) ~= "function" then return end
+  if fold or not ns.framed or type(GetPhysicalScreenSize) ~= "function" then return end
   local _, ph = GetPhysicalScreenSize()
   local okS, eff = pcall(boxed.GetEffectiveScale, boxed)
   local okB, b = pcall(boxed.GetBottom, boxed)
@@ -452,7 +454,17 @@ end
 -- The viewport reaches a little left/up past the list so the header art isn't clipped.
 ---------------------------------------------------------------------------
 local VIEW_L, VIEW_T = 16, 6
-local scroll = CreateFrame("ScrollFrame", nil, frame)
+-- (3.2.0) the list's sections and the session rows sit in this frame, the box's size: while the
+-- attached list eases open or shut it clips them at the box's moving bottom edge
+local clip = CreateFrame("Frame", nil, frame)
+clip:SetPoint("TOPLEFT", boxed, "TOPLEFT", 0, 0)
+clip:SetPoint("BOTTOMRIGHT", boxed, "BOTTOMRIGHT", 0, 3)
+ns.TrackerClip = clip
+-- (3.2.0) while it eases, the session rows hang from here: where the open list ends
+local sessionAnchor = CreateFrame("Frame", nil, frame)
+sessionAnchor:SetHeight(1)
+function ns.SessionAnchor() return (fold and sessionAnchor) or inner end
+local scroll = CreateFrame("ScrollFrame", nil, clip)
 scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", -VIEW_L, VIEW_T)
 scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
 local content = CreateFrame("Frame", nil, scroll)
@@ -1218,6 +1230,21 @@ local PIN_H, PIN_GAP = 25, 4
 -- starts just where the folded box ends instead of jumping up into the row
 local FOLD_PAD = 4
 local RULE_DROP = FOLD_PAD + PAD_BOTTOM + 3 - 2
+-- (3.2.0) under Siobi Minimap's frame look (its API 5) the bar is the minimap's nameplate: a short
+-- row, the zone in the headings' font, folded the housing ending on the row (no dark band under it)
+local PLATE_H, PLATE_FOLD_PAD = 18, -1.5
+local pinH, foldPad, ruleDrop = PIN_H, FOLD_PAD, RULE_DROP
+local function BarMetrics(plate)
+  if plate then pinH, foldPad = PLATE_H, PLATE_FOLD_PAD else pinH, foldPad = PIN_H, FOLD_PAD end
+  ruleDrop = foldPad + PAD_BOTTOM + 3 - 2
+end
+-- Siobi Minimap's look: "frame" or "header" (before its API 5: "header")
+function ns.SiobiLook()
+  local api = _G.SiobiMinimap
+  if type(api) ~= "table" or type(api.GetLook) ~= "function" then return "header" end
+  local ok, v = pcall(api.GetLook)
+  return (ok and v == "frame") and "frame" or "header"
+end
 local pin
 local function Pin()
   if pin then return pin end
@@ -1236,9 +1263,13 @@ local function ZoneLabel()
   return z
 end
 
-local function TopBar()
+local function TopBar(plate)
   local h = Pin()
   local collapsed = ns.db.collapsed and true or false
+  -- (3.2.0) while the attached list eases, the bar shows where it's going
+  local open = not collapsed
+  if fold then open = not fold.closing end
+  h.plate = plate and true or false
   -- the row (3.0.0): your zone on the left (a step larger than the headings), one settings button
   -- on the right, then a bronze +/- folding the whole list into the bar; a bronze
   -- line under it. Clicking the bar folds it too.
@@ -1258,6 +1289,10 @@ local function TopBar()
     local function tip(self)
       GameTooltip:SetOwner(self, "ANCHOR_LEFT")
       GameTooltip:SetText("Hereabouts", 1, 1, 1)
+      if h.plate then   -- (3.2.0: the nameplate's zone can be cut short: here in full)
+        local Z = ns.UI.ZONE
+        GameTooltip:AddLine(ZoneLabel(), Z[1], Z[2], Z[3])
+      end
       GameTooltip:AddLine(ns.db.collapsed and "Click to open the list." or "Click to fold the list into this bar.", 0.8, 0.8, 0.8)
       GameTooltip:Show()
     end
@@ -1281,24 +1316,31 @@ local function TopBar()
     ns.UI.Crisp(h.rule)
   end
   local B = ns.UI.BRONZE
+  h:SetHeight(pinH)
+  h.rule:ClearAllPoints()
+  h.rule:SetPoint("BOTTOMLEFT", h, "BOTTOMLEFT", 2, -ruleDrop)
+  h.rule:SetPoint("BOTTOMRIGHT", h, "BOTTOMRIGHT", -(PAD_LEFT + 2 - PAD_RIGHT), -ruleDrop)
   h.rule:SetVertexColor(B[1], B[2], B[3], 0.55)
-  h.rule:SetShown(not collapsed)
+  h.rule:SetShown(not collapsed)   -- (folding, it stays until the box's edge reaches it)
   local Z = ns.UI.ZONE
+  h.zoneText:SetFontObject(plate and HEADER_FONT or BAR_FONT)
   h.zoneText:SetTextColor(Z[1], Z[2], Z[3])
   h.zoneText:SetText(ZoneLabel())
-  h.fold.SetOpen(not collapsed)
+  h.fold.SetOpen(open)
   -- one settings button (3.0.0 test 2: the round button per addon crowded the zone name out): the
   -- settings window, whose tabs are all our addons; the zone name takes the rest of the row
   local rowW = WIDTH + BAR_L - 2                       -- from 14 into the padding to 2 short of the right
   local foldW = (h.fold.kind == "atlas" and 17 or 13) + 6
   local gearW = (h.gear.art == "settings" and 22 or 16) + BAR_GAP
   h.labelW = rowW - foldW - gearW
+  h.rightReserve = foldW + gearW   -- (3.2.0: Siobi Minimap's coordinates go just left of this)
   h.zoneText:ClearAllPoints()
   h.zoneText:SetPoint("LEFT", h, "LEFT", 4, 0)   -- (in line with the headings)
   h.zoneText:SetWidth(math.max(40, h.labelW - BAR_L - 4))
   local function Toggle()
-    ns.db.collapsed = not collapsed
     GameTooltip:Hide()
+    if ns.FoldClick and ns.FoldClick() then return end   -- (3.2.0: attached, it eases)
+    ns.db.collapsed = not ns.db.collapsed
     ns.Refresh("redraw")
   end
   h.fold:SetScript("OnClick", Toggle)
@@ -1358,6 +1400,7 @@ function ns.Render(s)
     WIDTH = math.max(160, sf:GetWidth() * AttachRatio(sf) - BOX_W)
   end
   if (sf ~= nil) ~= ns.attached then ns.PlaceFrame() end   -- (the minimap's frame is made after we are)
+  if fold and not ns.attached then ns.FoldStop() end         -- (3.2.0: detached mid-move: it snaps)
   frame:SetWidth(WIDTH); content:SetWidth(WIDTH + VIEW_L)
   ResetPools()
   y = 0
@@ -1371,7 +1414,10 @@ function ns.Render(s)
   local bar = ns.SiobiBar()
   ns.topBar = nil
   local barH = 0
-  if bar then TopBar(); barH = PIN_H + RULE_DROP + PIN_GAP elseif pin then pin:Hide() end
+  -- (3.2.0) attached under Siobi Minimap's frame look: the bar is its nameplate
+  local plate = bar and sf ~= nil and ns.SiobiLook() == "frame"
+  BarMetrics(plate)
+  if bar then TopBar(plate); barH = pinH + ruleDrop + PIN_GAP elseif pin then pin:Hide() end
   scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", -VIEW_L, VIEW_T - barH)   -- (the list scrolls below the bar)
 
   -- each section is a module (1.12.0): drawn in the order of the settings (Layout)
@@ -1588,18 +1634,29 @@ function ns.Render(s)
   -- Size: grow with the content up to the max height, then scroll (the pinned bar's row on top of it;
   -- folded: just that row)
   local viewH = math.min(y, (ns.db.maxHeight or 400) - barH)
-  if bar and ns.db.collapsed then viewH = 0; barH = PIN_H + FOLD_PAD end
-  frame:SetHeight(math.max(viewH + barH, 1))
-  SnapBox()
+  if bar and ns.db.collapsed then viewH = 0; barH = pinH + foldPad end
+  if fold then
+    -- (3.2.0) easing: laid out open, the frame's height left to the move (toward the new open height
+    -- if this redraw changed it); the scroll area at its open size, clipped by the moving edge
+    ns.FoldTarget(math.max(viewH + barH, 1))
+    scroll:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", 0, -math.max(viewH + barH, 1))
+  else
+    scroll:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
+    frame:SetHeight(math.max(viewH + barH, 1))
+    SnapBox()
+  end
   content:SetHeight(y + VIEW_T)
   maxScroll = math.max(0, y - viewH)
   ScrollTo(scroll:GetVerticalScroll()) -- keep your place, clamped to the new size
+  if fold then thumb:Hide(); track:Hide() end
   if ns.db.pos and ns.db.pos[1] ~= "TOPLEFT" and not ns.db.pos.v then ns.LockTopLeft() end
   frame:SetShown(shownSomething and not ns.db.hidden)
   ns.SiobiZone(ns.topBar ~= nil and ns.attached and frame:IsShown())
-  -- quest item buttons, each left of its quest's [level] (placed now the list is laid out)
+  ns.SiobiNameplate(plate and ns.topBar ~= nil and frame:IsShown())
+  -- quest item buttons, each left of its quest's [level] (placed now the list is laid out; while the
+  -- list eases, once it's done)
   ns.lastItems = items
-  if ns.QuestItems then ns.QuestItems.Update(items) end
+  if ns.QuestItems and not fold then ns.QuestItems.Update(items) end
 end
 
 -- where the list's visible area is on screen (for the item buttons: rows scrolled out of view get none)
@@ -1641,6 +1698,23 @@ function ns.SiobiZone(off)
   end
 end
 ns._siobiZoneOff = function() return siobiZoneOff end
+
+-- (3.2.0) Under Siobi Minimap's frame look (API 5): our bar is its nameplate. It puts the
+-- coordinates on the bar, left of the gear and the fold (rightReserve), and fits the zone's text in
+-- what's left; nil when the bar goes (detached, the bar off, the list hidden).
+local plateSet = false
+function ns.SiobiNameplate(on)
+  local siobi = _G.SiobiMinimap
+  if not (type(siobi) == "table" and type(siobi.SetNameplate) == "function" and ns.SiobiLoaded()) then plateSet = false; return end
+  local h = ns.topBar
+  if on and h then
+    if pcall(siobi.SetNameplate, h, h.zoneText, h.rightReserve) then plateSet = true end
+  elseif plateSet then
+    pcall(siobi.SetNameplate, nil)
+    plateSet = false
+  end
+end
+ns._siobiPlate = function() return plateSet end
 
 function ns.PlaceFrame()
   -- clears a position the game may have remembered from older versions (layout cache)
@@ -1733,6 +1807,94 @@ function ns.Refresh(kind)
   if pending then return end
   pending = true
   C_Timer.After(0.2, Run)
+end
+
+---------------------------------------------------------------------------
+-- (3.2.0) Folding the list attached under Siobi Minimap eases the frame's height (about a fifth of
+-- a second, ease-out) instead of snapping. The sections and the session rows are laid out open and
+-- clipped at the box's bottom edge, which travels with the height (the border is on the box's
+-- edges, so its bottom chamfer moves with it). Only a click on the fold does this: a quest update,
+-- a section's +/-, a list on its own, a /reload or a zone change still snap. A click mid-way turns
+-- it round from where it is; a redraw mid-way (a quest update) changes where it's going, never jumps.
+---------------------------------------------------------------------------
+local FOLD_TIME = 0.2
+local function Ease(t) return 1 - (1 - t) ^ 3 end
+local function FoldHeight()
+  local p = math.min(1, math.max(0, (GetTime() - fold.t0) / fold.dur))
+  return fold.from + (fold.to - fold.from) * Ease(p)
+end
+-- on toward `to` from where it is now, in a time scaled to how far that is
+local function Aim(to)
+  local now = FoldHeight()
+  local span = math.abs((fold.openVis or now) - fold.closedH)
+  fold.from, fold.to, fold.t0 = now, to, GetTime()
+  fold.dur = math.max(0.06, FOLD_TIME * ((span > 0) and math.min(1, math.abs(to - now) / span) or 1))
+end
+-- the move done (or stopped): folded, the list is drawn folded once, so its rows and the quest item
+-- buttons are really let go; opened, drawn open as usual (the same height: nothing moves)
+local function Finish(redraw)
+  local closing = fold.closing
+  fold = nil
+  frame:SetScript("OnUpdate", nil)
+  pcall(clip.SetClipsChildren, clip, false)
+  if closing then ns.db.collapsed = true end
+  AnchorBox(3)
+  if redraw then
+    if lastList then Draw(lastList) else ns.Refresh("redraw") end
+  end
+  if ns.QuestItems and ns.QuestItems.SetVeiled then ns.QuestItems.SetVeiled(false) end
+end
+function ns.FoldStop() if fold then Finish(false) end end
+function ns.Folding() return fold ~= nil, fold and fold.closing end
+local function Step()
+  if not fold then frame:SetScript("OnUpdate", nil); return end
+  local p = (GetTime() - fold.t0) / fold.dur
+  if p >= 1 then
+    frame:SetHeight(math.max(fold.to, 1))
+    Finish(true)
+    return
+  end
+  frame:SetHeight(math.max(FoldHeight(), 1))
+end
+-- (from the redraw, while easing) the open list's height: the frame's, and with the session rows
+-- under it (they hang where the open list ends, inside the clip)
+function ns.FoldTarget(openH)
+  if not fold then return end
+  local hs = (ns.Session and ns.Session.InsideHeight and ns.Session.InsideHeight()) or 0
+  local vis = openH + ((hs > 0) and (hs + PAD_BOTTOM) or 0)
+  local y = -(PAD_TOP + openH + PAD_BOTTOM)
+  sessionAnchor:ClearAllPoints()
+  sessionAnchor:SetPoint("BOTTOMLEFT", inner, "TOPLEFT", 0, y)
+  sessionAnchor:SetPoint("BOTTOMRIGHT", inner, "TOPRIGHT", 0, y)
+  local first = fold.openVis == nil
+  fold.openVis = vis
+  if first then
+    -- the move starts: opening from the folded row, folding from the open list and its rows
+    local from = fold.closing and vis or fold.closedH
+    fold.from, fold.to, fold.t0, fold.dur = from, fold.closing and fold.closedH or vis, GetTime(), FOLD_TIME
+    frame:SetHeight(math.max(from, 1))
+    AnchorBox(3)
+    pcall(clip.SetClipsChildren, clip, true)
+    frame:SetScript("OnUpdate", Step)
+  elseif not fold.closing and math.abs(fold.to - vis) > 0.01 then
+    Aim(vis)
+  end
+end
+-- the fold clicked: attached, it eases (true); otherwise the caller snaps it as before (false)
+function ns.FoldClick()
+  if fold then
+    fold.closing = not fold.closing
+    Aim(fold.closing and fold.closedH or fold.openVis)
+    if ns.topBar then ns.topBar.fold.SetOpen(not fold.closing) end
+    return true
+  end
+  if not (ns.attached and ns.SiobiBar() and lastList and ns.db.animations ~= false and clip.SetClipsChildren) then return false end
+  fold = { closing = not ns.db.collapsed, closedH = pinH + foldPad }
+  ns.db.collapsed = false
+  if ns.QuestItems and ns.QuestItems.SetVeiled then ns.QuestItems.SetVeiled(true) end   -- (they float in screen space)
+  Draw(lastList)   -- laid out open now; FoldTarget starts the move
+  if fold and not fold.openVis then Finish(false); ns.Refresh("redraw") end   -- (nothing was drawn: no move)
+  return true
 end
 
 -- Combat focus: what you're fighting changes often (threat events fire a lot), so check at most

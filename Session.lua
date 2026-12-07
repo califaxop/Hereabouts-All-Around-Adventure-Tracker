@@ -316,7 +316,8 @@ end
 
 local function Bar(i)
   if bars[i] then return bars[i] end
-  local bar = CreateFrame("Frame", "XPPlannerSessionBar" .. i, ns.TrackerFrame, "BackdropTemplate")
+  -- (3.2.0: in the list's clip, so the attached list's fold reveals them at its edge)
+  local bar = CreateFrame("Frame", "XPPlannerSessionBar" .. i, ns.TrackerClip or ns.TrackerFrame, "BackdropTemplate")
   bar:SetHeight(BAR_H)
   bar.text = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   bar.text:SetPoint("LEFT", 8, 0); bar.text:SetPoint("RIGHT", -8, 0)
@@ -339,6 +340,9 @@ local function Bar(i)
   return bar
 end
 
+-- (3.2.0) how tall the rows inside the list's frame are (the attached list's fold eases to it)
+function S.InsideHeight() return S.insideH or 0 end
+
 function S.Paint()
   if not (ns.db and ns.TrackerFrame) then return end
   local used = 0
@@ -356,7 +360,7 @@ function S.Paint()
     if #lines == 0 then lines[1] = "Session: pick what to show in /hab" end
     -- in the list's frame (attached under Siobi Minimap, or the bronze frame: 3.0.0): rows flush under
     -- the list, inside its frame, a bronze line over the first; else bars under the box
-    local inside = ns.framed and ns.TrackerInner
+    local inside = ns.framed and ((ns.SessionAnchor and ns.SessionAnchor()) or ns.TrackerInner)
     local anchor = inside or ns.TrackerBox or ns.TrackerFrame
     for i, line in ipairs(lines) do
       local bar = Bar(i)
@@ -373,6 +377,7 @@ function S.Paint()
     end
   end
   for i = used + 1, #bars do bars[i]:Hide() end
+  S.insideH = (ns.framed and used > 0) and used * BAR_H or 0
   if ns.SetBoxBottom then ns.SetBoxBottom(ns.framed and used > 0 and bars[used] or nil) end
 end
 

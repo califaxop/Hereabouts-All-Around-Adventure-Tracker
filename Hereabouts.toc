@@ -3,7 +3,7 @@
 ## Notes: A quest tracker filtered to where you are: active quests, turn-ins, nearby quests, training, dungeons, and your raid attunements and dungeon keys.
 ## IconTexture: Interface\AddOns\Hereabouts\media\Logo
 ## Author: You
-## Version: 3.1.0
+## Version: 3.2.0
 ## X-Curse-Project-ID: 1811757
 ## SavedVariables: HereaboutsDB
 ## SavedVariablesPerCharacter: HereaboutsCharDB

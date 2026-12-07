@@ -82,7 +82,7 @@ local function Paint(b)
   local n = Count(b.itemID)
   b.count:SetText((n and n > 1) and n or "")
   b.icon:SetDesaturated(not n or n == 0 or b.stale)
-  pcall(b.SetAlpha, b, b.stale and 0.3 or 1) -- (a look, not a protected change)
+  pcall(b.SetAlpha, b, Q.veiled and 0 or (b.stale and 0.3 or 1)) -- (a look, not a protected change)
   if C_Container and C_Container.GetItemCooldown then
     local ok, s, d = pcall(C_Container.GetItemCooldown, b.itemID)
     if ok and type(s) == "number" and type(d) == "number" then b.cd:SetCooldown(s, d) end
@@ -144,6 +144,14 @@ local function Apply(list)
       end
     end
   end
+end
+
+-- (3.2.0) While the attached list eases open or shut the buttons are see-through (they're placed in
+-- screen space, so they'd float outside its moving edge); alpha only, so it works in combat too.
+Q.veiled = false
+function Q.SetVeiled(on)
+  Q.veiled = on and true or false
+  for _, b in pairs(buttons) do if b:IsShown() then if b.itemID then Paint(b) else pcall(b.SetAlpha, b, Q.veiled and 0 or 1) end end end
 end
 
 -- Is a shown button no longer beside its own quest in this list? (its quest gone from the list, or
