@@ -1343,7 +1343,7 @@ def _():
     XPPlannerOptionsWindow:Hide()
     -- the session rows inside the frame, a bronze line over the first
     local s1 = NS.Session.bars[1]
-    assert(s1._shown and s1.rule._shown and s1._points[2] == NS.TrackerInner, "session rows inside the frame")
+    assert(s1._shown and not s1.rule._shown and s1._points[2] == NS.TrackerInner, "session rows inside the frame, no line over them")
     -- fold: just the bar, no sections, no session rows; the +/- shows a plus
     bar.fold._scripts.OnClick(bar.fold); MOCK.RunTimers()
     assert(NS.db.collapsed == true and NS.Collapsed() and NS.HeaderCount() == 0, "folded")

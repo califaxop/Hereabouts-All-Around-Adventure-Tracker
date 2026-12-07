@@ -322,7 +322,7 @@ local function Bar(i)
   bar.text = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   bar.text:SetPoint("LEFT", 8, 0); bar.text:SetPoint("RIGHT", -8, 0)
   bar.text:SetJustifyH("CENTER"); bar.text:SetWordWrap(false)
-  -- (3.0.0) in the list's frame: a bronze line over the first row, parting the stats from the list
+  -- (3.0.0) in the list's frame: a bronze line over the first row (3.2.0 test 7: never shown)
   bar.rule = bar:CreateTexture(nil, "ARTWORK")
   bar.rule:SetTexture("Interface\\Buttons\\WHITE8X8")
   bar.rule:SetHeight(1)
@@ -359,7 +359,7 @@ function S.Paint()
     end
     if #lines == 0 then lines[1] = "Session: pick what to show in /hab" end
     -- in the list's frame (attached under Siobi Minimap, or the bronze frame: 3.0.0): rows flush under
-    -- the list, inside its frame, a bronze line over the first; else bars under the box
+    -- the list, inside its frame, no line over them; else bars under the box
     local inside = ns.framed and ((ns.SessionAnchor and ns.SessionAnchor()) or ns.TrackerInner)
     local anchor = inside or ns.TrackerBox or ns.TrackerFrame
     for i, line in ipairs(lines) do
@@ -370,7 +370,7 @@ function S.Paint()
       bar:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, gap)
       bar:SetPoint("TOPRIGHT", anchor, "BOTTOMRIGHT", 0, gap)
       Skin(bar)
-      if bar.rule then bar.rule:SetShown(inside and i == 1 and true or false) end
+      if bar.rule then bar.rule:Hide() end   -- (3.2.0 test 7: no line over the session rows)
       bar.text:SetText(line)
       bar:Show()
       anchor, used = bar, i
