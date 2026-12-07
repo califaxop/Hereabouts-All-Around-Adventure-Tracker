@@ -5,7 +5,10 @@
 --
 -- A quest belongs to a dungeon when Questie files it under the dungeon (zoneOrSort), or one of its
 -- objectives (a mob, an object, or an item only dropped there) is found only inside. Its lead-in
--- quests (prerequisites) and follow-ups come with it, wherever they are.
+-- quests (prerequisites) and follow-ups come with it, wherever they are. (3.2.1) So does a quest
+-- NeedRoll lists for the dungeon, when given its Data/Quests.lua as a second argument:
+--   lua5.1 tools/gen_dungeon_chains.lua <Questie folder> <NeedRoll>/Data/Quests.lua > DungeonChainsData.lua
+-- (only its quest IDs per dungeon are read; everything else still comes from Questie).
 -- Left out: quests ProgressionData.lua already has (attunements, keys); the tier 0.5 armor quests
 -- and the Scourge Invasion's (TIER05 below).
 -- Each faction's quests are worked out separately; a track both factions share has no faction.
@@ -14,6 +17,7 @@
 -- enough. Quests branching off the way to the end are optional. Quests on their own go into one
 -- "Other quests" track per dungeon, each optional.
 local dir = arg[1] or "."
+local needroll = arg[2] -- optional: NeedRoll's Data/Quests.lua (see HINTS below)
 
 local function load(file, dataKey, keysKey)
   local src = assert(io.open(dir .. "/" .. file)):read("*a")
@@ -33,15 +37,18 @@ local ns = {}
 assert(loadfile("ProgressionData.lua"))("Hereabouts", ns)
 local CURATED = ns.PROG_QUESTS
 
--- { area ID (Questie's zone for it), key, name }
+-- { area ID (Questie's zone for it), key, name }. (3.2.1) Where Questie files a dungeon's quests
+-- under another area (the instance's) than the one kept for its entrance, both: { entrance's, Questie's }
+-- (Sunken Temple: 1477 outside, 1417 inside; Gnomeregan 721 / 133; Razorfen Kraul 491 / 1717;
+-- Uldaman 1337 / 1517; Zul'Farrak 1176 / 978). Before, their quests filed inside were missed.
 local DUNGEONS = {
   { 2437, "ragefirechasm", "Ragefire Chasm" }, { 718, "wailingcaverns", "Wailing Caverns" },
   { 1581, "deadmines", "The Deadmines" }, { 209, "shadowfangkeep", "Shadowfang Keep" },
   { 719, "blackfathomdeeps", "Blackfathom Deeps" }, { 717, "stockade", "The Stockade" },
-  { 721, "gnomeregan", "Gnomeregan" }, { 491, "razorfenkraul", "Razorfen Kraul" },
+  { { 721, 133 }, "gnomeregan", "Gnomeregan" }, { { 491, 1717 }, "razorfenkraul", "Razorfen Kraul" },
   { 796, "scarletmonastery", "Scarlet Monastery" }, { 722, "razorfendowns", "Razorfen Downs" },
-  { 1337, "uldaman", "Uldaman" }, { 1176, "zulfarrak", "Zul'Farrak" }, { 2100, "maraudon", "Maraudon" },
-  { 1477, "sunkentemple", "Sunken Temple" }, { 1584, "blackrockdepths", "Blackrock Depths" },
+  { { 1337, 1517 }, "uldaman", "Uldaman" }, { { 1176, 978 }, "zulfarrak", "Zul'Farrak" }, { 2100, "maraudon", "Maraudon" },
+  { { 1477, 1417 }, "sunkentemple", "Sunken Temple" }, { 1584, "blackrockdepths", "Blackrock Depths" },
   { 1583, "blackrockspire", "Blackrock Spire" }, { 2557, "diremaul", "Dire Maul" },
   { 2057, "scholomance", "Scholomance" }, { 2017, "stratholme", "Stratholme" },
 }
@@ -57,15 +64,31 @@ local TIER05 = {
 }
 local ALLIANCE, HORDE = 77, 178 -- race bits (Questie adds 2^32 / 2^33 as a marker)
 
--- left out: the curated quests, tier 0.5, and profession quests (they need a skill: not checked yet)
+-- (3.2.1) the Scepter of the Shifting Sands chain (Ahn'Qiraj raid content) starts with Malfurion in
+-- Sunken Temple; every quest in it gives Brood of Nozdormu reputation, so that marks it
+local NOZDORMU = 910
+local function scepter(r)
+  for _, rep in ipairs(type(r[QK.reputationReward]) == "table" and r[QK.reputationReward] or {}) do
+    if rep[1] == NOZDORMU then return true end
+  end
+  return false
+end
+-- left out: the curated quests, tier 0.5, the Scepter chain, and profession quests (they need a skill: not checked yet)
 local function skip(id)
   local r = Q[id]
-  return not r or CURATED[id] or TIER05[r[QK.name]] or r[QK.requiredSkill] ~= nil or false
+  return not r or CURATED[id] or TIER05[r[QK.name]] or scepter(r) or r[QK.requiredSkill] ~= nil or false
+end
+-- (3.2.1) a dungeon's zone: one area ID, or several (the area the game names it by, and the one
+-- Questie files its quests and spawns under, where they differ)
+local function zin(v, z)
+  if type(z) ~= "table" then return v == z end
+  for _, x in ipairs(z) do if x == v then return true end end
+  return false
 end
 local function onlyIn(spawns, z)
   if type(spawns) ~= "table" then return false end
   local any = false
-  for zz in pairs(spawns) do if zz ~= z then return false end any = true end
+  for zz in pairs(spawns) do if not zin(zz, z) then return false end any = true end
   return any
 end
 local function npcIn(id, z) local r = N[id]; return r and onlyIn(r[NK.spawns], z) end
@@ -78,9 +101,34 @@ local function itemIn(id, z)
   return any and all
 end
 local function first(c) return type(c) == "table" and c[1] or c end
-local function inDungeon(id, z)
+-- (3.2.1) NeedRoll's dungeon quest lists: its dungeon -> ours; its own (Forever's new dungeons)
+-- aren't read, as Questie has no data for their quests yet
+local NR_KEYS = {
+  RAGEFIRE = "ragefirechasm", WAILING_CAVERNS = "wailingcaverns", DEADMINES = "deadmines",
+  SHADOWFANG = "shadowfangkeep", BLACKFATHOM = "blackfathomdeeps", STOCKADE = "stockade",
+  GNOMEREGAN = "gnomeregan", RAZORFEN_KRAUL = "razorfenkraul", SM_GRAVEYARD = "scarletmonastery",
+  SM_LIBRARY = "scarletmonastery", SM_ARMORY = "scarletmonastery", SM_CATHEDRAL = "scarletmonastery",
+  RAZORFEN_DOWNS = "razorfendowns", ULDAMAN = "uldaman", ZULFARRAK = "zulfarrak", MARAUDON = "maraudon",
+  SUNKEN_TEMPLE = "sunkentemple", BRD = "blackrockdepths", LBRS = "blackrockspire", UBRS = "blackrockspire",
+  DM_EAST = "diremaul", DM_WEST = "diremaul", DM_NORTH = "diremaul", SCHOLOMANCE = "scholomance",
+  STRAT_LIVE = "stratholme", STRAT_UNDEAD = "stratholme",
+}
+local HINTS = {} -- our dungeon key -> { [quest ID] = true }
+if needroll then
+  local src = assert(io.open(needroll)):read("*a")
+  for nrKey, body in src:gmatch('RegisterQuests%("([%w_]+)", {(.-)\n}%)') do
+    local ours = NR_KEYS[nrKey]
+    if ours then
+      HINTS[ours] = HINTS[ours] or {}
+      for id in body:gmatch("{ id = (%d+),") do HINTS[ours][tonumber(id)] = true end
+    end
+  end
+  assert(next(HINTS), "no dungeon quest lists found in " .. needroll)
+end
+local function inDungeon(id, z, key)
   local r = Q[id]
-  if r[QK.zoneOrSort] == z then return true end
+  if zin(r[QK.zoneOrSort], z) then return true end
+  if HINTS[key] and HINTS[key][id] then return true end
   local ob = r[QK.objectives]
   if type(ob) ~= "table" then return false end
   for _, c in ipairs(ob[1] or {}) do if npcIn(first(c), z) then return true end end
@@ -125,9 +173,9 @@ for _, l in pairs(NEXT) do table.sort(l) end
 local function sorted(set) local t = {} for k in pairs(set) do t[#t + 1] = k end table.sort(t) return t end
 
 -- one dungeon, one faction: its quests with their lead-ins and follow-ups, as connected groups
-local function Groups(z, bits)
+local function Groups(z, bits, key)
   local set = {}
-  for id in pairs(Q) do if not skip(id) and forFaction(id, bits) and inDungeon(id, z) then set[id] = true end end
+  for id in pairs(Q) do if not skip(id) and forFaction(id, bits) and inDungeon(id, z, key) then set[id] = true end end
   -- lead-ins and follow-ups, as far as they go
   local todo = sorted(set)
   while #todo > 0 do
@@ -253,7 +301,7 @@ for _, dg in ipairs(DUNGEONS) do
   local byFaction, singles = {}, {}
   for _, f in ipairs({ { "Alliance", ALLIANCE }, { "Horde", HORDE } }) do
     byFaction[f[1]], singles[f[1]] = {}, {}
-    for _, g in ipairs((Groups(z, f[2]))) do
+    for _, g in ipairs((Groups(z, f[2], key))) do
       if #g == 1 then table.insert(singles[f[1]], g[1]) else table.insert(byFaction[f[1]], g) end
     end
   end
@@ -264,16 +312,20 @@ for _, dg in ipairs(DUNGEONS) do
   local function add(g, faction)
     local k = sig(g) .. ":" .. tostring(faction)
     local steps, last = Steps(g)
-    local home = inDungeon(last, z) -- (a chain lives where its last quest is done)
+    local home = inDungeon(last, z, key) -- (a chain lives where its last quest is done)
+    -- (3.2.1) else where Questie itself finds one of its quests, not only NeedRoll's list
+    local found = false
+    for _, id in ipairs(g) do if inDungeon(id, z) then found = true break end end
+    local rank = (home and 2 or 0) + (found and 1 or 0)
     local t = placed[k]
     if t then
-      if home and not t.home then
+      if rank > t.rank then
         -- move it here; where it was becomes "also"
         for i, x in ipairs(t.list) do if x == t then table.remove(t.list, i) break end end
         t.also = t.also or {}
         table.insert(t.also, t.dungeon)
         t.key = "dq-" .. key .. "-" .. last .. (faction and ("-" .. faction:sub(1, 1):lower()) or "")
-        t.home, t.dungeon, t.list = true, name, tracks
+        t.home, t.rank, t.dungeon, t.list = home, rank, name, tracks
         tracks[#tracks + 1] = t
       else
         t.also = t.also or {}
@@ -284,7 +336,7 @@ for _, dg in ipairs(DUNGEONS) do
     for _, id in ipairs(g) do QUESTS[id] = true end
     t = { key = "dq-" .. key .. "-" .. last .. (faction and ("-" .. faction:sub(1, 1):lower()) or ""),
       name = Q[last][QK.name], faction = faction, classes = classes(g), steps = steps,
-      level = Q[last][QK.questLevel] or 0, home = home, dungeon = name, list = tracks }
+      level = Q[last][QK.questLevel] or 0, home = home, rank = rank, dungeon = name, list = tracks }
     placed[k] = t
     tracks[#tracks + 1] = t
   end
@@ -316,7 +368,7 @@ for _, dg in ipairs(DUNGEONS) do
     end
     if sig(a) == sig(h) then single(a, nil) else single(a, "Alliance"); single(h, "Horde") end
   end
-  out[#out + 1] = { key = key, name = name, area = z, tracks = tracks }
+  out[#out + 1] = { key = key, name = name, area = type(z) == "table" and z[1] or z, tracks = tracks }
 end
 
 -- write

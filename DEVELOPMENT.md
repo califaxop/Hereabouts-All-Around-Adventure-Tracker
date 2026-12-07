@@ -293,6 +293,17 @@ numbers that count are `/hab perf` in game (checklist below).
   same API, not yet seen.
 - Layouts and presets change what shows, never the look (position, scale, colours, border).
 
+## Dungeon chains data (3.2.1)
+
+`DungeonChainsData.lua` is generated, never edited by hand:
+
+    lua5.1 tools/gen_dungeon_chains.lua <Questie Forever DB folder> [<NeedRoll>/Data/Quests.lua] > DungeonChainsData.lua
+
+- Five dungeons have two area IDs (entrance and inside); Questie files their quests under the inside one.
+- NeedRoll's dungeon quest lists (optional second argument) add quests Questie doesn't tie to the dungeon; only their IDs are read, everything else comes from Questie. Quests Questie's raw DB doesn't have (Forever's own dungeons, newer Forever quests) aren't covered yet.
+- Left out: curated tracks (ProgressionData.lua), tier 0.5, the Scepter of the Shifting Sands chain (Brood of Nozdormu reputation), profession quests.
+- A chain through several dungeons keeps its key where its last quest is done, else where Questie itself finds one of its quests, so followed tracks keep their keys.
+
 ## Testing
 
 ### Offline

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.1
+
+- We've fixed Progression missing dungeon quests filed under a dungeon's inside, among them Sunken Temple's Into the Depths (The Stone Circle), The Temple of Atal'Hakkar and In Eranikus' Own Words, and more chains for Gnomeregan, Razorfen Kraul, Uldaman and Zul'Farrak. Quests started by an item that drops inside (The Unsent Letter, Baron Aquanis) and a few more are now listed too.
+
 ## 3.2.0
 
 - We've refit the minimap to the player frame. The zone's name sits on a pill at the top, with the tracking button and the day / night badge right against it (both in the same round frame), above anything on the map, the clock, calendar, add-on count and the list's fold button (Hereabouts' logo while the list is folded) sit in one row at the bottom left, each in the same border, level with the coordinates in the bottom right, the settings button sits inside the top-right corner, N, E, W and S mark the edges, and the zoom buttons appear when you move the cursor over the map. The list opens under the map on the frame's own bronze band, with no extra lines over it or over the session stats. Folding the list, or one of its sections, under the minimap eases open and shut instead of popping. (With Siobi Minimap 1.2.0.)

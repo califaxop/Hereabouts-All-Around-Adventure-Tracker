@@ -2057,6 +2057,29 @@ def _():
     """
 
 
+@test("dungeon chains (3.2.1): quests Questie files under a dungeon's own area count (The Stone Circle in Sunken Temple); the Scepter of the Shifting Sands chain doesn't", saved=PROG_WORLD, pre=PROG_SETUP)
+def _():
+    """
+    local function has(track, id)
+      for _, s in ipairs(track.steps) do
+        if s == id or (type(s) == "table" and s.quest == id) then return true end
+        if type(s) == "table" and s.all then for _, x in ipairs(s.all) do if x == id then return true end end end
+      end
+      return false
+    end
+    for _, k in ipairs({ "dq-sunkentemple-3446-a", "dq-sunkentemple-3446-h" }) do
+      local t = T(k)
+      assert(t and has(t, 3444) and has(t, 3446), k)
+    end
+    assert(T("dq-sunkentemple-1445-h") and T("dq-sunkentemple-1475-a"))
+    for _, inst in ipairs(NS.PROGRESSION) do
+      for _, t in ipairs(inst.tracks or {}) do
+        assert(not has(t, 8733) and not has(t, 8743), t.key)
+      end
+    end
+    """
+
+
 @test("dungeon chains (3.1.0 test 3): class quests only for that class; quests on their own count in any order; chains through two dungeons listed under both", saved=PROG_WORLD, pre=PROG_SETUP)
 def _():
     """
