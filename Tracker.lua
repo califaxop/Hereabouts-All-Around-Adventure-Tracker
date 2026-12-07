@@ -1291,28 +1291,61 @@ local function ZoneLabel()
   return z
 end
 
--- (3.2.0 test 2) the gear and the fold: on the bar's right; under Siobi Minimap's frame look, small
--- on its top border's right (as the Zone Map's close button sits on its frame), clear of the moon
+-- (3.2.0 test 2) the gear and the fold: on the bar's right. Under Siobi Minimap's frame look (test 3)
+-- the fold sits in the minimap's bottom row (after its clock and calendar), on the slot it gives us
+-- (SetFoldSlot), scaled to it; the gear small on its top border's right, as the Zone Map's close
+-- button sits on its frame. Without the slot (an older Siobi Minimap) the fold sits beside the gear.
+local foldSlot
+local function ReleaseSlot()
+  if not foldSlot then return end
+  foldSlot = nil
+  local api = _G.SiobiMinimap
+  if type(api) == "table" and type(api.SetFoldSlot) == "function" then pcall(api.SetFoldSlot, false) end
+end
+ns.ReleaseFoldSlot = ReleaseSlot
 local function PlateButtons(h, plate)
   local sf = plate and ns.AttachTarget()
   if not sf then
+    ReleaseSlot()
     h.fold:SetScale(1); h.gear:SetScale(1)
     h.fold:ClearAllPoints(); h.fold:SetPoint("RIGHT", h, "RIGHT", -2, 0)
     h.gear:ClearAllPoints(); h.gear:SetPoint("RIGHT", h.fold, "LEFT", -6, h.gear.yNudge or 0)
     h.onBorder = nil
     return
   end
-  h.fold:SetScale(PLATE_BTN); h.gear:SetScale(PLATE_BTN)
-  local se, fe = sf:GetEffectiveScale(), h.fold:GetEffectiveScale()
-  local k = (se and fe and fe > 0) and se / fe or 1                   -- the minimap's units in the button's
-  local fw = (h.fold:GetWidth() or 17) / k                            -- (in the minimap's units)
   local api = _G.SiobiMinimap
-  local b = api and SiobiBorder(api)
+  local b = SiobiBorder(api)
   local line = (b and b.line) or 3.5
-  h.fold:ClearAllPoints()
-  h.fold:SetPoint("CENTER", sf, "TOPRIGHT", -(PLATE_RIGHT + fw / 2) * k, -(line / 2) * k)
+  local se = sf:GetEffectiveScale()
+  local slot
+  if type(api.SetFoldSlot) == "function" then
+    local ok, v = pcall(api.SetFoldSlot, true)
+    slot = ok and type(v) == "table" and v.GetEffectiveScale and v or nil
+  end
+  foldSlot = slot
+  -- the gear on the corner of the top border
+  h.gear:SetScale(PLATE_BTN)
+  local ge = h.gear:GetEffectiveScale()
+  local k = (se and ge and ge > 0) and se / ge or 1                    -- the minimap's units in the gear's
+  local gw = (h.gear:GetWidth() or 16) / k
   h.gear:ClearAllPoints()
-  h.gear:SetPoint("RIGHT", h.fold, "LEFT", -3, h.gear.yNudge or 0)
+  if slot then
+    h.gear:SetPoint("CENTER", sf, "TOPRIGHT", -(PLATE_RIGHT + gw / 2) * k, -(line / 2) * k)
+    -- the fold: its height the slot's on screen, on its middle
+    h.fold:SetScale(1)
+    local fh = h.fold:GetHeight() or 18
+    local pe = h.fold:GetEffectiveScale()
+    local want = (slot:GetHeight() or 18) * slot:GetEffectiveScale()
+    if fh > 0 and pe and pe > 0 then h.fold:SetScale(want / (fh * pe)) end
+    h.fold:ClearAllPoints()
+    h.fold:SetPoint("CENTER", slot, "CENTER", 0, 0)
+  else
+    h.fold:SetScale(PLATE_BTN)
+    local fw = (h.fold:GetWidth() or 17) / k
+    h.fold:ClearAllPoints()
+    h.fold:SetPoint("CENTER", sf, "TOPRIGHT", -(PLATE_RIGHT + fw / 2) * k, -(line / 2) * k)
+    h.gear:SetPoint("RIGHT", h.fold, "LEFT", -3, h.gear.yNudge or 0)
+  end
   h.onBorder = true
 end
 
@@ -1799,6 +1832,8 @@ function ns.Render(s)
   ns.SiobiZone(ns.topBar ~= nil and ns.attached and frame:IsShown())
   -- (3.2.0 test 2) folded under the map window: no box; Siobi Minimap's own frame closes
   ns.SetShut(plate and bar and ns.db.collapsed and not fold)
+  -- (test 3) the minimap's row gives the fold's slot back when the fold isn't showing
+  if not (plate and bar and ns.topBar and frame:IsShown()) then ReleaseSlot() end
   -- quest item buttons, each left of its quest's [level] (placed now the list is laid out; while the
   -- list eases, once it's done)
   ns.lastItems = items
