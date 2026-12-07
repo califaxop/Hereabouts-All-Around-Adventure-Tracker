@@ -2,7 +2,7 @@
 
 ## 3.2.0
 
-- We've refit the minimap to the player frame. The zone's name sits on a small plate at the top, between the tracking button and the day / night badge, the clock and calendar sit at the bottom left beside the list's fold button, the coordinates sit small in the bottom right, N, E, W and S mark the edges, and the zoom buttons appear when you move the cursor over the map. Folding the list, or one of its sections, under the minimap eases open and shut instead of popping. (With Siobi Minimap 1.2.0.)
+- We've refit the minimap to the player frame. The zone's name sits on a pill at the top, with the tracking button and the day / night badge right against it, the add-on count, clock, calendar and the list's fold button sit in one row at the bottom left, level with the coordinates in the bottom right, the settings button sits inside the top-right corner, N, E, W and S mark the edges, and the zoom buttons appear when you move the cursor over the map. Folding the list, or one of its sections, under the minimap eases open and shut instead of popping. (With Siobi Minimap 1.2.0.)
 
 ## 3.1.0
 

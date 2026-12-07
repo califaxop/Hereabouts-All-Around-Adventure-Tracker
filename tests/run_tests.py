@@ -1446,7 +1446,7 @@ def _():
     """
 
 
-@test("3.2.0 (test 3): with Siobi Minimap's fold slot, the fold sits in its bottom row (scaled to the slot), the gear alone on its top border's right; given back when it goes")
+@test("3.2.0 (test 4): on Siobi Minimap's slots: the fold in its bottom row, the gear inside its top-right corner, each scaled to its slot; given back when they go")
 def _():
     """
     MOCK.methods.SetHeight = function(s, h) s._h = h end
@@ -1459,34 +1459,39 @@ def _():
     C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
     local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
     local slot = MOCK.obj("SiobiMinimapFoldSlot"); slot._w, slot._h, slot._eff = 18, 18, 0.9
-    SLOT = nil
+    local gslot = MOCK.obj("SiobiMinimapGearSlot"); gslot._w, gslot._h, gslot._eff = 18, 18, 0.9
+    SLOT, GSLOT = nil, nil
     SiobiMinimap = { API = 5, GetFrame = function() return sf end, SetJoinedBelow = function() end,
       SetZoneShown = function() end, GetLook = function() return "frame" end,
       SetFoldSlot = function(on) SLOT = on; return on and slot or nil end,
+      SetGearSlot = function(on) GSLOT = on; return on and gslot or nil end,
       GetBorder = function() return { kind = "unitframe", line = 3.5, inset = 3, size = 6 } end }
     NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
-    NS.topBar.gear._w = 16; NS.topBar.fold._h = 18; NS.Refresh(); MOCK.RunTimers()
+    NS.topBar.gear._h = 22; NS.topBar.fold._h = 18; NS.Refresh(); MOCK.RunTimers()
     local bar = NS.topBar
-    assert(SLOT == true, "asked for the slot")
-    local fp = bar.fold._points
-    assert(fp[1] == "CENTER" and fp[2] == slot and fp[4] == 0 and fp[5] == 0, "on the slot")
+    assert(SLOT == true and GSLOT == true, "asked for both slots")
+    local fp, gp = bar.fold._points, bar.gear._points
+    assert(fp[1] == "CENTER" and fp[2] == slot and fp[4] == 0 and fp[5] == 0, "the fold on its slot")
     assert(math.abs(bar.fold._scale - (18 * 0.9) / 18) < 1e-9, "the slot's height on screen: " .. tostring(bar.fold._scale))
-    local gp = bar.gear._points
-    assert(gp[1] == "CENTER" and gp[2] == sf and gp[3] == "TOPRIGHT" and bar.gear._scale == 0.85, "the gear alone on the corner")
-    -- (offsets in its own units: the minimap's times 1 / 0.85) on the border's middle, 5 in from the corner
-    assert(math.abs(gp[5] * 0.85 + 1.75) < 1e-9 and math.abs(gp[4] * 0.85 + (5 + 16 * 0.85 / 2)) < 1e-9, gp[4] .. " " .. gp[5])
-    -- folded: still there (it's how the list opens again)
+    assert(gp[1] == "CENTER" and gp[2] == gslot and gp[4] == 0 and gp[5] == 0, "the gear on its slot, inside the corner")
+    assert(math.abs(bar.gear._scale - (18 * 0.9) / 22) < 1e-9, "scaled to it: " .. tostring(bar.gear._scale))
+    -- folded: both still there (the fold is how the list opens again)
     NS.db.animations = false
     bar.fold._scripts.OnClick(bar.fold); MOCK.RunTimers()
-    assert(NS.db.collapsed and SLOT == true and NS.topBar.fold._points[2] == slot)
+    assert(NS.db.collapsed and SLOT == true and NS.topBar.fold._points[2] == slot and NS.topBar.gear._points[2] == gslot)
     bar.fold._scripts.OnClick(bar.fold); MOCK.RunTimers()
-    -- the bar off, or detached: the slot given back
+    -- the bar off, or detached: the slots given back
     NS.db.siobiBar = false; NS.Refresh(); MOCK.RunTimers()
-    assert(SLOT == false, "bar off: given back")
+    assert(SLOT == false and GSLOT == false, "bar off: given back")
     NS.db.siobiBar = true; NS.Refresh(); MOCK.RunTimers()
-    assert(SLOT == true)
+    assert(SLOT == true and GSLOT == true)
     NS.db.attachMinimap = false; NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
-    assert(SLOT == false and NS.topBar.fold._points[2] == NS.topBar and NS.topBar.fold._scale == 1, "detached: on the bar again")
+    assert(SLOT == false and GSLOT == false and NS.topBar.fold._points[2] == NS.topBar and NS.topBar.fold._scale == 1 and NS.topBar.gear._scale == 1, "detached: on the bar again")
+    -- an older Siobi Minimap (only the fold slot): the gear on its top border's right
+    NS.db.attachMinimap = true; SiobiMinimap.SetGearSlot = nil
+    NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
+    gp = NS.topBar.gear._points
+    assert(gp[1] == "CENTER" and gp[2] == sf and gp[3] == "TOPRIGHT" and NS.topBar.gear._scale == 0.85)
     SiobiMinimap = nil
     """
 
