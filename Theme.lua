@@ -185,7 +185,10 @@ function UI.FoldButton(parent, size)
 end
 
 -- (3.2.0 test 5) on Siobi Minimap's bottom row its slot draws the border (the same one round the clock,
--- the calendar and the add-on count): the +/- goes bare there, a gold glyph only. Off: back to its own.
+-- the calendar and the add-on count): the +/- goes bare there, a gold minus while open and (test 6)
+-- our logo while folded (its own rim cut off: the slot's border is round it). Off: back to its own.
+UI.LOGO = "Interface\\AddOns\\Hereabouts\\media\\Logo"
+UI.LOGO_CUT = 0.12     -- the logo's rim, each side of its 64 px art
 function UI.FoldBare(b, on)
   on = on and true or false
   if b.bare == on then return end
@@ -200,10 +203,15 @@ function UI.FoldBare(b, on)
       return t
     end
     b.gh, b.gv = bar(), bar()
+    b.logo = b:CreateTexture(nil, "OVERLAY")
+    b.logo:SetTexture(UI.LOGO)
+    b.logo:SetTexCoord(UI.LOGO_CUT, 1 - UI.LOGO_CUT, UI.LOGO_CUT, 1 - UI.LOGO_CUT)
+    b.logo:SetPoint("CENTER")
+    b.logo:Hide()
     local paint = b.Paint
     function b.Paint(...)
       paint(...)
-      if not b.bare then b.gh:Hide(); b.gv:Hide(); return end
+      if not b.bare then b.gh:Hide(); b.gv:Hide(); b.logo:Hide(); return end
       if b.icon then b.icon:Hide() end
       if b.SetBackdropColor then b:SetBackdropColor(0, 0, 0, 0); b:SetBackdropBorderColor(0, 0, 0, 0) end
       if b.h then b.h:Hide(); b.v:Hide() end
@@ -211,7 +219,13 @@ function UI.FoldBare(b, on)
       local w = math.max(5, math.floor((b:GetHeight() or 18) * 0.5))
       b.gh:SetSize(w, 2); b.gv:SetSize(2, w)
       b.gh:SetVertexColor(g[1], g[2], g[3], 1); b.gv:SetVertexColor(g[1], g[2], g[3], 1)
-      b.gh:Show(); b.gv:SetShown(not b.open)
+      b.gv:Hide()
+      b.gh:SetShown(b.open)
+      local lw = (b:GetHeight() or 18) * 0.8
+      b.logo:SetSize(lw, lw)
+      local v = b.hover and 1 or 0.88
+      b.logo:SetVertexColor(v, v, v, 1)
+      b.logo:SetShown(not b.open)
     end
     b:HookScript("OnEnter", function(self) if self.bare then self.Paint(self.open, true) end end)
     b:HookScript("OnLeave", function(self) if self.bare then self.Paint(self.open, false) end end)

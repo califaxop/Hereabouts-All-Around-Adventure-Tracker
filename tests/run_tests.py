@@ -1485,7 +1485,10 @@ def _():
     NS.db.animations = false
     bar.fold._scripts.OnClick(bar.fold); MOCK.RunTimers()
     assert(NS.db.collapsed and SLOT == true and NS.topBar.fold._points[2] == slot and NS.topBar.gear._points[2] == gslot)
+    local fb = NS.topBar.fold
+    assert(fb.logo._shown and fb.logo._tex:find("Hereabouts.media.Logo$") and not fb.gh._shown and not fb.gv._shown, "folded: the logo, no plus")
     bar.fold._scripts.OnClick(bar.fold); MOCK.RunTimers()
+    assert(not fb.logo._shown and fb.gh._shown, "open: the minus")
     -- the bar off, or detached: the slots given back
     NS.db.siobiBar = false; NS.Refresh(); MOCK.RunTimers()
     assert(SLOT == false and GSLOT == false, "bar off: given back")
