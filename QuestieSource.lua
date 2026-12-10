@@ -632,7 +632,7 @@ function Q.Ranked(limit)
     return (a.level or 0) < (b.level or 0)
   end)
   local out = {}
-  for n = 1, math.min(limit, #list) do out[n] = list[n] end
+  for n = 1, math.min(limit or #list, #list) do out[n] = list[n] end
   return out, #list, elsewhere
 end
 

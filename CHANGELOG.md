@@ -3,7 +3,8 @@
 ## 3.3.0
 
 - We've renamed Dungeons to Instances: it lists raids as well as dungeons now, each marked (Dungeon) or (Raid). Raids are level 60: The Barrow Deeps and Hyjal Summit (Mount Hyjal) and Onyxia's Lair (Dustwallow Marsh); the others join the list when they open on Forever.
-- We've changed what All shows: the instances in your zone, every one you're the level for, and every one you have quests for (up to the number set for the section). Zone still shows every one in your zone.
+- We've changed what All shows: the instances in your zone, every one you're the level for, and every one you have quests for. Zone still shows every one in your zone.
+- We've removed the "how many" setting from every section: each one now lists everything it has (the list scrolls once it's taller than the tracker). /hab quests <n> is gone with it.
   The Barrow Deeps' and Hyjal Summit's entrances are from guide sites (unverified): neither Questie's data nor the game's tables have them yet.
 
 ## 3.2.1

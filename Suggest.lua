@@ -406,7 +406,7 @@ function ns.BuildSuggestions(logQuests)
     return (a.level or 0) < (b.level or 0)
   end)
   if db.showActive then
-    for i = 1, math.min(db.maxQuests, #keep) do result.quests[i] = keep[i] end
+    for i = 1, #keep do result.quests[i] = keep[i] end
   end
   table.sort(turnin, function(a, b)
     if db.sortByLevel and (a.level or 0) ~= (b.level or 0) then return (a.level or 0) > (b.level or 0) end
@@ -415,14 +415,14 @@ function ns.BuildSuggestions(logQuests)
   end)
   result.turnin = {}
   if db.showTurnIn then
-    for i = 1, math.min(db.maxTurnIn or 20, #turnin) do result.turnin[i] = turnin[i] end
+    for i = 1, #turnin do result.turnin[i] = turnin[i] end
   end
 
   -- Quests Nearby: Questie's available quests (needs Questie; the game has no such list)
   if ns.Questie.Available() then
     if db.showPickup then
       -- which quests: the best XP (as before); in what order: highest level first
-      result.pickup, result.pickupTotal, result.pickupElsewhere = ns.Questie.Ranked(db.maxPickup)
+      result.pickup, result.pickupTotal, result.pickupElsewhere = ns.Questie.Ranked()
       if db.sortByLevel then
         table.sort(result.pickup, function(a, b)
           if (a.level or 0) ~= (b.level or 0) then return (a.level or 0) > (b.level or 0) end
@@ -436,7 +436,7 @@ function ns.BuildSuggestions(logQuests)
   -- (you're in its range; a raid's is level 60), "high" (you're below it) or "low" (you're past a
   -- dungeon's range); the title is coloured by that.
   -- Zone: every one with an entrance in your zone. All: those, plus every one you're the level for,
-  -- plus every one you have quests for; up to the setting's number.
+  -- plus every one you have quests for. All of them (3.3.0: no "how many").
   if db.showDungeons then
     local d = {}
     -- your zone: by name, as the lists name each entrance's zone
@@ -486,21 +486,19 @@ function ns.BuildSuggestions(logQuests)
       if a.kind ~= b.kind then return a.kind == "dungeon" end
       return a.name < b.name
     end)
-    -- Zone: all of them (a zone has a few); All: the setting's number
-    local n = db.dungeonZoneOnly and #d or math.min(db.maxDungeons, #d)
-    for i = 1, n do result.dungeons[i] = d[i] end
+    for i = 1, #d do result.dungeons[i] = d[i] end
   end
 
   -- Dungeon & Raid Progression (3.1.0): the tracks you follow, what to do next in each
   if db.showProgression and ns.Progression then
     local all = ns.Progression.Followed()
     result.progress = {}
-    for i = 1, math.min(db.maxProgression or 5, #all) do result.progress[i] = all[i] end
+    for i = 1, #all do result.progress[i] = all[i] end
   end
 
   -- Spells to train (from What's Training)
   if db.showTraining then
-    result.training, result.trainCount, result.trainCost = ns.Training.List(db.maxTraining, db.showNextLevel)
+    result.training, result.trainCount, result.trainCost = ns.Training.List(nil, db.showNextLevel)
   end
 
   return result

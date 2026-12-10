@@ -57,6 +57,7 @@ function T.List(limit, includeNext)
 
   local total = 0
   for _, e in ipairs(avail) do total = total + e.cost end
+  limit = limit or math.huge -- (nil: all of them)
   for _, e in ipairs(avail) do if #out < limit then out[#out + 1] = e end end
   for _, e in ipairs(nextLvl) do if #out < limit then out[#out + 1] = e end end
   return out, #avail, total

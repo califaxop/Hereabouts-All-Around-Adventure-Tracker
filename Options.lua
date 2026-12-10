@@ -411,32 +411,27 @@ end
 
 local function PageLists(p)
   local R = Rows(p)
-  local count = function(v) return "up to " .. v end
   R:Section("What to list")
-  -- one row per section: on/off and how many; its options indented under it
-  local function Row(label, key, maxKey, maxV)
-    local c, row = R:Check(label, { function() return ns.db[key] end, function(v)
-      ns.db[key] = v; ns.RefreshOptions() -- greys out its slider and options
+  -- one row per section: on/off (3.3.0: no "how many": each lists everything); its options indented under it
+  local function Row(label, key)
+    R:Check(label, { function() return ns.db[key] end, function(v)
+      ns.db[key] = v; ns.RefreshOptions() -- greys out its options
     end })
-    local s = track(BSlider(row, 1, maxV, 1, Setting(maxKey), count, 230))
-    s:ClearAllPoints(); s:SetPoint("LEFT", CTRL_X + 44, 0)
-    local r = c.Refresh
-    c.Refresh = function() r(); s.SetActive(ns.db[key] and true or false) end
   end
   local function Sub(label, key, parentKey)
     local c = R:Check(label, Setting(key), nil, true)
     local r = c.Refresh
     c.Refresh = function() r(); c.SetActive(ns.db[parentKey] and true or false) end
   end
-  Row("Active Quests", "showActive", "maxQuests", 20)
+  Row("Active Quests", "showActive")
   Sub("Only quests in my current zone", "activeZoneOnly", "showActive")
-  Row("Quests to Turn In", "showTurnIn", "maxTurnIn", 20)
-  Row("Quests Nearby (Questie)", "showPickup", "maxPickup", 20)
-  Row("Instances", "showDungeons", "maxDungeons", 6)
+  Row("Quests to Turn In", "showTurnIn")
+  Row("Quests Nearby (Questie)", "showPickup")
+  Row("Instances", "showDungeons")
   Sub("Only instances in my current zone", "dungeonZoneOnly", "showDungeons")
-  Row("Training (What's Training)", "showTraining", "maxTraining", 30)
+  Row("Training (What's Training)", "showTraining")
   Sub("Also spells at my next level", "showNextLevel", "showTraining")
-  Row("Progression (attunements, keys)", "showProgression", "maxProgression", 10)
+  Row("Progression (attunements, keys)", "showProgression")
   Sub("Follow a chain when I take one of its quests", "progressionAutoFollow", "showProgression")
   R:Button("Which to follow", "Progression...", 120, function() ns.OpenProgression() end)
 

@@ -51,7 +51,7 @@ def test(name, saved=None, pre=""):
 @test("loads: every file runs against the mock, settings are set up")
 def _():
     """
-    assert(NS.db and NS.db.maxQuests == 8, "settings loaded")
+    assert(NS.db and NS.db.maxHeight == 400, "settings loaded")
     """
 
 
@@ -68,12 +68,12 @@ def _():
     assert(D.hideInInstance.quests == nil and D.hideInCombat.pickup == nil, "1.6.1: the defaults changed with them")
     assert(D.sessionStats.xph == true and D.sessionStats.xp == nil)
     db.pos = { "TOPLEFT", 10, -20 }; db.ignoredQuests[123] = { name = "x", level = 5 }
-    db.maxQuests = 3
+    db.maxHeight = 300
     NS.ResetDB()
     db = NS.db
     assert(db.hideInInstance.quests == nil and db.hideInCombat.pickup == nil, "hide settings back to none")
     assert(db.sessionStats.xph == true and db.sessionStats.gph == true and db.sessionStats.xp == nil)
-    assert(db.maxQuests == 8)
+    assert(db.maxHeight == 400)
     assert(db.pos and db.pos[2] == 10 and db.ignoredQuests[123], "position and ignored quests kept")
     -- a nested default added later is copied too
     D.futureThing = { a = { b = 1 } }
@@ -83,14 +83,17 @@ def _():
     """
 
 SAVED_OLD_SETTINGS = '''
-HereaboutsDB = { maxQuests = 5, sessionStats = { xph = true }, borderVersion = 2, borderColor = { 1, 0, 0 } }
+HereaboutsDB = { maxHeight = 300, maxQuests = 5, sessionStats = { xph = true }, borderVersion = 2, borderColor = { 1, 0, 0 },
+  layouts = { { savedAt = 1, values = { maxQuests = 12, maxDungeons = 4, showDungeons = false } } } }
 '''
 
 @test("defaults: saved settings stay as they are (a missing stat stays off); missing ones are filled", saved=SAVED_OLD_SETTINGS)
 def _():
     """
     local db = NS.db
-    assert(db.maxQuests == 5 and db.sessionStats.xph == true and db.sessionStats.ttl == nil, "the player's own table untouched")
+    assert(db.maxHeight == 300 and db.sessionStats.xph == true and db.sessionStats.ttl == nil, "the player's own table untouched")
+    assert(db.maxQuests == nil and db.layouts[1].values.maxQuests == nil and db.layouts[1].values.maxDungeons == nil
+      and db.layouts[1].values.showDungeons == false, "3.3.0: the how-many settings gone, here and in saved layouts")
     assert(db.borderColor == nil and db.borderVersion == nil, "2.1.0: the border colour setting removed")
     assert(db.hideInCombat and next(db.hideInCombat) == nil and db.hideInCombat ~= NS.DEFAULTS.hideInCombat, "filled with a copy")
     """
@@ -700,7 +703,7 @@ def _():
     assert(NS.DungeonQuests("Scarlet Monastery: Library", { ["Scarlet Monastery"] = 2, ["Westfall"] = 1 }) == 2)
     assert(NS.DungeonQuests("Gnomeregan", { ["Gnomeregan"] = 1, ["Gnomeregan Exiles"] = 3 }) == 1, "a whole name, not part of one")
     MOCK.level = 32
-    NS.db.sortByLevel = false; NS.db.maxDungeons = 5
+    NS.db.sortByLevel = false
     local quests = { { questID = 1, title = "Q", level = 30, xp = 1, complete = false, objectives = {}, zone = "Gnomeregan" } }
     local s = NS.BuildSuggestions(quests)
     assert(s.dungeons[1].name == "Gnomeregan" and s.dungeons[1].quests == 1, "the one with your quest first: " .. s.dungeons[1].name)
@@ -711,13 +714,13 @@ def _():
 @test("dungeons (3.0.1): every one in your zone whatever your level, coloured by fit (red above you, grey past it); All: the best fits")
 def _():
     """
-    NS.db.sortByLevel = false; NS.db.maxDungeons = 3; NS.db.showDungeons = true; NS.db.dungeonZoneOnly = true
+    NS.db.sortByLevel = false; NS.db.showDungeons = true; NS.db.dungeonZoneOnly = true
     local zone = GetRealZoneText
     GetRealZoneText = function() return "Tirisfal Glades" end
     -- level 5 in Tirisfal: Ruins of Lordaeron and all four Scarlet Monastery wings, all above you, nearest first
     MOCK.level = 5
     local s = NS.BuildSuggestions({})
-    assert(#s.dungeons == 5, "all of the zone's, past the setting's 3: " .. #s.dungeons)
+    assert(#s.dungeons == 5, "all of the zone's: " .. #s.dungeons)
     assert(s.dungeons[1].name == "Ruins of Lordaeron" and s.dungeons[1].fit == "high" and s.dungeons[1].toGo == 10)
     for i = 2, 5 do assert(s.dungeons[i].min >= s.dungeons[i - 1].min, "nearest first") end
     -- level 33: Library in range first; Armory and Cathedral above; Graveyard and Ruins past you
@@ -748,11 +751,14 @@ def _():
     MOCK.level = 54
     s = NS.BuildSuggestions({})
     assert(#s.dungeons == 1 and s.dungeons[1].name == "The Shaper's Terrace" and s.dungeons[1].toGo == 4)
-    -- All: the ones you're level for first, the setting's number
+    -- All (3.3.0): every one you're level for, first, and the zone's (no "how many")
     NS.db.dungeonZoneOnly = false; MOCK.level = 30
     s = NS.BuildSuggestions({})
-    assert(#s.dungeons == 3)
-    for _, d in ipairs(s.dungeons) do assert(d.fit == nil, d.name .. " fits") end
+    local nfit = 0
+    for _, dg in ipairs(NS.DUNGEONS) do if dg.min <= 30 and dg.max >= 30 then nfit = nfit + 1 end end
+    assert(#s.dungeons == nfit + 1 and nfit > 3, "all " .. nfit .. " you're level for and The Shaper's Terrace: " .. #s.dungeons)
+    for i = 1, nfit do assert(s.dungeons[i].fit == nil, s.dungeons[i].name .. " fits") end
+    assert(s.dungeons[nfit + 1].name == "The Shaper's Terrace" and s.dungeons[nfit + 1].inZone)
     GetRealZoneText = zone
     """
 
@@ -760,7 +766,7 @@ def _():
 @test("instances (3.3.0): dungeons and raids, \"(Dungeon)\" / \"(Raid)\"; raids at level 60; All: in your zone, your level or your quests")
 def _():
     """
-    NS.db.sortByLevel = false; NS.db.maxDungeons = 20; NS.db.showDungeons = true; NS.db.dungeonZoneOnly = true
+    NS.db.sortByLevel = false; NS.db.showDungeons = true; NS.db.dungeonZoneOnly = true
     local zone = GetRealZoneText
     -- Dustwallow at 50: Alcaz Prison (48-55) and Onyxia's Lair (raid, level 60: 10 to go)
     GetRealZoneText = function() return "Dustwallow Marsh" end
@@ -942,7 +948,7 @@ def _():
     NS.db.scale = 1.3; NS.db.bgAlpha = 0.9; NS.db.pos = { "TOPLEFT", 5, -5 }
     NS.db.showTraining = false
     assert(NS.ApplyPreset("minimal"))
-    assert(NS.db.showTurnIn == false and NS.db.maxQuests == 5 and NS.db.showSession == false and NS.db.showActive == true)
+    assert(NS.db.showTurnIn == false and NS.db.maxQuests == nil and NS.db.showSession == false and NS.db.showActive == true)
     assert(NS.db.scale == 1.3 and NS.db.bgAlpha == 0.9 and NS.db.pos[2] == 5, "the look and place stay")
     assert(NS.ApplyPreset("questing") and NS.db.showTraining == true and NS.db.showTurnIn == true, "back to the defaults")
     assert(NS.ApplyPreset("dungeon") and NS.SectionOrder()[1] == "dungeons" and NS.db.hideInInstance.turnin == true)
@@ -955,14 +961,14 @@ def _():
 @test("layouts: saved and loaded as copies; empty slots refuse; 'Reset to defaults' keeps them")
 def _():
     """
-    NS.db.showDungeons = false; NS.db.maxQuests = 12; NS.db.sectionOrder = { "pickup", "quests", "turnin", "training", "dungeons" }
+    NS.db.showDungeons = false; NS.db.activeZoneOnly = true; NS.db.sectionOrder = { "pickup", "quests", "turnin", "training", "dungeons" }
     NS.SaveLayout(2)
-    NS.db.maxQuests = 3; NS.db.sectionOrder[1] = "quests"
-    assert(NS.db.layouts[2].values.maxQuests == 12 and NS.db.layouts[2].values.sectionOrder[1] == "pickup", "a copy")
-    assert(NS.LoadLayout(2) and NS.db.maxQuests == 12 and NS.db.showDungeons == false and NS.SectionOrder()[1] == "pickup")
+    NS.db.activeZoneOnly = false; NS.db.sectionOrder[1] = "quests"
+    assert(NS.db.layouts[2].values.activeZoneOnly == true and NS.db.layouts[2].values.sectionOrder[1] == "pickup", "a copy")
+    assert(NS.LoadLayout(2) and NS.db.activeZoneOnly == true and NS.db.showDungeons == false and NS.SectionOrder()[1] == "pickup")
     assert(not NS.LoadLayout(1), "empty")
     NS.ResetDB()
-    assert(NS.db.maxQuests == 8 and NS.db.layouts and NS.db.layouts[2], "reset: defaults, layouts kept")
+    assert(NS.db.activeZoneOnly == false and NS.db.layouts and NS.db.layouts[2], "reset: defaults, layouts kept")
     -- the settings window (its Layout page included) builds and refreshes
     NS.OpenOptions()
     assert(XPPlannerOptionsWindow, "built")
@@ -987,7 +993,7 @@ HereaboutsCharDB = { session = { elapsed = 1800, gained = 4000, quests = 3, ques
 def _():
     """
     local db = NS.db
-    assert(db.maxQuests == 6 and db.showTraining == false and db.pos[3] == 40 and db.ignoredQuests[77], "kept")
+    assert(db.maxQuests == nil and db.showTraining == false and db.pos[3] == 40 and db.ignoredQuests[77], "kept")
     assert(db.borderColor == nil and db.sessionStats.gph and not db.sessionStats.ttl, "the player's stats (the border colour setting is gone)")
     assert(#NS.SectionOrder() == #NS.MODULES and db.sectionOrder[1] == "quests", "new settings filled")
     -- a real login (the harness fires it): 1.6.1's session archived, never restored

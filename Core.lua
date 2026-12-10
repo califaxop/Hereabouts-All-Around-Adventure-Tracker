@@ -7,11 +7,8 @@ function ns.Readable(v) return v ~= nil and not ns.isSecret(v) end
 function ns.Print(...) print("|cffffd200Hereabouts:|r", ...) end
 
 ns.DEFAULTS = {
-  maxQuests   = 8,      -- quest-log suggestions shown
-  maxPickup   = 6,      -- "quests to pick up" shown (needs Questie)
   pickupZoneOnly = true,-- Quests to Pick Up: only quests whose quest giver is in your current zone
   zoneBonus   = 1.5,    -- quests in your current zone count as this much more XP (less travel)
-  maxDungeons = 3,      -- dungeon suggestions shown
   dungeonZoneOnly = false, -- Dungeons: only those whose entrance is in your current zone
   -- sections to hide in dungeons / in combat (by section: quests, pickup, nearby, training, dungeons)
   hideInInstance = {},
@@ -19,10 +16,8 @@ ns.DEFAULTS = {
   sortByLevel = true,   -- list every section by level, highest first (off: XP / best-fit order)
   showDungeons = true,
   showProgression = true, -- "Progression" section (3.1.0): the attunements, keys and chains you follow
-  maxProgression = 5,
   progressionAutoFollow = true, -- accepting a quest of a chain follows the chain in Progression
   showTraining = true,  -- "Training" section (needs What's Training)
-  maxTraining = 10,     -- spells shown in it
   showCityPrices = true, -- training: base cost plus each city's price with your reputation
   showNextLevel = true, -- also list spells coming at your next level (dimmed)
   collapsed   = false,  -- with Siobi Minimap's bar: the whole list folded to just the bar
@@ -49,21 +44,20 @@ ns.DEFAULTS = {
   sessionStats = { xph = true, gph = true }, -- the bars it shows (Session.lua's STATS)
   showQuestItems = true, -- a small button for a quest's usable item, left of its [level] in the list
   showTurnIn = true,     -- Quests to Turn In: finished quests get their own section (and leave Active Quests)
-  maxTurnIn = 20,
   turninZoneOnly = false, -- ...only the ones turned in where you are
   pos         = nil,    -- nil = sit under the quest tracker
   sectionOrder = { "quests", "turnin", "pickup", "training", "dungeons", "progress" }, -- top to bottom (1.12.0)
 }
 
--- The tracker's sections as modules (1.12.0): each with its own settings (shown, how many, only
--- this zone), drawn in the order of `sectionOrder`. `ns.MODULES` is the list of them.
+-- The tracker's sections as modules (1.12.0): each with its own settings (shown, only this zone;
+-- 3.3.0: no "how many": each lists everything it has), drawn in the order of `sectionOrder`. `ns.MODULES` is the list of them.
 ns.MODULES = {
-  { key = "quests", name = "Active Quests", show = "showActive", max = "maxQuests", zone = "activeZoneOnly" },
-  { key = "turnin", name = "Quests to Turn In", show = "showTurnIn", max = "maxTurnIn", zone = "turninZoneOnly" },
-  { key = "pickup", name = "Quests Nearby", show = "showPickup", max = "maxPickup", zone = "pickupZoneOnly" },
-  { key = "training", name = "Training", show = "showTraining", max = "maxTraining" },
-  { key = "dungeons", name = "Instances", show = "showDungeons", max = "maxDungeons", zone = "dungeonZoneOnly" },
-  { key = "progress", name = "Progression", show = "showProgression", max = "maxProgression" },
+  { key = "quests", name = "Active Quests", show = "showActive", zone = "activeZoneOnly" },
+  { key = "turnin", name = "Quests to Turn In", show = "showTurnIn", zone = "turninZoneOnly" },
+  { key = "pickup", name = "Quests Nearby", show = "showPickup", zone = "pickupZoneOnly" },
+  { key = "training", name = "Training", show = "showTraining" },
+  { key = "dungeons", name = "Instances", show = "showDungeons", zone = "dungeonZoneOnly" },
+  { key = "progress", name = "Progression", show = "showProgression" },
 }
 
 -- The sections' order: the saved one, with any section it lacks added at the end and anything
@@ -95,7 +89,7 @@ end
 ns.LAYOUT_KEYS = { "sectionOrder", "hideInInstance", "hideInCombat", "showSession", "sessionStats",
   "showObjectives", "hideDoneObjectives", "showXP", "showStarter", "showNextLevel", "showCityPrices" }
 for _, m in ipairs(ns.MODULES) do
-  for _, f in ipairs({ "show", "max", "zone" }) do if m[f] then table.insert(ns.LAYOUT_KEYS, m[f]) end end
+  for _, f in ipairs({ "show", "zone" }) do if m[f] then table.insert(ns.LAYOUT_KEYS, m[f]) end end
 end
 ns.LAYOUT_SLOTS = 3
 -- built-in layouts: { key, name, what it's for, settings (the rest: the defaults) }
@@ -106,8 +100,8 @@ ns.PRESETS = {
   { "dungeon", "Dungeons", "Dungeons and your quests first; nothing to pick up; turn-ins and training hidden inside dungeons.",
     { sectionOrder = { "dungeons", "progress", "quests", "turnin", "pickup", "training" }, showPickup = false,
       hideInInstance = { turnin = true, training = true, dungeons = true } } },
-  { "minimal", "Minimal", "Active quests only (5), what's left to do, no XP lines, no session bar.",
-    { showTurnIn = false, showPickup = false, showTraining = false, showDungeons = false, showProgression = false, maxQuests = 5,
+  { "minimal", "Minimal", "Active quests only, what's left to do, no XP lines, no session bar.",
+    { showTurnIn = false, showPickup = false, showTraining = false, showDungeons = false, showProgression = false,
       showXP = false, showSession = false, hideDoneObjectives = true } },
   { "leveling", "Leveling", "Quests first, XP lines and the session's XP rate; training at your next level too.",
     { showXP = true, showNextLevel = true, sessionStats = { xph = true, xp = true, rested = true } } },
@@ -191,6 +185,12 @@ function ns.LoadDB()
   HereaboutsDB.borderColor, HereaboutsDB.borderVersion = nil, nil
   -- 3.0.0: one look of our own (the bronze frame): the classic look and its border and headings are gone
   HereaboutsDB.classicLook, HereaboutsDB.showBorder, HereaboutsDB.classicHeaders = nil, nil, nil
+  -- 3.3.0: no section has a "how many" any more (each lists everything; taller content scrolls)
+  local GONE = { "maxQuests", "maxTurnIn", "maxPickup", "maxDungeons", "maxTraining", "maxProgression" }
+  for _, k in ipairs(GONE) do HereaboutsDB[k] = nil end
+  for _, l in pairs(type(HereaboutsDB.layouts) == "table" and HereaboutsDB.layouts or {}) do
+    if type(l) == "table" and type(l.values) == "table" then for _, k in ipairs(GONE) do l.values[k] = nil end end
+  end
   HereaboutsDB.ignoredQuests = HereaboutsDB.ignoredQuests or {}
   -- 2.0.0: the session's separate stats folded into its XP and gold bars (here and in saved layouts)
   ns.Session.FoldStats(HereaboutsDB.sessionStats)

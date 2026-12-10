@@ -2422,8 +2422,6 @@ SlashCmdList.XPPLANNER = function(msg)
   elseif cmd == "editmode" then
     for _, l in ipairs(ns.EditMode.Report()) do ns.Print(l) end
     return
-  elseif cmd == "quests" and tonumber(arg) then
-    db.maxQuests = math.max(1, math.min(20, tonumber(arg)))
   elseif cmd == "instances" or cmd == "dungeons" then -- (3.3.0: "dungeons" kept)
     db.showDungeons = not db.showDungeons; ns.Print("instances " .. (db.showDungeons and "on" or "off"))
   elseif cmd == "qinfo" and tonumber(arg) then
@@ -2487,7 +2485,7 @@ SlashCmdList.XPPLANNER = function(msg)
     for _, l in ipairs(ns.CombatFocusReport()) do ns.Print(l) end
     return
   else
-    ns.Print("/hab (settings)  -  /hab lock | unlock  -  /hab replace  -  /hab toggle  -  /hab reset (position)  -  /hab quests <n>  -  /hab session (reset)  -  /hab instances  -  /hab zone  -  /hab where <quest>  -  /hab progress  -  /hab progression  -  /hab focus  -  /hab questie  -  /hab status  -  /hab errors  -  /hab perf  -  /hab report")
+    ns.Print("/hab (settings)  -  /hab lock | unlock  -  /hab replace  -  /hab toggle  -  /hab reset (position)  -  /hab session (reset)  -  /hab instances  -  /hab zone  -  /hab where <quest>  -  /hab progress  -  /hab progression  -  /hab focus  -  /hab questie  -  /hab status  -  /hab errors  -  /hab perf  -  /hab report")
     return
   end
   ns.Refresh()
