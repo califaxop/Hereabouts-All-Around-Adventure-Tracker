@@ -1782,14 +1782,17 @@ function ns.Render(s)
   end
   DRAW.dungeons = function()
     local dElse = ns.db.dungeonZoneOnly and (s.dungeonsElsewhere or 0) or 0
-    if not SectionHidden("dungeons") and (#s.dungeons > 0 or dElse > 0) and Section("Dungeons", #s.dungeons, "dungeons", "dungeonZoneOnly") then
+    if not SectionHidden("dungeons") and (#s.dungeons > 0 or dElse > 0) and Section("Instances", #s.dungeons, "dungeons", "dungeonZoneOnly") then
       for _, d in ipairs(s.dungeons) do
-        local lv = format("Levels %d-%d", d.min, d.max)
+        -- (3.3.0) dungeons and raids: "(Dungeon)" / "(Raid)" after the name; a raid is level 60
+        local raid = d.kind == "raid"
+        local lv = raid and format("Level %d", d.min) or format("Levels %d-%d", d.min, d.max)
         if d.toGo then lv = lv .. format(" (%d level%s to go)", d.toGo, d.toGo == 1 and "" or "s") end
         local sub = { { text = lv }, { text = d.zone } }
         if (d.quests or 0) > 0 then sub[#sub + 1] = { text = format("%d of your quests", d.quests), color = { 0.4, 0.8, 1 } } end
-        AddEntry(d.name, nil, sub, function()
-          ns.Print(d.name .. ": " .. d.zone .. format(" (levels %d-%d)", d.min, d.max))
+        local title = d.name .. (raid and " (Raid)" or " (Dungeon)")
+        AddEntry(title, nil, sub, function()
+          ns.Print(title .. ": " .. d.zone .. (raid and format(" (level %d)", d.min) or format(" (levels %d-%d)", d.min, d.max)))
         end, (d.fit == "high" and { high = true }) or (d.fit == "low" and { gray = true, dim = true }) or nil)
       end
     end
@@ -2421,8 +2424,8 @@ SlashCmdList.XPPLANNER = function(msg)
     return
   elseif cmd == "quests" and tonumber(arg) then
     db.maxQuests = math.max(1, math.min(20, tonumber(arg)))
-  elseif cmd == "dungeons" then
-    db.showDungeons = not db.showDungeons; ns.Print("dungeons " .. (db.showDungeons and "on" or "off"))
+  elseif cmd == "instances" or cmd == "dungeons" then -- (3.3.0: "dungeons" kept)
+    db.showDungeons = not db.showDungeons; ns.Print("instances " .. (db.showDungeons and "on" or "off"))
   elseif cmd == "qinfo" and tonumber(arg) then
     -- what each Questie source holds for one quest (to see why the zone filter decided as it did)
     local id = tonumber(arg)
@@ -2484,7 +2487,7 @@ SlashCmdList.XPPLANNER = function(msg)
     for _, l in ipairs(ns.CombatFocusReport()) do ns.Print(l) end
     return
   else
-    ns.Print("/hab (settings)  -  /hab lock | unlock  -  /hab replace  -  /hab toggle  -  /hab reset (position)  -  /hab quests <n>  -  /hab session (reset)  -  /hab dungeons  -  /hab zone  -  /hab where <quest>  -  /hab progress  -  /hab progression  -  /hab focus  -  /hab questie  -  /hab status  -  /hab errors  -  /hab perf  -  /hab report")
+    ns.Print("/hab (settings)  -  /hab lock | unlock  -  /hab replace  -  /hab toggle  -  /hab reset (position)  -  /hab quests <n>  -  /hab session (reset)  -  /hab instances  -  /hab zone  -  /hab where <quest>  -  /hab progress  -  /hab progression  -  /hab focus  -  /hab questie  -  /hab status  -  /hab errors  -  /hab perf  -  /hab report")
     return
   end
   ns.Refresh()

@@ -62,7 +62,7 @@ ns.MODULES = {
   { key = "turnin", name = "Quests to Turn In", show = "showTurnIn", max = "maxTurnIn", zone = "turninZoneOnly" },
   { key = "pickup", name = "Quests Nearby", show = "showPickup", max = "maxPickup", zone = "pickupZoneOnly" },
   { key = "training", name = "Training", show = "showTraining", max = "maxTraining" },
-  { key = "dungeons", name = "Dungeons", show = "showDungeons", max = "maxDungeons", zone = "dungeonZoneOnly" },
+  { key = "dungeons", name = "Instances", show = "showDungeons", max = "maxDungeons", zone = "dungeonZoneOnly" },
   { key = "progress", name = "Progression", show = "showProgression", max = "maxProgression" },
 }
 

@@ -42,3 +42,25 @@ ns.DUNGEONS = {
   forever("Blackmaw Hold",             "Azshara",            55, 60),   -- [1979]
   forever("The Shaper's Terrace",      "Un'Goro Crater",     58, 60),   -- [1978]
 }
+
+-- Raids (3.3.0): every raid is level 60 (no range). Entrances: Questie's Forever data
+-- (QuestieDB support/Forever/Zones/dungeons.lua: the zones its entrances are in), the same zones the
+-- client's Map table puts each raid's corpse point in (Map.CorpseMapID / Corpse, UiMapAssignment).
+-- `zones`: every zone with an entrance (in that zone, it's listed under Zone); `zone`: the one shown.
+-- WoW: Forever's own raids (The Barrow Deeps, Hyjal Summit: client Map 3052 and 2981) have no entrance
+-- in Questie's data or the client's tables yet: theirs are from guide sites, unverified (Mount Hyjal;
+-- The Barrow Deeps also from Winterspring and through Blackmaw Hold, Azshara).
+-- `later`: not open on Forever yet (raids opened 9 December 2026 with The Barrow Deeps, Hyjal Summit
+-- and Onyxia's Lair; Questie's Forever content phases put the rest later). Not listed until they open.
+ns.RAID_LEVEL = 60
+ns.RAIDS = {
+  { name = "The Barrow Deeps",    zone = "Mount Hyjal",         zones = { "Mount Hyjal", "Winterspring", "Azshara" }, unverified = true },
+  { name = "Hyjal Summit",        zone = "Mount Hyjal",         zones = { "Mount Hyjal" }, unverified = true },
+  { name = "Onyxia's Lair",       zone = "Dustwallow Marsh",    zones = { "Dustwallow Marsh" } },
+  { name = "Molten Core",         zone = "Burning Steppes",     zones = { "Burning Steppes", "Searing Gorge" }, later = true },
+  { name = "Blackwing Lair",      zone = "Burning Steppes",     zones = { "Burning Steppes", "Searing Gorge" }, later = true },
+  { name = "Zul'Gurub",           zone = "Stranglethorn Vale",  zones = { "Stranglethorn Vale" }, later = true },
+  { name = "Ruins of Ahn'Qiraj",  zone = "Silithus",            zones = { "Silithus" }, later = true },
+  { name = "Temple of Ahn'Qiraj", zone = "Silithus",            zones = { "Silithus" }, later = true },
+  { name = "Naxxramas",           zone = "Eastern Plaguelands", zones = { "Eastern Plaguelands" }, later = true },
+}

@@ -349,8 +349,9 @@ end
 -- Monastery" for "Scarlet Monastery: Library"). Pure.
 function ns.DungeonQuests(name, headers)
   local n = 0
+  local bare = name:gsub("^The ", "")
   for h, count in pairs(headers) do
-    if h == name or name:sub(1, #h + 1) == h .. ":" then n = n + count end
+    if h == name or h == bare or name:sub(1, #h + 1) == h .. ":" then n = n + count end
   end
   return n
 end
@@ -431,43 +432,59 @@ function ns.BuildSuggestions(logQuests)
     end
   end
 
-  -- Dungeons (3.0.1): every one, whatever your level, each marked by how it fits you: fit (you're in
-  -- its range), "high" (you're below it) or "low" (you're past it); the title is coloured by that.
-  -- Zone: all of this zone's; All: the ones that fit you best, up to the setting's number.
+  -- Instances (3.3.0; Dungeons until then): dungeons and raids, each marked by how it fits you: fit
+  -- (you're in its range; a raid's is level 60), "high" (you're below it) or "low" (you're past a
+  -- dungeon's range); the title is coloured by that.
+  -- Zone: every one with an entrance in your zone. All: those, plus every one you're the level for,
+  -- plus every one you have quests for; up to the setting's number.
   if db.showDungeons then
     local d = {}
-    -- your zone: by name, as the dungeon list names each entrance's zone
+    -- your zone: by name, as the lists name each entrance's zone
     local here = GetRealZoneText and GetRealZoneText() or nil
     local hereMap = ns.Questie.CurrentZoneMap and ns.Questie.CurrentZoneMap()
     local mapInfo = hereMap and C_Map.GetMapInfo and C_Map.GetMapInfo(hereMap)
     local hereZone = mapInfo and mapInfo.name or here
-    -- your quests for each dungeon (1.11.0): the quest log files them under the dungeon's name
+    -- your quests for each (1.11.0): the quest log files them under the instance's name
     -- ("Gnomeregan", "Scarlet Monastery" for its wings)
     local headers = {}
     for _, q in ipairs(quests) do if q.zone then headers[q.zone] = (headers[q.zone] or 0) + 1 end end
-    for _, dg in ipairs(ns.DUNGEONS) do
-      local inZone = dg.zone == hereZone or dg.zone == here
-      local fit = (me < dg.min and "high") or (me > dg.max and "low") or nil
-      if inZone or not db.dungeonZoneOnly then
-        -- (a copy: Dungeons.lua's list is data and stays as it is)
-        d[#d + 1] = { name = dg.name, zone = dg.zone, min = dg.min, max = dg.max, fit = fit,
-          toGo = fit == "high" and dg.min - me or nil, quests = ns.DungeonQuests(dg.name, headers) }
-      elseif not fit then result.dungeonsElsewhere = (result.dungeonsElsewhere or 0) + 1 end
+    local function Consider(dg, raid)
+      local min, max = raid and ns.RAID_LEVEL or dg.min, raid and ns.RAID_LEVEL or dg.max
+      local inZone = false
+      for _, z in ipairs(dg.zones or { dg.zone }) do
+        if z == hereZone or z == here then inZone = true end
+      end
+      local fit = (me < min and "high") or (not raid and me > max and "low") or nil
+      local nq = ns.DungeonQuests(dg.name, headers)
+      local show
+      if db.dungeonZoneOnly then show = inZone else show = inZone or not fit or nq > 0 end
+      if show then
+        -- (a copy: Dungeons.lua's lists are data and stay as they are)
+        d[#d + 1] = { name = dg.name, kind = raid and "raid" or "dungeon", zone = dg.zone, min = min, max = max,
+          fit = fit, toGo = fit == "high" and min - me or nil, quests = nq, inZone = inZone }
+      elseif db.dungeonZoneOnly and not fit then result.dungeonsElsewhere = (result.dungeonsElsewhere or 0) + 1 end
     end
+    for _, dg in ipairs(ns.DUNGEONS) do Consider(dg, false) end
+    for _, rd in ipairs(ns.RAIDS or {}) do if not rd.later then Consider(rd, true) end end
     local RANK = { high = 2, low = 3 }
     table.sort(d, function(a, b)
       -- the ones you're level for first, then the ones you're working toward, then the ones you're past
       local ra, rb = RANK[a.fit] or 1, RANK[b.fit] or 1
       if ra ~= rb then return ra < rb end
-      if a.fit == "high" then return a.min < b.min end      -- (the nearest first)
-      if a.fit == "low" then return a.max > b.max end
+      -- then the ones you have quests for, then the ones in your zone
+      if (a.quests > 0) ~= (b.quests > 0) then return a.quests > 0 end
+      if a.inZone ~= b.inZone then return a.inZone end
+      if a.fit == "high" and a.min ~= b.min then return a.min < b.min end      -- (the nearest first)
+      if a.fit == "low" and a.max ~= b.max then return a.max > b.max end
       if db.sortByLevel then -- highest level range first
         if a.min ~= b.min then return a.min > b.min end
-        return a.max > b.max
+        if a.max ~= b.max then return a.max > b.max end
       end
-      -- dungeons you have quests for first, then the closest fit for your level
-      if (a.quests > 0) ~= (b.quests > 0) then return a.quests > 0 end
-      return math.abs((a.min + a.max) / 2 - me) < math.abs((b.min + b.max) / 2 - me)
+      -- the closest fit for your level, dungeons before raids, then by name
+      local da, db_ = math.abs((a.min + a.max) / 2 - me), math.abs((b.min + b.max) / 2 - me)
+      if da ~= db_ then return da < db_ end
+      if a.kind ~= b.kind then return a.kind == "dungeon" end
+      return a.name < b.name
     end)
     -- Zone: all of them (a zone has a few); All: the setting's number
     local n = db.dungeonZoneOnly and #d or math.min(db.maxDungeons, #d)

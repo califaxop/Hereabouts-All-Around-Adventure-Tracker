@@ -398,7 +398,7 @@ local function PageTracker(p)
       function(v) ns.db[tbl] = ns.db[tbl] or {}; ns.db[tbl][key] = (not v) or nil end }
   end
   for _, sec in ipairs({ { "quests", "Active Quests" }, { "turnin", "Quests to Turn In" }, { "pickup", "Quests Nearby" },
-      { "training", "Training" }, { "dungeons", "Dungeons" }, { "progress", "Progression" } }) do
+      { "training", "Training" }, { "dungeons", "Instances" }, { "progress", "Progression" } }) do
     local row = R:Row(sec[2], "Ticked: this section shows in dungeons / in combat.")
     local a = track(BCheck(row, Shown("hideInInstance", sec[1]))); a:SetPoint("LEFT", CTRL_X, 0)
     local b = track(BCheck(row, Shown("hideInCombat", sec[1]))); b:SetPoint("LEFT", CTRL_X + 110, 0)
@@ -432,8 +432,8 @@ local function PageLists(p)
   Sub("Only quests in my current zone", "activeZoneOnly", "showActive")
   Row("Quests to Turn In", "showTurnIn", "maxTurnIn", 20)
   Row("Quests Nearby (Questie)", "showPickup", "maxPickup", 20)
-  Row("Dungeons", "showDungeons", "maxDungeons", 6)
-  Sub("Only dungeons in my current zone", "dungeonZoneOnly", "showDungeons")
+  Row("Instances", "showDungeons", "maxDungeons", 6)
+  Sub("Only instances in my current zone", "dungeonZoneOnly", "showDungeons")
   Row("Training (What's Training)", "showTraining", "maxTraining", 30)
   Sub("Also spells at my next level", "showNextLevel", "showTraining")
   Row("Progression (attunements, keys)", "showProgression", "maxProgression", 10)

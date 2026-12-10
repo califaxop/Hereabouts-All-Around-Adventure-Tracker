@@ -16,7 +16,7 @@ Hereabouts shows only the quests you can work on in the zone you're in, judged b
 - **Session bars:** slim bars under the tracker. The XP bar (XP per hour, time to level): hover it for XP and quests this session and rested XP too. The gold bar (gold per hour, gained this session): hover it for what training costs you now. XP and quests this session, and rested XP, can have bars of their own.
 - **Waypoints:** right-click an active quest for a waypoint to its nearest objective left, or to its turn-in once it's done (with Questie; TomTom's arrow too).
 - **Combat focus:** in a fight, the quest of what you're fighting lights up where it is in the list.
-- **Dungeons:** the ones that fit your level, here or everywhere, and how many of your quests are for each.
+- **Instances:** dungeons and raids, marked (Dungeon) or (Raid): the ones in your zone, or (All) also every one you're the level for or have quests for, and how many of your quests are for each.
 - **Dungeon & Raid Progression:** Onyxia, Molten Core and Blackwing Lair attunements, the Seal of Ascension, the Scholomance key, and every classic dungeon's quest chains: every step, what's next, and the ones you follow in the tracker. Mark steps by hand where the game can't tell.
 - **Your way:** order the sections, presets (Questing, This zone, Dungeons, Minimal, Leveling) and your own saved layouts; hide sections in dungeons or combat, replace Blizzard's tracker, FlareUI style.
 
@@ -24,7 +24,7 @@ Hereabouts shows only the quests you can work on in the zone you're in, judged b
 | | On its own | + Questie | + What's Training |
 |---|---|---|---|
 | Active Quests, Quests to Turn In | Yes, via the game's quest map | Sharper zone matching | |
-| Dungeons | Yes | | |
+| Instances | Yes | | |
 | Progression | Your progress, from the game | Quest givers, levels, prerequisites | |
 | Quests Nearby | | Yes | |
 | Training | | | Yes |
@@ -65,6 +65,7 @@ New versions come out every **Wednesday at 12:00 UTC** (8 PM Philippine time, 8 
 Found a bug, have feedback or want a feature? Click **Bugs & Feedback** at the top right of the settings window (or type `/hab report`): it gives you the form's link and, for a bug, a line to paste into it with everything we need. Or [open an issue](https://github.com/califaxop/Hereabouts-All-Around-Adventure-Tracker/issues/new/choose) directly: there's a short form for each.
 
 ## Recent changes
+- **3.3.0:** Dungeons is now Instances: dungeons and raids, marked (Dungeon) or (Raid); raids are level 60 (The Barrow Deeps, Hyjal Summit, Onyxia's Lair, and the rest as they open). All shows the ones in your zone, the ones you're the level for and the ones you have quests for.
 - **3.2.1:** Progression lists the dungeon quests it missed: Sunken Temple's Into the Depths (The Stone Circle) and Temple of Atal'Hakkar chains, more Gnomeregan, Razorfen Kraul, Uldaman and Zul'Farrak chains, and quests started by items that drop inside. WoW: Forever's own dungeons are in too, the tier 0.5 armor quests, and Naxxramas' attunement.
 - **3.2.0:** With Siobi Minimap 1.2.0's map window, the list starts right under the map, with no bar of its own: the fold button sits in the minimap's bottom-left row after its clock, calendar and add-on count, in the same border as them, the settings button inside its top-right corner, and folded, only the map window shows. Folding the list, or one of its sections, under the minimap eases open and shut instead of popping.
 - **3.0.2:** Forever's own dungeons use the level ranges the game's group finder suggests (the same numbers as before).

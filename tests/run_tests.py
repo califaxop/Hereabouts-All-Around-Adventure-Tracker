@@ -737,11 +737,11 @@ def _():
       if t:IsShown() and txt and t.baseColor then col[txt] = t.baseColor end
     end
     local impossible = QuestDifficultyColors and QuestDifficultyColors.impossible
-    local red = col["Scarlet Monastery: Cathedral"]
+    local red = col["Scarlet Monastery: Cathedral (Dungeon)"]
     assert(red and red[1] > 0.9 and red[2] < 0.2, "red above you")
-    local gray = col["Ruins of Lordaeron"]
+    local gray = col["Ruins of Lordaeron (Dungeon)"]
     assert(gray and gray[1] == gray[2] and gray[2] == gray[3] and gray[1] < 0.7, "grey past it")
-    local lib = col["Scarlet Monastery: Library"]
+    local lib = col["Scarlet Monastery: Library (Dungeon)"]
     assert(lib and lib ~= red and lib ~= gray and not (lib[1] > 0.9 and lib[2] < 0.2), "in range: the usual colour")
     -- Un'Goro at 54: The Shaper's Terrace, 4 to go (not "none in this zone")
     GetRealZoneText = function() return "Un'Goro Crater" end
@@ -753,6 +753,77 @@ def _():
     s = NS.BuildSuggestions({})
     assert(#s.dungeons == 3)
     for _, d in ipairs(s.dungeons) do assert(d.fit == nil, d.name .. " fits") end
+    GetRealZoneText = zone
+    """
+
+
+@test("instances (3.3.0): dungeons and raids, \"(Dungeon)\" / \"(Raid)\"; raids at level 60; All: in your zone, your level or your quests")
+def _():
+    """
+    NS.db.sortByLevel = false; NS.db.maxDungeons = 20; NS.db.showDungeons = true; NS.db.dungeonZoneOnly = true
+    local zone = GetRealZoneText
+    -- Dustwallow at 50: Alcaz Prison (48-55) and Onyxia's Lair (raid, level 60: 10 to go)
+    GetRealZoneText = function() return "Dustwallow Marsh" end
+    MOCK.level = 50
+    local s = NS.BuildSuggestions({})
+    local by = {}
+    for _, d in ipairs(s.dungeons) do by[d.name] = d end
+    assert(#s.dungeons == 2, "the zone's two: " .. #s.dungeons)
+    assert(by["Alcaz Prison"].kind == "dungeon" and by["Alcaz Prison"].fit == nil)
+    local ony = by["Onyxia's Lair"]
+    assert(ony and ony.kind == "raid" and ony.min == 60 and ony.max == 60 and ony.fit == "high" and ony.toGo == 10)
+    assert(s.dungeons[1].name == "Alcaz Prison", "the one you're level for first")
+    -- raids not open on Forever yet aren't listed (Molten Core in Burning Steppes)
+    GetRealZoneText = function() return "Burning Steppes" end
+    s = NS.BuildSuggestions({})
+    for _, d in ipairs(s.dungeons) do assert(d.name ~= "Molten Core" and d.name ~= "Blackwing Lair", d.name) end
+    -- Mount Hyjal: both of Forever's new raids
+    GetRealZoneText = function() return "Mount Hyjal" end
+    MOCK.level = 60
+    s = NS.BuildSuggestions({})
+    by = {}
+    for _, d in ipairs(s.dungeons) do by[d.name] = d end
+    assert(by["The Barrow Deeps"] and by["Hyjal Summit"] and by["Hyjal Summit"].fit == nil, "at 60 a raid fits")
+    -- All at 60, in Westfall, with a quest for Gnomeregan: Westfall's (The Deadmines, past you), every
+    -- one you're level for (raids among them), Gnomeregan for your quest; nothing else you're past
+    GetRealZoneText = function() return "Westfall" end
+    NS.db.dungeonZoneOnly = false
+    s = NS.BuildSuggestions({ { title = "Q", zone = "Gnomeregan", level = 30, xp = 0 } })
+    by = {}
+    for _, d in ipairs(s.dungeons) do by[d.name] = d end
+    assert(by["The Deadmines"] and by["The Deadmines"].fit == "low", "your zone's, whatever your level")
+    assert(by["Gnomeregan"] and by["Gnomeregan"].quests == 1, "the one with your quest")
+    assert(by["Onyxia's Lair"] and by["The Barrow Deeps"] and by["Stratholme"], "the ones you're level for")
+    assert(not by["Wailing Caverns"] and not by["Shadowfang Keep"], "not one you're past, elsewhere, without quests")
+    for _, d in ipairs(s.dungeons) do
+      assert(d.inZone or d.fit == nil or d.quests > 0, d.name .. " shouldn't be listed")
+    end
+    -- The Barrow Deeps' quests may be filed under "Barrow Deeps"
+    s = NS.BuildSuggestions({ { title = "Q", zone = "Barrow Deeps", level = 60, xp = 0 } })
+    for _, d in ipairs(s.dungeons) do if d.name == "The Barrow Deeps" then assert(d.quests == 1) end end
+    -- drawn: "(Dungeon)" / "(Raid)" after the name; a raid's level line "Level 60"; the section "Instances"
+    GetRealZoneText = function() return "Dustwallow Marsh" end
+    NS.db.dungeonZoneOnly = true; MOCK.level = 50
+    NS.db.hidden = false; NS.db.collapsedSections = {}
+    NS.Refresh("full"); MOCK.RunTimers()
+    local seen = {}
+    for _, t in ipairs(NS._titles) do
+      local txt = t.text and t.text._text
+      if t:IsShown() and txt then seen[txt] = true end
+    end
+    assert(seen["Onyxia's Lair (Raid)"] and seen["Alcaz Prison (Dungeon)"], "labelled")
+    local inst, dung = false, false
+    for _, h in ipairs(NS._headers) do
+      local txt = h:IsShown() and h.text and h.text._text
+      if txt and txt:find("Instances", 1, true) then inst = true end
+      if txt and txt:find("Dungeons", 1, true) then dung = true end
+    end
+    assert(inst and not dung, "the section is Instances")
+    local lv = false
+    for _, l in ipairs(NS._lines) do
+      if l:IsShown() and l._text == "Level 60 (10 levels to go)" then lv = true end
+    end
+    assert(lv, "a raid's level line")
     GetRealZoneText = zone
     """
 
