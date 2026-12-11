@@ -2,6 +2,10 @@
 -- first, in players' words ("We've fixed...", "We've added..."). Updated with each release.
 local _, ns = ...
 ns.Suite.Changes("Hereabouts", {
+  { "3.3.1", {
+    "We've fixed Instances leaving out Ruins of Lordaeron in the Undercity, where its entrance is (it shows in Tirisfal Glades too).",
+    "We've added Burning Steppes and Searing Gorge to Blackrock Depths and Lower and Upper Blackrock Spire: the mountain has an entrance from each.",
+  } },
   { "3.3.0", {
     "We've renamed Dungeons to Instances: it lists raids as well as dungeons now, each marked (Dungeon) or (Raid). Raids are level 60: The Barrow Deeps and Hyjal Summit (Mount Hyjal) and Onyxia's Lair (Dustwallow Marsh); the others join the list when they open on Forever.",
     "We've changed what All shows: the instances in your zone, every one you're the level for, and every one you have quests for. Zone still shows every one in your zone.",

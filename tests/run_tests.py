@@ -834,6 +834,30 @@ def _():
     """
 
 
+@test("instances (3.3.1): Ruins of Lordaeron in Undercity; Blackrock's from Searing Gorge or Burning Steppes")
+def _():
+    """
+    NS.db.sortByLevel = false; NS.db.showDungeons = true; NS.db.dungeonZoneOnly = true
+    local zone = GetRealZoneText
+    local function names(where, level)
+      GetRealZoneText = function() return where end
+      MOCK.level = level
+      local by = {}
+      for _, d in ipairs(NS.BuildSuggestions({}).dungeons) do by[d.name] = d end
+      return by
+    end
+    local by = names("Undercity", 54)
+    assert(by["Ruins of Lordaeron"] and by["Ruins of Lordaeron"].inZone and by["Ruins of Lordaeron"].fit == "low", "Undercity at 54")
+    by = names("Tirisfal Glades", 18)
+    assert(by["Ruins of Lordaeron"] and by["Ruins of Lordaeron"].fit == nil, "Tirisfal Glades too")
+    for _, where in ipairs({ "Searing Gorge", "Burning Steppes" }) do
+      by = names(where, 58)
+      assert(by["Blackrock Depths"] and by["Lower Blackrock Spire"] and by["Upper Blackrock Spire"], where)
+    end
+    GetRealZoneText = zone
+    """
+
+
 @test("changelogs: the last tab opens one window with each addon's latest 2 versions, in our words")
 def _():
     """

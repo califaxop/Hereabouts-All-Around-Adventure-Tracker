@@ -5,7 +5,7 @@
 -- (an outdoor area of the same name, and the zone it's in). (Until 3.0.1 these ranges were read off
 -- the world map's dungeon tooltips, which turned out to be OpenMap's: the numbers are the same.)
 local _, ns = ...
-local function forever(name, zone, min, max) return { name = name, zone = zone, min = min, max = max, forever = true } end
+local function forever(name, zone, min, max, zones) return { name = name, zone = zone, zones = zones, min = min, max = max, forever = true } end
 
 ns.DUNGEONS = {
   { name = "Ragefire Chasm",          zone = "Orgrimmar",            min = 13, max = 18 },
@@ -25,15 +25,15 @@ ns.DUNGEONS = {
   { name = "Zul'Farrak",              zone = "Tanaris",              min = 44, max = 54 },
   { name = "Maraudon",                zone = "Desolace",             min = 46, max = 55 },
   { name = "Sunken Temple",           zone = "Swamp of Sorrows",     min = 50, max = 56 },
-  { name = "Blackrock Depths",        zone = "Searing Gorge",        min = 52, max = 60 },
-  { name = "Lower Blackrock Spire",   zone = "Burning Steppes",      min = 55, max = 60 },
+  { name = "Blackrock Depths",        zone = "Searing Gorge",        min = 52, max = 60, zones = { "Searing Gorge", "Burning Steppes" } },
+  { name = "Lower Blackrock Spire",   zone = "Burning Steppes",      min = 55, max = 60, zones = { "Searing Gorge", "Burning Steppes" } },
   { name = "Dire Maul",               zone = "Feralas",              min = 55, max = 60 },
   { name = "Scholomance",             zone = "Western Plaguelands",  min = 58, max = 60 },
   { name = "Stratholme",              zone = "Eastern Plaguelands",  min = 58, max = 60 },
-  { name = "Upper Blackrock Spire",   zone = "Burning Steppes",      min = 58, max = 60 },
+  { name = "Upper Blackrock Spire",   zone = "Burning Steppes",      min = 58, max = 60, zones = { "Searing Gorge", "Burning Steppes" } },
   -- WoW: Forever's own (the group finder's range: GroupFinderActivity ID in brackets)
   forever("Hall of Thanes",            "Ironforge",          13, 20),   -- [1984] (by The Commons: Dun Morogh, inside Ironforge)
-  forever("Ruins of Lordaeron",        "Tirisfal Glades",    15, 22),   -- [1982]
+  forever("Ruins of Lordaeron",        "Undercity",          15, 22, { "Undercity", "Tirisfal Glades" }),   -- [1982] entrance on the Undercity map (QuestieDB Forever: 1497, 72.41, 11.37)
   forever("Excavation Site: Wetlands", "Wetlands",           26, 33),   -- [1981]
   forever("City of Dalaran",           "Alterac Mountains",  28, 35),   -- [1983]
   forever("The Drowned City",          "Stranglethorn Vale", 35, 42),   -- [1985] (the Vile Reef)
