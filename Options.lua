@@ -369,9 +369,9 @@ local function PageTracker(p)
     "Hide the Blizzard (Default) quest tracker (or FlareUI's / EllesmereUI's) and take its place.")
   R:Check("Hide the list", Setting("hidden"))
   local at = R:Check("Attach under Siobi Minimap", Setting("attachMinimap", function() ns.PlaceFrame(); ns.Refresh(); if ns.RefreshOptions then ns.RefreshOptions() end end),
-    "With Siobi Minimap installed: the list sits flush under the minimap, at its width and in its border, as one piece; it moves with the minimap. Untick to place the list on its own. (Not with FlareUI or EllesmereUI: they bring their own minimaps.)")
+    "With Siobi Minimap installed: the list sits flush under the minimap, at its width and in its border, as one piece; it moves with the minimap. Untick to place the list on its own. With FlareUI or EllesmereUI too: while Siobi Minimap's map is the one in use (not theirs).")
   local rat = at.Refresh
-  at.Refresh = function() rat(); at.SetActive(ns.SiobiLoaded() and ns.OwnLook()) end
+  at.Refresh = function() rat(); at.SetActive(ns.SiobiLoaded() and true or false) end
   local sb = R:Check("Top bar", Setting("siobiBar", function() ns.Refresh() end),
     "In the bronze look or under Siobi Minimap: a bar on top of the list with your zone, a settings button (all our addons' settings, as tabs) and a +/- that folds the whole list into the bar.")
   local rsb = sb.Refresh

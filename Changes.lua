@@ -3,6 +3,7 @@
 local _, ns = ...
 ns.Suite.Changes("Hereabouts", {
   { "3.3.2", {
+    "We've made the list attach under Siobi Minimap with FlareUI or EllesmereUI installed too, while Siobi Minimap's map is the one in use (Siobi Minimap 1.3.0).",
     "We've called Blizzard's own quest tracker, maps and map pin Blizzard (Default) or Blizzard's in the settings and chat, rather than \"the game's\".",
   } },
   { "3.3.1", {

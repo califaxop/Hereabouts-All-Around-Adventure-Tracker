@@ -194,9 +194,15 @@ boxed:SetBackdrop({
 -- Edit Mode); untick the setting to place it on its own.
 ---------------------------------------------------------------------------
 function ns.AttachTarget()
-  if ns.db.attachMinimap == false or not (ns.SiobiLoaded and ns.SiobiLoaded()) or not ns.OwnLook() then return nil end
+  -- (3.3.2) with FlareUI or EllesmereUI installed too: whenever Siobi Minimap's map is the one in use
+  -- (Siobi Minimap 1.3.0 stands aside while their minimap is on: then there's nothing to attach to)
+  if ns.db.attachMinimap == false or not (ns.SiobiLoaded and ns.SiobiLoaded()) then return nil end
   local api = _G.SiobiMinimap
   if type(api) ~= "table" or type(api.GetFrame) ~= "function" then return nil end
+  if type(api.IsActive) == "function" then
+    local ok, on = pcall(api.IsActive)
+    if not (ok and on) then return nil end
+  elseif not ns.OwnLook() then return nil end   -- (before 1.3.0: it ran alongside their minimaps)
   if type(api.GetBorder) ~= "function" and type(api.Border) ~= "table" then return nil end
   local f = api.GetFrame()
   if type(f) ~= "table" or not f.GetEffectiveScale then return nil end

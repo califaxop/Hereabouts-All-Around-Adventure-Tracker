@@ -1482,6 +1482,31 @@ def _():
     """
 
 
+@test("3.3.2: under Siobi Minimap with FlareUI or EllesmereUI installed: attached while Siobi Minimap's map is in use (IsActive), not while it stands aside")
+def _():
+    """
+    C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
+    local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
+    local active = true
+    SiobiMinimap = { API = 5, GetFrame = function() return sf end, SetJoinedBelow = function() end,
+      SetZoneShown = function() end, GetLook = function() return "frame" end, IsActive = function() return active end,
+      GetBorder = function() return { kind = "unitframe", line = 4.5, inset = 3.5, size = 6 } end }
+    local flare = NS.UsingFlare
+    NS.UsingFlare = function() return true end
+    assert(not NS.OwnLook())
+    assert(NS.AttachTarget() == sf, "FlareUI installed, Siobi Minimap in use: attached")
+    active = false
+    assert(NS.AttachTarget() == nil, "standing aside for FlareUI's minimap: not attached")
+    -- an older Siobi Minimap (no IsActive): as before, not with FlareUI
+    active = true; SiobiMinimap.IsActive = nil
+    assert(NS.AttachTarget() == nil)
+    NS.UsingFlare = function() return false end
+    assert(NS.AttachTarget() == sf)
+    NS.UsingFlare = flare
+    SiobiMinimap = nil
+    """
+
+
 @test("3.2.0 (test 2): under Siobi Minimap's frame look (API 5) no bar of ours: the sections right under the map, the gear and the fold on its top border; folded, just the map window")
 def _():
     """
