@@ -3,7 +3,8 @@
 local _, ns = ...
 ns.Suite.Changes("Hereabouts", {
   { "3.3.2", {
-    "We've made the list attach under Siobi Minimap with FlareUI or EllesmereUI installed too, while Siobi Minimap's map is the one in use (Siobi Minimap 1.3.0).",
+    "We've made the list attach under Siobi Minimap with FlareUI or EllesmereUI installed too, while Siobi Minimap's map is the one in use (Siobi Minimap 1.3.0): one frame in your UI's look, the session rows inside it.",
+    "We've made the list follow EllesmereUI's look (its Appearance page): EllesmereUI Style's flat box, WoW Forever's bronze frame, Blizzard Style's slim bronze line or Classic WoW UI's tooltip border, with Blizzard's gold in the last two.",
     "We've replaced \"the game's\" with Blizzard in the settings and chat (the quest tracker, maps and map pin).",
   } },
   { "3.3.1", {

@@ -1507,6 +1507,86 @@ def _():
     """
 
 
+@test("3.3.2 (test 2): with FlareUI, attached under Siobi Minimap as one frame (its border, its background), FlareUI's colours kept")
+def _():
+    """
+    MOCK.methods.SetScale = function(s, v) s._scale = v end
+    NS.TrackerBox.SetBackdrop = function(s, b) s._backdrop = b end
+    MOCK.quests = { { questID = 1, title = "Q1", level = 20 } }
+    C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
+    local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
+    local made
+    SiobiMinimap = { API = 6, GetFrame = function() return sf end, SetJoinedBelow = function(on) JOINED = on end,
+      SetZoneShown = function() end, GetLook = function() return "frame" end, IsActive = function() return true end,
+      GetStyle = function() return "flare" end,
+      GetBorder = function() return { kind = "bronze", line = 8, inset = 3, size = 6, bg = { file = "BG-FILE" } } end,
+      NewBorder = function(parent) made = { parent = parent, kind = "bronze", Layout = function(self, t, b) self.top, self.bottom = t, b end }; return made end }
+    NS.UsingFlare = function() return true end
+    NS.FlareBorder = function() return "FLARE-EDGE" end
+    NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
+    assert(NS.attached and NS.framed, "attached, in one frame")
+    assert(made and made.top == true and made.bottom == false, "Siobi Minimap's border (FlareUI's look), its top open")
+    local bd = NS.TrackerBox._backdrop
+    assert(bd and bd.bgFile == "BG-FILE" and bd.edgeFile == nil, "the look's background, no FlareUI box of our own: " .. tostring(bd and bd.edgeFile))
+    local th = NS.Theme()
+    assert(th.flare and th.framed and th.title[1] == 1 and th.title[2] == 0.82, "FlareUI's gold titles")
+    -- standing aside (FlareUI's minimap on): FlareUI's own box again
+    SiobiMinimap.IsActive = function() return false end
+    NS.PlaceFrame(); NS.Refresh(); MOCK.RunTimers()
+    assert(not NS.attached and not NS.framed and NS.TrackerBox._backdrop.edgeFile == "FLARE-EDGE", "FlareUI's box")
+    SiobiMinimap = nil
+    """
+
+
+@test("3.3.2 (test 2): EllesmereUI's looks: EllesmereUI Style flat, WoW Forever our bronze, Blizzard Style its slim line, Classic WoW UI the tooltip's; attached, Siobi Minimap's look wins")
+def _():
+    """
+    MOCK.methods.SetScale = function(s, v) s._scale = v end
+    NS.TrackerBox.SetBackdrop = function(s, b) s._backdrop = b end
+    MOCK.quests = { { questID = 1, title = "Q1", level = 20 } }
+    NS.euiSkin = { GetAccentColor = function() return 0.1, 0.8, 0.6 end, GetPanelColor = function() return 0.07, 0.07, 0.08 end,
+      GetFont = function() return "Fonts\\ARIALN.TTF", 12, "" end }
+    local look = "eui"
+    local ring
+    EllesmereUI = { IS_FOREVER = true, RenderedLook = function() return look end, ForeverBorderOK = function() return true end,
+      ForeverBorder = function(frame) ring = { frame = frame, shown = true }; return ring end,
+      ForeverBorderSeat = function(r, rel) r.seat = rel end, ForeverBorderShown = function(r, on) r.shown = on end }
+    local function go() NS.PlaceFrame(); NS.ApplyBackdrop(); NS.Refresh(); MOCK.RunTimers() end
+    go()
+    assert(NS.EUILook() == "eui" and NS.EUIFlat() and NS.Theme().eui, "EllesmereUI Style")
+    assert(NS.Theme().title[1] == 0.95 and NS.TrackerBox._backdrop.edgeSize == 1, "white titles, the flat box")
+    look = "forever"; go()
+    assert(NS.EUILook() == "forever" and NS.OwnLook() and NS.Framed() and NS.framed and not NS.Theme().eui, "WoW Forever: our own bronze frame")
+    look = "blizzard"; go()
+    assert(NS.EUILook() == "blizzard" and not NS.Framed() and not NS.framed, "Blizzard Style: standing on its own")
+    assert(ring and ring.shown and ring.seat == NS.TrackerBox, "EllesmereUI's slim line round the list")
+    local t = NS.Theme().title
+    assert(t[1] == 0.75 and t[2] == 0.61, "Blizzard's gold titles")
+    look = "classic"; go()
+    assert(not ring.shown, "the slim line gone")
+    assert(NS.TrackerBox._backdrop.edgeFile == NS.BLIZZ_EDGE, "the tooltip's border")
+    -- mixed modules: the profile's whole-UI look
+    look = false
+    EllesmereUI.GetActiveProfileData = function() return { windowSkinLook = "blizzard" } end
+    assert(NS.EUILook() == "blizzard")
+    EllesmereUI.GetActiveProfileData = nil
+    assert(NS.EUILook() == "eui", "nothing said: EllesmereUI's own")
+    -- attached under Siobi Minimap: its look decides (the two match)
+    C_AddOns.IsAddOnLoaded = function(n) return n == "SiobiMinimap" end
+    local sf = MOCK.obj("SiobiMinimapFrame"); sf.GetWidth = function() return 265 end
+    SiobiMinimap = { API = 6, GetFrame = function() return sf end, SetJoinedBelow = function() end, SetZoneShown = function() end,
+      GetLook = function() return "frame" end, IsActive = function() return true end, GetStyle = function() return "classic" end,
+      GetBorder = function() return { kind = "classic", line = 5, inset = 3, size = 6, bg = { file = "TIP", color = { 0.09, 0.09, 0.19 } } } end,
+      NewBorder = function() return { Layout = function() end } end }
+    look = "eui"; go()
+    assert(NS.EUILook() == "classic" and NS.attached and NS.framed, "Siobi Minimap's look")
+    assert(NS.TrackerBox._backdrop.bgFile == "TIP", "its background")
+    SiobiMinimap.GetStyle = function() return "siobi" end
+    assert(NS.EUILook() == "forever", "Siobi Minimap in its own bronze: ours")
+    SiobiMinimap = nil; EllesmereUI = nil; NS.euiSkin = nil
+    """
+
+
 @test("3.2.0 (test 2): under Siobi Minimap's frame look (API 5) no bar of ours: the sections right under the map, the gear and the fold on its top border; folded, just the map window")
 def _():
     """

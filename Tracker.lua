@@ -54,6 +54,56 @@ function ns.UsingEUI()
   local S = ns.euiSkin
   if S and (not S.IsEnabled or S.IsEnabled()) then return S end -- whenever it's installed and skinning us
 end
+-- (3.3.2 test 2) Which of EllesmereUI's looks it's on (its Appearance page): "eui" (EllesmereUI
+-- Style: the flat panel, its accent), "forever" (WoW Forever: our own bronze frame, which is Forever's),
+-- "blizzard" (Blizzard Style: its slim bronze line, Blizzard's gold) or "classic" (Classic WoW UI: the
+-- tooltip's border, Blizzard's gold). nil without EllesmereUI. Attached under Siobi Minimap, its look
+-- (SiobiMinimap.GetStyle, API 6), so the two match; else read as Siobi Minimap reads it (EllesmereUI
+-- 10.1.3: RenderedLook(), then the profile's whole-UI look, then ForeverLookMajority()).
+do
+  local EUI_LOOKS = { eui = true, blizzard = true, classic = true, forever = true }
+  local function SiobiStyle()
+    if not (ns.db and ns.db.attachMinimap ~= false) then return nil end
+    local api = _G.SiobiMinimap
+    if type(api) ~= "table" or type(api.GetStyle) ~= "function" or type(api.IsActive) ~= "function" then return nil end
+    local ok, on = pcall(api.IsActive)
+    if not (ok and on) then return nil end
+    local ok2, st = pcall(api.GetStyle)
+    return ok2 and st or nil
+  end
+  ns.SiobiStyle = SiobiStyle
+  local function Call(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, v = pcall(fn, ...)
+    return ok and v or nil
+  end
+  local euiLookKept
+  function ns.EUILook()
+    if not ns.UsingEUI() then return nil end
+    local st = SiobiStyle()
+    if EUI_LOOKS[st] then return st end
+    if st == "siobi" then return "forever" end      -- (Siobi Minimap in its own bronze: ours to match)
+    if euiLookKept then return euiLookKept end
+    local E, look = rawget(_G, "EllesmereUI"), nil
+    if type(E) == "table" then
+      look = Call(E.RenderedLook)
+      if not EUI_LOOKS[look] then
+        local prof = Call(E.GetActiveProfileData)
+        look = type(prof) == "table" and (Call(E.ProfileWindowSkinLook, prof) or prof.windowSkinLook) or nil
+        if not EUI_LOOKS[look] then look = Call(E.ForeverLookMajority) and "forever" or "eui" end
+      end
+    end
+    look = look or "eui"
+    if IsLoggedIn and IsLoggedIn() then euiLookKept = look end   -- (its modules have all loaded by then)
+    return look
+  end
+  -- EllesmereUI's skin in its own look (EllesmereUI Style), nil otherwise
+  function ns.EUIFlat()
+    local S = ns.UsingEUI()
+    if S and ns.EUILook() == "eui" then return S end
+  end
+end
+local EUIFlat = ns.EUIFlat
 local function EUIAccent(S)
   local ok, r, g, b = pcall(S.GetAccentColor)
   return ok and r and { r, g, b } or { 0.047, 0.824, 0.616 }
@@ -365,7 +415,7 @@ local function ApplyStyle()
   framedLook = ns.Framed() and true or false
   local p = ns.UsingFlare() and PALETTES.flare or (framedLook and PALETTES.bronze) or PALETTES.blizzard
   local S = ns.UsingEUI()
-  if S then -- EllesmereUI: white titles, its accent for headings, focus and hover
+  if EUIFlat() then -- EllesmereUI Style: white titles, its accent for headings, focus and hover
     local acc = EUIAccent(S)
     p = { title = { 0.95, 0.95, 0.95 }, hover = acc, line = { 0.80, 0.80, 0.80 }, done = { 0.55, 0.55, 0.55 },
       focus = acc, dimTitle = { 0.6, 0.6, 0.6 }, dimLine = { 0.5, 0.5, 0.5 }, header = acc }
@@ -398,13 +448,64 @@ local function OwnBorder(show)
   if ownBorder then ownBorder:SetShown(true) end
 end
 
+-- (3.3.2 test 2) EllesmereUI's slim bronze line round the list standing on its own (Blizzard Style)
+local LookBorder
+do
+local lookRing
+function LookBorder(show)
+  if not show then
+    if lookRing and lookRing.ring then pcall(EllesmereUI.ForeverBorderShown, lookRing.ring, false) end
+    return false
+  end
+  local E = rawget(_G, "EllesmereUI")
+  if type(E) ~= "table" or type(E.ForeverBorder) ~= "function" or type(E.ForeverBorderOK) ~= "function" then return false end
+  local okR, can = pcall(E.ForeverBorderOK)
+  if not (okR and can) then return false end
+  if not lookRing then
+    local holder = CreateFrame("Frame", nil, boxed)
+    holder:SetAllPoints(boxed)
+    local ok, ring = pcall(E.ForeverBorder, holder, "BORDER")
+    lookRing = { holder = holder, ring = ok and ring or nil }
+    if lookRing.ring then pcall(E.ForeverBorderSeat, lookRing.ring, boxed) end
+  end
+  if not lookRing.ring then return false end
+  pcall(E.ForeverBorderShown, lookRing.ring, true)
+  ns._lookRing = lookRing -- (for checks)
+  return true
+end
+end
+
 function ns.ApplyBackdrop()
   ApplyStyle()
   local a = ns.db.bgAlpha or 0
-  local S = ns.UsingEUI()
+  -- (3.3.2 test 2) under Siobi Minimap first, whatever UI is installed: in its border (your UI's
+  -- look, Siobi Minimap 1.3.0) as one frame. (Before, FlareUI's and EllesmereUI's boxes were drawn
+  -- first and the list never joined the map.)
+  local sf, api = ns.AttachTarget()
+  ns.attached = sf ~= nil
+  if sf then
+    ns.framed = true
+    AnchorBox(3)
+    local r = AttachRatio(sf)
+    -- its background: the look's (Siobi Minimap's GetBorder bg: the Game Menu's dark, EllesmereUI's
+    -- dark fill or the tooltip's tile), else the Game Menu's
+    local b = SiobiBorder(api)
+    local bgd = b and type(b.bg) == "table" and b.bg or nil
+    local file = bgd and (bgd.file or (bgd.color and "Interface\\Buttons\\WHITE8X8")) or DIALOG_BG
+    boxed:SetBackdrop({ bgFile = file, tile = true, tileSize = 32, insets = { left = 1, right = 1, top = 0, bottom = 1 } })
+    for _, t in ipairs(pieces) do t:Hide() end
+    local c = bgd and bgd.color or { 1, 1, 1 }
+    boxed:SetBackdropColor(c[1], c[2], c[3], a)
+    OwnBorder(false); LookBorder(false)
+    AttachBorder(true, api, r)
+    boxed:SetShown(not shut)
+    return
+  end
+  AttachBorder(false)
+  local S = EUIFlat()
   if S then
-    -- EllesmereUI: its flat panel colour, a thin grey border
-    AttachBorder(false); OwnBorder(false); ns.framed = false
+    -- EllesmereUI Style: its flat panel colour, a thin grey border
+    OwnBorder(false); LookBorder(false); ns.framed = false
     for _, t in ipairs(pieces) do t:Hide() end
     boxed:ClearAllPoints()
     boxed:SetPoint("TOPLEFT", inner, "TOPLEFT", -1, 1)
@@ -420,7 +521,7 @@ function ns.ApplyBackdrop()
   end
   if ns.UsingFlare() then
     -- FlareUI's window: dark dialog background, FlareUI Frames border tinted bronze (16 px edge, 3 px inset)
-    AttachBorder(false); OwnBorder(false); ns.framed = false
+    OwnBorder(false); LookBorder(false); ns.framed = false
     for _, t in ipairs(pieces) do t:Hide() end
     local edge = ns.FlareBorder()
     boxed:ClearAllPoints()
@@ -433,23 +534,30 @@ function ns.ApplyBackdrop()
     boxed:Show()
     return
   end
-  local sf, api = ns.AttachTarget()
-  ns.attached = sf ~= nil
-  -- (3.0.0) in one frame: the list, the top bar and the session rows (attached, or the bronze frame)
-  ns.framed = ns.attached or framedLook
-  AnchorBox(3)
-  if sf then
-    -- attached: the minimap's own border round the Game Menu's dark background, no fade
-    local r = AttachRatio(sf)
-    boxed:SetBackdrop({ bgFile = DIALOG_BG, tile = true, tileSize = 32, insets = { left = 1, right = 1, top = 0, bottom = 1 } })
+  local look = ns.EUILook()
+  if look == "blizzard" or look == "classic" then
+    -- (3.3.2 test 2) EllesmereUI's Blizzard Style: its slim bronze line (its own ForeverBorder) round
+    -- the Game Menu's dark; Classic WoW UI: the tooltip's border and tile
+    OwnBorder(false); ns.framed = false
     for _, t in ipairs(pieces) do t:Hide() end
-    boxed:SetBackdropColor(1, 1, 1, a)
-    OwnBorder(false)
-    AttachBorder(true, api, r)
-    boxed:SetShown(not shut)
+    AnchorBox(3)
+    if look == "blizzard" and LookBorder(true) then
+      boxed:SetBackdrop({ bgFile = DIALOG_BG, tile = true, tileSize = 32, insets = { left = 1, right = 1, top = 1, bottom = 1 } })
+      boxed:SetBackdropColor(1, 1, 1, a)
+    else
+      LookBorder(false)
+      boxed:SetBackdrop({ bgFile = BLIZZ_BG, edgeFile = BLIZZ_EDGE, tile = true, tileSize = 16, edgeSize = 16,
+        insets = { left = 4, right = 4, top = 4, bottom = 4 } })
+      boxed:SetBackdropColor(0.09, 0.09, 0.19, a)
+      boxed:SetBackdropBorderColor(1, 1, 1, 1)
+    end
+    boxed:Show()
     return
   end
-  AttachBorder(false)
+  LookBorder(false)
+  -- (3.0.0) in one frame: the list, the top bar and the session rows (the bronze frame)
+  ns.framed = framedLook
+  AnchorBox(3)
   -- (3.0.0) the bronze frame: the player frame's border round the Game Menu's dark background (as
   -- under the minimap), no fade
   boxed:SetBackdrop({ bgFile = DIALOG_BG, tile = true, tileSize = 32, insets = { left = 1, right = 1, top = 1, bottom = 1 } })
@@ -463,7 +571,7 @@ end
 -- colours.
 function ns.Theme()
   ApplyStyle()
-  local S, flare = ns.UsingEUI(), ns.UsingFlare()
+  local S, flare = EUIFlat(), ns.UsingFlare()
   return { flare = flare, eui = S and true or false, framed = ns.framed, title = TITLE_COLOR, line = LINE_COLOR, lineFont = LINE_FONT,
     accent = (S and EUIAccent(S)) or (flare and FLARE_BRONZE) or ns.BLIZZ_BORDER_COLOR }
 end
@@ -1238,7 +1346,8 @@ function ns.SiobiLoaded()
 end
 -- only between our own addons: FlareUI and EllesmereUI bring their own minimaps, so neither the bar
 -- nor attaching applies while one of them is styling the list
-function ns.OwnLook() return not ns.UsingFlare() and not ns.UsingEUI() end
+-- (3.3.2 test 2) also EllesmereUI's WoW Forever look: our bronze is Forever's
+function ns.OwnLook() return not ns.UsingFlare() and (not ns.UsingEUI() or ns.EUILook() == "forever") end
 -- the bar shows in the bronze look and under Siobi Minimap (3.0.0; before: only under Siobi Minimap)
 function ns.SiobiBar() return ns.db.siobiBar ~= false and (ns.Framed() or ns.AttachTarget() ~= nil) end
 function ns.Collapsed() return ns.SiobiBar() and ns.db.collapsed and true or false end
@@ -1569,7 +1678,7 @@ local function Section(name, count, key, zoneKey)
     h.text:SetText(name)
   end
   -- the Zone / All switch in the style's look
-  local eui = ns.UsingEUI()
+  local eui = EUIFlat()
   if eui and not h.euiBtn then
     -- EllesmereUI's flat button (its skinning API: S.Button, label white while enabled)
     h.euiBtn = ZoneButton(h)
