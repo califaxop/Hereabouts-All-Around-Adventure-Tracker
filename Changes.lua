@@ -2,6 +2,9 @@
 -- first, in players' words ("We've fixed...", "We've added..."). Updated with each release.
 local _, ns = ...
 ns.Suite.Changes("Hereabouts", {
+  { "3.3.3", {
+    "We've fixed the addon's description at the top of the settings window running under the search box when several of our addons are installed: it now stops short of it, in a smaller font on two lines when it's long.",
+  } },
   { "3.3.2", {
     "We've made the list attach under Siobi Minimap with FlareUI or EllesmereUI installed too, while Siobi Minimap's map is the one in use (Siobi Minimap 1.3.0): one frame in your UI's look, the session rows inside it.",
     "We've made the list follow EllesmereUI's look (its Appearance page): EllesmereUI Style's flat box, WoW Forever's bronze frame, Blizzard Style's slim bronze line or Classic WoW UI's tooltip border, with Blizzard's gold in the last two.",
