@@ -4,7 +4,7 @@ local _, ns = ...
 ns.Suite.Changes("Hereabouts", {
   { "3.3.2", {
     "We've made the list attach under Siobi Minimap with FlareUI or EllesmereUI installed too, while Siobi Minimap's map is the one in use (Siobi Minimap 1.3.0).",
-    "We've called Blizzard's own quest tracker, maps and map pin Blizzard (Default) or Blizzard's in the settings and chat, rather than \"the game's\".",
+    "We've replaced \"the game's\" with Blizzard in the settings and chat (the quest tracker, maps and map pin).",
   } },
   { "3.3.1", {
     "We've fixed Instances leaving out Ruins of Lordaeron in the Undercity, where its entrance is (it shows in Tirisfal Glades too).",

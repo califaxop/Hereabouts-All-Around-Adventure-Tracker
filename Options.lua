@@ -366,7 +366,7 @@ local function PageTracker(p)
   R:Check("Snap to frames", Setting("snapFrames"), "While dragging, catch on the minimap, the screen's edges and middle, and Blizzard's frames. Hold Shift to place it freely.")
   R:Check("Snap to Edit Mode's grid", Setting("snapGrid"), "While Edit Mode's grid shows, catch on its lines.")
   R:Check("Replace the quest tracker", Setting("replaceTracker", function() ns.ApplyReplace() end),
-    "Hide the Blizzard (Default) quest tracker (or FlareUI's / EllesmereUI's) and take its place.")
+    "Hide the Blizzard quest tracker (or FlareUI's / EllesmereUI's) and take its place.")
   R:Check("Hide the list", Setting("hidden"))
   local at = R:Check("Attach under Siobi Minimap", Setting("attachMinimap", function() ns.PlaceFrame(); ns.Refresh(); if ns.RefreshOptions then ns.RefreshOptions() end end),
     "With Siobi Minimap installed: the list sits flush under the minimap, at its width and in its border, as one piece; it moves with the minimap. Untick to place the list on its own. With FlareUI or EllesmereUI too: while Siobi Minimap's map is the one in use (not theirs).")
@@ -377,7 +377,7 @@ local function PageTracker(p)
   local rsb = sb.Refresh
   sb.Refresh = function() rsb(); sb.SetActive(ns.Framed() or ns.attached) end
   R:Button("Position", "Move under quest tracker", 200, function() ns.db.pos = nil; ns.PlaceFrame(); Changed() end,
-    "Put the list back under the Blizzard (Default) quest tracker.")
+    "Put the list back under the Blizzard quest tracker.")
 
   R:Section("Look")
   -- (the look follows EllesmereUI / FlareUI on its own when they're installed)
