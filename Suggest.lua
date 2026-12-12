@@ -143,14 +143,14 @@ function ns.LocationDecide(ev)
   if ev.instance then return ev.instance.here, ev.instance.why, "game" end
   -- here: the game says so, or Questie places something left to do here (a quest that spans zones:
   -- the game's map names only one of them)
-  if ev.game and ev.game.here then return true, "the game's map places it here (" .. ev.game.where .. ")", "game" end
-  if ev.onMap then return true, "on the game's map of this zone", "game" end
+  if ev.game and ev.game.here then return true, "Blizzard's map places it here (" .. ev.game.where .. ")", "game" end
+  if ev.onMap then return true, "on Blizzard's map of this zone", "game" end
   local qz = ev.questie
   if qz and qz.here then return true, qz.here, "questie" end
   -- elsewhere: the game says so, or Questie places all that's left elsewhere
   if ev.game then
     local also = (qz and qz.maps and next(qz.maps)) and "; Questie agrees" or ""
-    return false, "the game's map places it in " .. ev.game.where .. also, "game"
+    return false, "Blizzard's map places it in " .. ev.game.where .. also, "game"
   end
   if qz and qz.maps and next(qz.maps) then return false, qz.complete and "turn-in elsewhere (Questie)" or "what's left is elsewhere (Questie)", "questie" end
   -- the quest log's heading: the last word, and a weak one
@@ -178,7 +178,7 @@ local function InZone(q)
     local h = q.zone and q.zone:lower()
     local n = type(instName) == "string" and instName:lower() or nil
     if graw and hereRaw and graw == hereRaw then
-      ev.instance = { here = true, why = "the game's map places it in this dungeon" }
+      ev.instance = { here = true, why = "Blizzard's map places it in this dungeon" }
     elseif h and n and h ~= "" and (n:find(h, 1, true) or h:find(n, 1, true)) then
       ev.instance = { here = true, why = "quest log heading matches this dungeon (" .. q.zone .. ")" }
     end

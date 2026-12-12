@@ -912,18 +912,18 @@ def _():
     -- 1: the marker's own map is the Burning Steppes
     C_QuestLog.GetQuestsOnMap = function() return { { questID = 4136, mapID = 1428, x = 0.05, y = 0.3 } } end
     local here, why = NS.QuestInZone(q)
-    assert(here ~= true or not why:find("on the game's map of this zone"), "marker on another map: " .. tostring(here) .. " " .. tostring(why))
+    assert(here ~= true or not why:find("on Blizzard's map of this zone"), "marker on another map: " .. tostring(here) .. " " .. tostring(why))
     assert(NS.MarkerLeftOut(4136):find("1428"), "/hab zone says why")
     -- 2: the marker's map reads as this one, but its position lies in the Burning Steppes
     C_QuestLog.GetQuestsOnMap = function() return { { questID = 4136, mapID = 9001, x = 0.05, y = 0.3 } } end
     C_Map.GetMapInfoAtPosition = function(m, x, y) if x < 0.1 then return { mapID = 1428, name = "Burning Steppes" } end return { mapID = 9001, name = "Rivergladess" } end
     here, why = NS.QuestInZone(q)
-    assert(not (why or ""):find("on the game's map of this zone"), "position in the neighbour: " .. tostring(why))
+    assert(not (why or ""):find("on Blizzard's map of this zone"), "position in the neighbour: " .. tostring(why))
     assert(NS.MarkerLeftOut(4136):find("Burning Steppes"))
     -- 3: a marker inside the zone (or in a cave inside it) still counts
     C_QuestLog.GetQuestsOnMap = function() return { { questID = 4136, mapID = 9002, x = 0.5, y = 0.5 } } end
     here, why = NS.QuestInZone(q)
-    assert(here == true and why:find("on the game's map of this zone"), "inside: " .. tostring(why))
+    assert(here == true and why:find("on Blizzard's map of this zone"), "inside: " .. tostring(why))
     C_Map.GetBestMapForUnit, C_Map.GetMapInfo, C_Map.GetMapInfoAtPosition, GetRealZoneText = was[1], was[2], was[3], was[4]
     C_QuestLog.GetQuestsOnMap = nil
     """

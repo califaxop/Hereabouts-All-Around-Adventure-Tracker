@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.2
+
+- We've called Blizzard's own quest tracker, maps and map pin Blizzard (Default) or Blizzard's in the settings and chat, rather than "the game's".
+
 ## 3.3.1
 
 - We've fixed Instances leaving out Ruins of Lordaeron in the Undercity, where its entrance is (it shows in Tirisfal Glades too).
@@ -10,7 +14,7 @@
 - We've renamed Dungeons to Instances: it lists raids as well as dungeons now, each marked (Dungeon) or (Raid). Raids are level 60: The Barrow Deeps and Hyjal Summit (Mount Hyjal) and Onyxia's Lair (Dustwallow Marsh); the others join the list when they open on Forever.
 - We've changed what All shows: the instances in your zone, every one you're the level for, and every one you have quests for. Zone still shows every one in your zone.
 - We've removed the how-many setting from every section: each one now lists everything it has (the list scrolls once it's taller than the tracker). /hab quests <n> is gone with it.
-  The Barrow Deeps' and Hyjal Summit's entrances are from guide sites (unverified): neither Questie's data nor the game's tables have them yet.
+  The Barrow Deeps' and Hyjal Summit's entrances are from guide sites (unverified): neither Questie's data nor Blizzard's tables have them yet.
 
 ## 3.2.1
 
@@ -37,7 +41,7 @@
 
 ## 3.0.2
 
-- We've switched WoW: Forever's own dungeons to the level ranges the game's group finder suggests (the numbers you see stay the same).
+- We've switched WoW: Forever's own dungeons to the level ranges Blizzard's group finder suggests (the numbers you see stay the same).
 
 ## 3.0.1
 
@@ -48,7 +52,7 @@
 - We've given Hereabouts one look of its own: the bronze frame of WoW: Forever's player frame on the Game Menu's dark background, the same frame as Siobi Minimap. The Classic look (and its Border and Classic section headings settings) is gone; FlareUI and EllesmereUI users keep their UI's look.
 - We've restyled the buttons after the damage meter's: Zone / All in its session box, its collapse / expand buttons for each section, and its settings gear (one settings button on the top bar).
 - We've made the top bar name your zone, a size above the section headings. With Siobi Minimap 1.1.0 or later, the minimap's header drops its own zone name while the bar shows (turn Top bar off and it comes back).
-- We've added dungeons in your zone you're not level for yet (up to 10 levels early): dimmed, with how many levels to go, instead of "None in this zone". The Shaper's Terrace is now 58-60, as the game's map shows.
+- We've added dungeons in your zone you're not level for yet (up to 10 levels early): dimmed, with how many levels to go, instead of "None in this zone". The Shaper's Terrace is now 58-60, as Blizzard's map shows.
 - We've removed Zone / All from Quests Nearby (it's always about where you are), and made quest item buttons a little larger, centred in the list's margin.
 
 ## 2.4.0
@@ -110,21 +114,21 @@
 
 - WoW: Forever's own dungeons are suggested too: Hall of Thanes, Ruins of Lordaeron, Excavation
   Site: Wetlands, City of Dalaran, The Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw
-  Hold and The Shaper's Terrace, with their zones and level ranges as the game's map shows them
+  Hold and The Shaper's Terrace, with their zones and level ranges as Blizzard's map shows them
   (from Forever's own game tables, and checked in game).
 
 ## 2.1.0
 
-- A new settings window in the game's own Settings design: the same frame, the pages listed down
+- A new settings window in Blizzard's own Settings design: the same frame, the pages listed down
   the left under headings, each page's title with its divider, gold setting names on the left with
-  the game's checkboxes, sliders (with arrows) and buttons on the right, under white section
+  Blizzard's checkboxes, sliders (with arrows) and buttons on the right, under white section
   headings. Hover a setting for what it does.
 - Search: type part of a setting's name in the box at the top right, then pick it (or press Enter)
   to jump to it, flashing.
 - Defaults (on the Status page) asks before putting every setting back.
-- The settings, Ignored Quests and Bugs & Feedback windows always use the game's look now,
+- The settings, Ignored Quests and Bugs & Feedback windows always use Blizzard's look now,
   whatever UI is installed; the tracker still follows FlareUI and EllesmereUI.
-- Zone / All on the list's headings: the game's red button with classic headings too (as with the
+- Zone / All on the list's headings: Blizzard's red button with classic headings too (as with the
   clean ones), and EllesmereUI's flat button in its style. FlareUI keeps its bronze box.
 - Tidied: the settings windows' old FlareUI / EllesmereUI styling and the unused border colour
   setting are gone.
@@ -190,7 +194,7 @@ milestones (not published); 2.0.0 is all of them, plus Milestone 7:
 
 - With "only this zone" on, a quest Hereabouts can't place stays listed (it was hidden as
   "elsewhere").
-- A quest over two zones shows where what's left to do is, not only where the game's map points.
+- A quest over two zones shows where what's left to do is, not only where Blizzard's map points.
 - Fixed: finishing an item objective could drop a mob objective with a similar name ("Wolf Pelt"
   and "Wolf") from where the quest counts as here.
 - Combat focus: the lit objective follows as objectives change; mobs fighting you are found by the

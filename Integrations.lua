@@ -53,7 +53,7 @@ function ns.Integrations()
 
   if type(TomTom) == "table" and type(TomTom.AddWaypoint) == "function" then
     add("TomTom", "on", "Connected: Show on Map also sets its arrow (one at a time).")
-  elseif Loaded("TomTom") then add("TomTom", "partial", "Installed, but its waypoints can't be set: Show on Map uses the game's map pin.")
-  else add("TomTom", "off", "Not installed: Show on Map uses the game's map pin.") end
+  elseif Loaded("TomTom") then add("TomTom", "partial", "Installed, but its waypoints can't be set: Show on Map uses Blizzard's map pin.")
+  else add("TomTom", "off", "Not installed: Show on Map uses Blizzard's map pin.") end
   return L
 end

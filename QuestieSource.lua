@@ -42,7 +42,7 @@ function Q.Capabilities()
     { "database", QDB ~= nil and fn(QDB, "IsDoable") and fn(QDB, "GetQuest"), "quests you can pick up, quest givers" },
     { "spawns", QDB ~= nil and fn(QDB, "QueryNPCSingle") and fn(QDB, "QueryObjectSingle"), "where quest givers, mobs and objects are" },
     { "quest XP", QXP ~= nil and fn(QXP, "GetQuestLogRewardXP"), "XP of quests to pick up" },
-    { "zones", ZDB ~= nil and fn(ZDB, "GetUiMapIdByAreaId"), "Questie's zones on the game's maps" },
+    { "zones", ZDB ~= nil and fn(ZDB, "GetUiMapIdByAreaId"), "Questie's zones on Blizzard's maps" },
     { "quest levels", QL ~= nil, "required levels", true },
     { "available set", AvailableSet() ~= nil, "Questie's own list of quests to pick up (its settings)", true },
     { "its quest log", QP ~= nil and type(QP.currentQuestlog) == "table", "where your quests' objectives are", true },
@@ -110,7 +110,7 @@ function Q.Diagnose(print)
   print(format("Hereabouts bound to Questie's database: %s, quests found: %d", tostring(ready), Q.Count()))
   for _, c in ipairs(Q.Capabilities()) do
     print(format("  %s%s|r: %s", c[2] and "|cff60ff60" or "|cff999999", c[1], c[2] and c[3]
-      or ("not available: " .. c[3] .. (c[4] and " from Questie's database or the game's data instead (nothing lost)" or " (missing)"))))
+      or ("not available: " .. c[3] .. (c[4] and " from Questie's database or Blizzard's data instead (nothing lost)" or " (missing)"))))
   end
 end
 
@@ -476,9 +476,9 @@ function Q.Inspect(id)
   local function maps(m) if not m then return "nothing" end local t = {} for k, v in pairs(m) do t[#t + 1] = k .. " " .. tostring(v) end return #t > 0 and table.concat(t, "; ") or "no places" end
   out[#out + 1] = "here = map " .. tostring(CurrentZoneMap())
   local gz, graw = Q.GameQuestZone(id)
-  out[#out + 1] = "game's quest map: " .. (gz and ("map " .. graw .. " (zone " .. gz .. ")") or "none")
+  out[#out + 1] = "Blizzard's quest map: " .. (gz and ("map " .. graw .. " (zone " .. gz .. ")") or "none")
   local okW, wm = pcall(function() return C_QuestLog.GetNextWaypoint and C_QuestLog.GetNextWaypoint(id) end)
-  out[#out + 1] = "game's next waypoint map: " .. tostring(okW and wm or "none")
+  out[#out + 1] = "Blizzard's next waypoint map: " .. tostring(okW and wm or "none")
   out[#out + 1] = "markers: " .. (QM and ("questIdFrames " .. keys(MarkerFrames(id), 6)) or "QuestieMap not found")
   out[#out + 1] = "  -> " .. maps(FromQuestieMarkers(id))
   local e = QuestLogEntry(id)
