@@ -452,7 +452,7 @@ function ns.BuildSuggestions(logQuests)
       local min, max = raid and ns.RAID_LEVEL or dg.min, raid and ns.RAID_LEVEL or dg.max
       local inZone = false
       for _, z in ipairs(dg.zones or { dg.zone }) do
-        if z == hereZone or z == here then inZone = true end
+        if z == hereZone or z == here then inZone = z end
       end
       local fit = (me < min and "high") or (not raid and me > max and "low") or nil
       local nq = ns.DungeonQuests(dg.name, headers)
@@ -460,8 +460,10 @@ function ns.BuildSuggestions(logQuests)
       if db.dungeonZoneOnly then show = inZone else show = inZone or not fit or nq > 0 end
       if show then
         -- (a copy: Dungeons.lua's lists are data and stay as they are)
-        d[#d + 1] = { name = dg.name, kind = raid and "raid" or "dungeon", zone = dg.zone, min = min, max = max,
-          fit = fit, toGo = fit == "high" and min - me or nil, quests = nq, inZone = inZone }
+        -- (3.3.4) the zone shown: the entrance in your zone when there's one (Winterspring for The
+        -- Barrow Deeps there), else its main one
+        d[#d + 1] = { name = dg.name, kind = raid and "raid" or "dungeon", zone = inZone or dg.zone, min = min, max = max,
+          fit = fit, toGo = fit == "high" and min - me or nil, quests = nq, inZone = inZone and true or false }
       elseif db.dungeonZoneOnly and not fit then result.dungeonsElsewhere = (result.dungeonsElsewhere or 0) + 1 end
     end
     for _, dg in ipairs(ns.DUNGEONS) do Consider(dg, false) end

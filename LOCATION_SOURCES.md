@@ -88,6 +88,11 @@ test: Ironforge, by The Commons, 13-20; Alterac Mountains 28-35; Stranglethorn V
 35-42; Dustwallow Marsh, Alcaz Island, 48-55). The other five's top (+7) is inferred from those. The Classic
 dungeons keep their Classic ranges (Forever's single levels are lower: Shadowfang Keep 18 vs 22-30).
 
+Forever's raids (3.3.0, `ns.RAIDS`): no entrance in Questie's data or the client's tables; since 3.3.4
+EllesmereUI's map travel data (Forever Essentials, 14 December 2026): Hyjal Summit in Mount Hyjal; The
+Barrow Deeps in Mount Hyjal and Winterspring. Its way in from Azshara is a portal inside Blackmaw Hold,
+so Azshara doesn't list it.
+
 | Data | Source | Confidence |
 |---|---|---|
 | Dungeon entrances and level ranges | Dungeons.lua | Static (Classic ranges) |

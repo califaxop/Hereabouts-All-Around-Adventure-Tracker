@@ -790,6 +790,21 @@ def _():
     by = {}
     for _, d in ipairs(s.dungeons) do by[d.name] = d end
     assert(by["The Barrow Deeps"] and by["Hyjal Summit"] and by["Hyjal Summit"].fit == nil, "at 60 a raid fits")
+    -- (3.3.4) The Barrow Deeps: Mount Hyjal and Winterspring, not Azshara (its way in there is a
+    -- portal inside Blackmaw Hold); in Winterspring the row names Winterspring
+    GetRealZoneText = function() return "Azshara" end
+    s = NS.BuildSuggestions({})
+    by = {}
+    for _, d in ipairs(s.dungeons) do by[d.name] = d end
+    assert(by["Blackmaw Hold"] and not by["The Barrow Deeps"], "Azshara: Blackmaw Hold only")
+    GetRealZoneText = function() return "Winterspring" end
+    s = NS.BuildSuggestions({})
+    by = {}
+    for _, d in ipairs(s.dungeons) do by[d.name] = d end
+    assert(by["The Barrow Deeps"] and by["The Barrow Deeps"].zone == "Winterspring" and not by["Hyjal Summit"], "Winterspring: The Barrow Deeps")
+    GetRealZoneText = function() return "Mount Hyjal" end
+    s = NS.BuildSuggestions({})
+    for _, d in ipairs(s.dungeons) do if d.name == "The Barrow Deeps" then assert(d.zone == "Mount Hyjal") end end
     -- All at 60, in Westfall, with a quest for Gnomeregan: Westfall's (The Deadmines, past you), every
     -- one you're level for (raids among them), Gnomeregan for your quest; nothing else you're past
     GetRealZoneText = function() return "Westfall" end

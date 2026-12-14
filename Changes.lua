@@ -2,6 +2,9 @@
 -- first, in players' words ("We've fixed...", "We've added..."). Updated with each release.
 local _, ns = ...
 ns.Suite.Changes("Hereabouts", {
+  { "3.3.4", {
+    "We've fixed The Barrow Deeps showing under Instances in Azshara: its entrances are in Mount Hyjal and Winterspring (the way in from Azshara is a portal inside Blackmaw Hold). In Winterspring its row now says Winterspring.",
+  } },
   { "3.3.3", {
     "We've fixed the addon's description at the top of the settings window running under the search box when several of our addons are installed: it now stops short of it, in a smaller font on two lines when it's long.",
   } },
@@ -60,8 +63,5 @@ ns.Suite.Changes("Hereabouts", {
   } },
   { "2.2.2", {
     "We've added a Changelogs tab to the settings window (the note icon at the end of the icon row): the latest changes to each of our addons you have installed.",
-  } },
-  { "2.2.1", {
-    "We've fixed the issue where quests from the whole continent showed as in your zone inside WoW: Forever's new dungeons: now only the dungeon's own quests show.",
   } },
 })

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.4
+
+- We've fixed The Barrow Deeps showing under Instances in Azshara: its entrances are in Mount Hyjal and Winterspring (the way in from Azshara is a portal inside Blackmaw Hold). In Winterspring its row now says Winterspring.
+
 ## 3.3.3
 
 - We've fixed the addon's description at the top of the settings window running under the search box when several of our addons are installed: it now stops short of it, in a smaller font on two lines when it's long.

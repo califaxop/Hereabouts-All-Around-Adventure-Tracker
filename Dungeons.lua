@@ -48,14 +48,16 @@ ns.DUNGEONS = {
 -- client's Map table puts each raid's corpse point in (Map.CorpseMapID / Corpse, UiMapAssignment).
 -- `zones`: every zone with an entrance (in that zone, it's listed under Zone); `zone`: the one shown.
 -- WoW: Forever's own raids (The Barrow Deeps, Hyjal Summit: client Map 3052 and 2981) have no entrance
--- in Questie's data or the client's tables yet: theirs are from guide sites, unverified (Mount Hyjal;
--- The Barrow Deeps also from Winterspring and through Blackmaw Hold, Azshara).
+-- in Questie's data or the client's tables yet: theirs are EllesmereUI's (Forever Essentials' map
+-- travel data, 14 December 2026): Hyjal Summit in Mount Hyjal (89.8, 32.7); The Barrow Deeps in Mount
+-- Hyjal (68.9, 62.5) and Winterspring (49.8, 47.2). (3.3.4) Not Azshara: its way in there is a portal
+-- inside Blackmaw Hold, not in the zone.
 -- `later`: not open on Forever yet (raids opened 9 December 2026 with The Barrow Deeps, Hyjal Summit
 -- and Onyxia's Lair; Questie's Forever content phases put the rest later). Not listed until they open.
 ns.RAID_LEVEL = 60
 ns.RAIDS = {
-  { name = "The Barrow Deeps",    zone = "Mount Hyjal",         zones = { "Mount Hyjal", "Winterspring", "Azshara" }, unverified = true },
-  { name = "Hyjal Summit",        zone = "Mount Hyjal",         zones = { "Mount Hyjal" }, unverified = true },
+  { name = "The Barrow Deeps",    zone = "Mount Hyjal",         zones = { "Mount Hyjal", "Winterspring" } },
+  { name = "Hyjal Summit",        zone = "Mount Hyjal",         zones = { "Mount Hyjal" } },
   { name = "Onyxia's Lair",       zone = "Dustwallow Marsh",    zones = { "Dustwallow Marsh" } },
   { name = "Molten Core",         zone = "Burning Steppes",     zones = { "Burning Steppes", "Searing Gorge" }, later = true },
   { name = "Blackwing Lair",      zone = "Burning Steppes",     zones = { "Burning Steppes", "Searing Gorge" }, later = true },
