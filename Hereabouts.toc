@@ -1,9 +1,9 @@
-## Interface: 16001
+## Interface: 16001, 16002
 ## Title: Hereabouts
 ## Notes: A quest tracker filtered to where you are: active quests, turn-ins, nearby quests, training, dungeons, and your raid attunements and dungeon keys.
 ## IconTexture: Interface\AddOns\Hereabouts\media\Logo
 ## Author: You
-## Version: 3.3.4
+## Version: 3.3.5
 ## X-Curse-Project-ID: 1811757
 ## SavedVariables: HereaboutsDB
 ## SavedVariablesPerCharacter: HereaboutsCharDB
