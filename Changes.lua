@@ -2,6 +2,9 @@
 -- first, in players' words ("We've fixed...", "We've added..."). Updated with each release.
 local _, ns = ...
 ns.Suite.Changes("Hereabouts", {
+  { "3.3.6", {
+    "We've fixed a gold bar sometimes staying across the tracker, often at login: when an objective's count changed, its line flashes gold, and if the tracker redrew before the flash ended without that line, the flash stayed on where the line had been.",
+  } },
   { "3.3.5", {
     "We've made Hereabouts ready for WoW: Forever 1.60.2 (on the test realm now): it lists both 1.60.1 and 1.60.2, so it won't show as out of date when 1.60.2 arrives. We checked what it uses against 1.60.2's code and nothing it needs changes.",
   } },

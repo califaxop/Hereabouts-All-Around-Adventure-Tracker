@@ -917,6 +917,10 @@ end)
 
 local function ResetPools()
   wipe(distLines)
+  -- (3.3.6) every flash glow off: one whose line isn't drawn again stayed lit, frozen, where the line
+  -- had been (a gold bar across a heading, seen at login, as objectives' counts come in). A line that
+  -- is still flashing gets it back as it's drawn (FlashLine).
+  for _, g in pairs(lineGlow) do g:Hide() end
   for _, m in ipairs(marks) do m.bg:Hide(); m.bar:Hide() end
   usedMarks = 0
   for _, h in ipairs(headers) do h:Hide() end

@@ -65,6 +65,7 @@ New versions come out every **Wednesday at 12:00 UTC** (8 PM Philippine time, 8 
 Found a bug, have feedback or want a feature? Click **Bugs & Feedback** at the top right of the settings window (or type `/hab report`): it gives you the form's link and, for a bug, a line to paste into it with everything we need. Or [open an issue](https://github.com/califaxop/Hereabouts-All-Around-Adventure-Tracker/issues/new/choose) directly: there's a short form for each.
 
 ## Recent changes
+- **3.3.6:** We've fixed a gold bar sometimes staying across the tracker after an objective flashed (often at login).
 - **3.3.5:** Ready for WoW: Forever 1.60.2: loads on 1.60.1 and 1.60.2.
 - **3.3.4:** We've fixed The Barrow Deeps showing under Instances in Azshara: its entrances are in Mount Hyjal and Winterspring (the way in from Azshara is a portal inside Blackmaw Hold). In Winterspring its row now says Winterspring.
 - **3.3.3:** We've fixed the addon's description at the top of the settings window running under the search box when several of our addons are installed: it now stops short of it, in a smaller font on two lines when it's long.

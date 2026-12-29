@@ -2482,6 +2482,35 @@ def _():
     """
 
 
+@test("animations (3.3.6): a redraw mid-flash with that objective's line gone leaves no gold bar behind (seen at login)")
+def _():
+    """
+    NS.db.animations = true; NS.db.activeZoneOnly = false
+    local order = NS.SectionOrder
+    NS.SectionOrder = function() return { "quests" } end   -- (only the quests: no other section reuses the lines)
+    local glows = {}
+    local sg = MOCK.methods.SetGradient
+    MOCK.methods.SetGradient = function(t, _, c)
+      if c and c.r == 1 and c.g == 0.85 and c.b == 0.3 then glows[t] = true end
+    end
+    local function Q(id, text) return { questID = id, title = "Q" .. id, level = 60, xp = 1, complete = false,
+      objectives = { { text = text, finished = false } }, zone = nil } end
+    -- two quests above the one that progresses: its line comes after theirs
+    local function All(t) return { Q(1, "A: 1/5"), Q(2, "B: 1/5"), Q(7, t) } end
+    NS.Render(NS.BuildSuggestions(All("Souls Freed: 0/15")))
+    NS.Render(NS.BuildSuggestions(All("Souls Freed: 9/15")))   -- (the count arrives: it flashes)
+    MOCK.now = MOCK.now + 0.1
+    NS.Render(NS.BuildSuggestions(All("Souls Freed: 9/15")))   -- (a redraw during it: still lit)
+    local lit = 0
+    for t in pairs(glows) do if t:IsShown() then lit = lit + 1 end end
+    assert(lit == 1, "the flash glows: " .. lit)
+    MOCK.now = MOCK.now + 0.2
+    -- mid-flash, redrawn with fewer lines (that quest gone: turned in, or its section shorter)
+    NS.Render(NS.BuildSuggestions({ Q(1, "A: 1/5") }))
+    for t in pairs(glows) do assert(not t:IsShown(), "a glow left on with its line gone") end
+    MOCK.methods.SetGradient = sg; NS.SectionOrder = order
+    """
+
 if __name__ == '__main__':
     print(f"\n{count - len(failures)}/{count} passed")
     sys.exit(1 if failures else 0)
